@@ -23,6 +23,12 @@ A folder inside `.copilot` or any coding assistant's cache is not a durable back
 5. Never overwrite the current source folder or production database as part of a restore test.
 6. Record date, tested build, proof, missing dependencies and result in `docs/WORK_LOG.md`.
 
+## Verified local recovery artifacts — 2026-11-22
+
+- Snapshot: `%USERPROFILE%\Documents\VINORYX_Backups\VINORYX_snapshot_20261122_131509.zip`, SHA-256 `e25f363ed2f96e67c17570a58214eb5752e9e0973304375fe6f90d69b7db1ffe`. Extracted to a temporary directory; all 51 archived files matched their local source SHA-256 values. This archive includes local-only quarantined material; do not upload or share it.
+- Git history: `%USERPROFILE%\Documents\VINORYX_Backups\VINORYX_git_all_20261122_131509.bundle`, SHA-256 `587fcf68c9f2f769aa0f87b795d73ae4022e777ece16921e175fc7443319010a`. `git bundle verify` passed; a regular clone recovered branch `recovery/r5.10.30-rc.7` at `6c8ea6ade3cfffcdb8a2c6a56434a135405cac09`. The bundle contains committed history and refs only; it does not contain the quarantined local archives.
+- Both artifacts are on the same computer. Off-device protection is still incomplete.
+
 ## Everyday "before editing" safety habit
 
 - Ensure `git status` is understood and you know what current source you are on.
