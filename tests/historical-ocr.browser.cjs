@@ -33,15 +33,22 @@ async function screenshot(page, { width = 1920, height = 1080, x = 0, y = 0, sca
   }, { width, height, x, y, scale, blur, type });
 }
 
-async function dailyScreenshot(page, { width = 1920, height = 1152, x = 0, y = 0, scale = 1, type = 'image/png', dailyHeading = 'Daily', continuation = 0, quote = false, allRows = false } = {}) {
-  return page.evaluate(({ width, height, x, y, scale, type, dailyHeading, continuation, quote, allRows }) => {
+async function dailyScreenshot(page, { width = 1920, height = 1152, x = 0, y = 0, scale = 1, type = 'image/png', dailyHeading = 'Daily', continuation = 0, quote = false, allRows = false, optionsOnly = false, sameOptions = false, withOptions = false } = {}) {
+  return page.evaluate(({ width, height, x, y, scale, type, dailyHeading, continuation, quote, allRows, optionsOnly, sameOptions, withOptions }) => {
     const canvas = document.createElement('canvas');
     canvas.width = width; canvas.height = height;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.translate(x, y); ctx.scale(scale, scale);
     ctx.fillStyle = 'black'; ctx.font = '32px Arial';
-    const entries = allRows ? [
+    const entries = sameOptions ? [
+      ['Payment Options', 120, 150], ['Total Payment $999.99', 120, 220],
+      ['Buyer: Fictional Customer', 120, 400], ['Vehicle: 2023 Toyota Camry', 120, 460],
+      ['VIN: 1HGCM82633A004352', 120, 520],
+    ] : optionsOnly ? [
+      ['Payment Options', 120, 150], ['Total Payment $999.99', 120, 220],
+      ['Vehicle: 2026 Ram 1500', 120, 400],
+    ] : allRows ? [
       ['Products', 120, 150], ['Sell Price', 900, 150], [dailyHeading, 1180, 150],
       ...[
         ['Mopar Vehicle Protection', '$5,160.00', '$3.07'],
@@ -75,10 +82,11 @@ async function dailyScreenshot(page, { width = 1920, height = 1152, x = 0, y = 0
         ['APR 8.99%', 900, 710], ['Cash Down $12,000.00', 900, 770],
         ['Base Payment $779.82', 120, 710], ['Total Payment $941.78', 120, 770],
       ] : []),
+      ...(withOptions ? [['Payment Options', 120, 900], ['Total Payment $999.99', 120, 970]] : []),
     ];
     for (const [text, px, py] of entries) ctx.fillText(text, px, py);
     return canvas.toDataURL(type, 0.85).split(',')[1];
-  }, { width, height, x, y, scale, type, dailyHeading, continuation, quote, allRows });
+  }, { width, height, x, y, scale, type, dailyHeading, continuation, quote, allRows, optionsOnly, sameOptions, withOptions });
 }
 
 test('Daily values are not accepted as selling prices when a sell cell is unreadable', { timeout: 90000 }, async () => {
@@ -127,6 +135,87 @@ test('fictional Ram quote retains labeled payment and vehicle values', { timeout
     console.log('Fictional Ram quote:', JSON.stringify(facts));
     assert.deepEqual(facts, { year: '2026', make: 'Ram', model: '1500', term: 72, apr: 8.99,
       cashDown: 12000, basePayment: 779.82, payment: 941.78, productTotal: 8954 });
+  } finally {
+    await browser.close();
+  }
+});
+
+test('Payment Options alone do not supply the active quote', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await dailyScreenshot(page, { optionsOnly: true });
+    const result = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      await v34SmartImport(new File([bytes], 'fictional-options.png', { type: 'image/png' }));
+      return { payment: v34Deal.facts.payment ?? null, base: v34Deal.facts.basePayment ?? null,
+        warnings: v34Deal.warnings };
+    }, data);
+    console.log('Fictional payment options:', JSON.stringify(result));
+    assert.equal(result.payment, null);
+    assert.equal(result.base, null);
+    assert.ok(result.warnings.some(w => /Payment Options.*active/i.test(w)));
+    const manager = (await Promise.all(page.frames().map(async frame =>
+      await frame.locator('#vxHistoricalPaymentOptionsReview').count() ? frame : null))).find(Boolean);
+    assert.ok(manager);
+    await manager.locator('#vxHistoricalPaymentOptionsReview').waitFor({ state: 'visible' });
+    assert.match(await manager.locator('#vxHistoricalPaymentOptionsReview').textContent(), /newly read payments were not imported/);
+    assert.equal(await page.locator('#vxHistoricalPaymentOptionsReview').count(), 0);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('Payment Options continuation preserves an earlier same-deal quote', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const first = await screenshot(page);
+    const second = await dailyScreenshot(page, { sameOptions: true });
+    const result = await page.evaluate(async ({ first, second }) => {
+      for (const [data, name] of [[first, 'first.png'], [second, 'options.png']]) {
+        const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+        await v34SmartImport(new File([bytes], name, { type: 'image/png' }));
+      }
+      return { payment: v34Deal.facts.payment, base: v34Deal.facts.basePayment,
+        sameDeal: v59QC.last?.sameDeal, warnings: v34Deal.warnings };
+    }, { first, second });
+    console.log('Fictional options continuation:', JSON.stringify(result));
+    assert.equal(result.sameDeal, true);
+    assert.equal(result.payment, 701.93);
+    assert.equal(result.base, 620.71);
+    assert.ok(result.warnings.some(w => /Payment Options.*active/i.test(w)));
+  } finally {
+    await browser.close();
+  }
+});
+
+test('Payment Options with a visible quote request review rather than guess', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await dailyScreenshot(page, { quote: true, withOptions: true });
+    const result = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      await v34SmartImport(new File([bytes], 'fictional-mixed-options.png', { type: 'image/png' }));
+      return { payment: v34Deal.facts.payment ?? null, base: v34Deal.facts.basePayment ?? null,
+        warnings: v34Deal.warnings };
+    }, data);
+    assert.equal(result.payment, null);
+    assert.equal(result.base, null);
+    assert.ok(result.warnings.some(w => /Payment Options.*active/i.test(w)));
   } finally {
     await browser.close();
   }

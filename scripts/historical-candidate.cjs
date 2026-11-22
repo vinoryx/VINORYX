@@ -17,6 +17,7 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .vx-product-name { font-size: 14px !important; line-height: 1.25 !important; }
       html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row:focus-within { outline: 1px solid #45aaff; outline-offset: -1px; }
       #vxHistoricalQuoteReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
+      #vxHistoricalPaymentOptionsReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
       #vxHistoricalRamReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
     \`;
       doc.head.append(style);
@@ -31,6 +32,16 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       header.append(warning);
     }
     const facts = v34Deal.facts || {};
+    let optionsWarning = doc.getElementById('vxHistoricalPaymentOptionsReview');
+    if (!optionsWarning) {
+      optionsWarning = doc.createElement('aside');
+      optionsWarning.id = 'vxHistoricalPaymentOptionsReview';
+      optionsWarning.setAttribute('role', 'status');
+      header.append(optionsWarning);
+    }
+    optionsWarning.hidden = !facts.vxPaymentOptionsNeedReview;
+    optionsWarning.textContent = optionsWarning.hidden ? '' :
+      'Payment Options detected. Verify the active Finance panel payments; newly read payments were not imported.';
     const cents = value => typeof value === 'number' && Number.isFinite(value) && value >= 0
       ? Math.round(value * 100) : null;
     const captured = key => {
@@ -126,8 +137,18 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
   };
   const extract = globalThis.v58ExtractDeal;
   if (typeof extract !== 'function') throw new Error('Historical OCR extraction hook unavailable');
+  const holdScenarioPayments = read => {
+    if (!read?.facts) return;
+    for (const key of ['basePayment', 'payment']) {
+      delete read.facts[key];
+      if (read.fields) delete read.fields[key];
+      if (read.facts.vxFinanceEvidence) delete read.facts.vxFinanceEvidence[key];
+    }
+    read.facts.vxPaymentOptionsNeedReview = true;
+  };
   globalThis.v58ExtractDeal = function (...args) {
     const result = extract.apply(this, args);
+    if (args[2].some(row => /\\bpayment\\s+options?\\b/i.test(row.text))) holdScenarioPayments(result);
     const coBuyers = [];
     for (const row of args[2]) {
       const words = row.words;
@@ -169,6 +190,23 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
     }
     if (!result.facts.coBuyer && coBuyers.length === 1) result.facts.coBuyer = coBuyers[0];
     return result;
+  };
+  const combineFinance = globalThis.vxCombineFinanceReads;
+  if (typeof combineFinance !== 'function') throw new Error('Historical finance evidence combiner unavailable');
+  globalThis.vxCombineFinanceReads = function (primary, additional) {
+    const result = combineFinance.apply(this, arguments);
+    if (primary.vxPaymentOptionsNeedReview || additional.vxPaymentOptionsNeedReview) {
+      holdScenarioPayments({ facts: primary });
+    }
+    return result;
+  };
+  const validateSnapshot = globalThis.v59ValidateSnapshot;
+  if (typeof validateSnapshot !== 'function') throw new Error('Historical import validation hook unavailable');
+  globalThis.v59ValidateSnapshot = function (facts, products, warnings) {
+    if (facts.vxPaymentOptionsNeedReview) {
+      warnings.push('Payment Options detected: verify the active Finance panel payments in Manager Controls.');
+    }
+    return validateSnapshot.apply(this, arguments);
   };
   apply();
 })();
@@ -227,6 +265,10 @@ function prepareCandidate(html) {
     'const right=Math.min(canvas.width,Math.ceil(Math.max(...known.map(w=>w.x1))+glyph));',
     'const right=Math.min(canvas.width,Math.floor(table.priceRight),Math.ceil(Math.max(...known.map(w=>w.x1))+glyph));',
     'OCR price retry boundary');
+  result = replaceOnce(result,
+    'const built=v59ReadProducts(canvas,lines,table),warnings=[...built.warnings],facts=read.facts||{},fields=read.fields||{};',
+    'const built=v59ReadProducts(canvas,lines,table),warnings=[...built.warnings],facts=read.facts||{},fields=read.fields||{};\n  if(facts.vxPaymentOptionsNeedReview){delete fields.basePayment;delete fields.payment;}',
+    'OCR scenario payment fields');
   const end = result.lastIndexOf('</body>');
   if (end < 0) throw new Error('Historical candidate: missing document body end.');
   return result.slice(0, end) + managerPolish + '\n' + result.slice(end);
