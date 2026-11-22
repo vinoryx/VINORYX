@@ -33,6 +33,15 @@
 - Added reusable offline inline-script syntax checks with fictional fixtures. Six local tooling tests and the expanded structure check passed; staged pattern scanning is heuristic and is not a comprehensive privacy review.
 - Exact v49 remains blocked pending an owner-authorized complete export with source provenance and dependencies. Keep ChatGPT product decisions and GitHub changes connected manually via `docs/CHATGPT_GITHUB_SYNC.md`; no automatic sync has been established.
 
+## 2026-11-22 | Historical application offline preview
+- PR #3 merged as `fc6043f`; clean `main` fast-forwarded and branch `dev/local-recovery-preview` created. Original R5.10.30-rc.7 HTML and ZIP matched their recorded SHA-256 values.
+- Created a local owner-downloadable ZIP containing the five preserved recovery artifacts. ZIP integrity and the two original member hashes passed. The archive is ignored and not encrypted; an independent backup exists only after the owner downloads and stores it safely.
+- No matching missing dependencies were found in the supplied R5 ZIP, v42 ZIP, workspace or tracked tree of the historical recovery branch. No unauthenticated live-site requests were repeated.
+- Added an offline local preview of the original HTML with the remote base changed only in the served response and restrictive browser network policy. Port 4173 was verified as a private Codespaces forward. No source was called v49 and no production deployment occurred.
+- Headless Chromium with isolated fictional data rendered Manager Controls and the Group 1 customer presentation. Five browser checks passed: Manager/OCR/Queue control and package-lane presence, manual product and finance/tax input, customer presentation launch, external-window guard, and subsequent customer-name synchronization. One recall regression is TODO: after saving a fictional name and changing it, Recall # reported success but retained the changed name; the original name had been observed in local storage. This is a historical offline observation, not a confirmed live-site defect.
+- OCR recognition, product mappings, finance/tax/SPP calculations, package amounts, physical Queue capture and phone delivery, full saved-deal behavior and signing remain untested or blocked. `/iphone-app.js`, `/manager-review.js`, `/iphone-app.css`, `/manifest.webmanifest` and `/icons/vinoryx-180.png` remain unavailable.
+- Next: obtain the complete owner-authorized native Site v49 source and its dependencies; assess the recall finding on the verified build before making production-relevant changes. See `docs/HISTORICAL_PREVIEW.md` for preview restrictions.
+
 ## Future session template
 - Date, engineer/tool:
 - Repo branch and before/after commits:

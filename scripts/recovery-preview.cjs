@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+'use strict';
+
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const root = path.resolve(__dirname, '..');
+const source = path.join(root, '.vinoryx-private-recovery', 'VINORYX_R5.10.30-rc.7_connected.html');
+const expectedHash = '9a2a09c1abb844476f2673585ece8480fa5b54d943b323948c580fcd6d0f83db';
+const port = 4173;
+const csp = [
+  "default-src 'none'", "script-src 'self' 'unsafe-inline' blob:",
+  "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
+  "font-src 'self' data:", "media-src 'self' blob: data:", "connect-src 'none'",
+  "frame-src 'self' blob: data:", "worker-src blob:", "form-action 'none'",
+  "base-uri 'self'", "object-src 'none'", "navigate-to 'self' blob: data:",
+].join('; ');
+
+const guard = `<script>
+(() => {
+  const allowed = (win, value) => {
+    if (!value || value === 'about:blank') return true;
+    try { const u = new URL(value, win.location.href); return u.origin === location.origin || u.protocol === 'blob:'; }
+    catch { return false; }
+  };
+  const installed = new WeakSet();
+  const protect = win => {
+    try {
+      if (!installed.has(win.document)) {
+        installed.add(win.document);
+        const originalOpen = win.open;
+        win.open = function(url, ...args) {
+          if (!allowed(win, url)) { console.warn('Offline preview blocked an external window'); return null; }
+          return originalOpen.call(this, url, ...args);
+        };
+        win.document.addEventListener('click', event => {
+          const link = event.target.closest && event.target.closest('a[href]');
+          if (link && !allowed(win, link.href)) { event.preventDefault(); event.stopImmediatePropagation(); }
+        }, true);
+      }
+      for (const frame of win.document.querySelectorAll('iframe')) if (frame.contentWindow) protect(frame.contentWindow);
+    } catch (error) {
+      if (error.name !== 'SecurityError') throw error;
+    }
+  };
+  protect(window);
+  setInterval(() => protect(window), 500);
+})();
+</script>`;
+
+function prepareHtml() {
+  const bytes = fs.readFileSync(source);
+  if (crypto.createHash('sha256').update(bytes).digest('hex') !== expectedHash) {
+    throw new Error('Historical HTML does not match the recorded original SHA-256.');
+  }
+  const text = bytes.toString('utf8');
+  const base = /<base\s+href="https:\/\/vinoryx-owner-preview\.super-ibex-0147\.chatgpt\.site\/?">\s*/gi;
+  const matches = text.match(base);
+  if (!matches || matches.length !== 1) throw new Error('Expected original owner-preview base tag was not found exactly once.');
+  return text.replace(base, '<base href="/">\n' + guard);
+}
+
+function start() {
+  const html = prepareHtml();
+  const server = http.createServer((request, response) => {
+    const headers = {
+      'Content-Security-Policy': csp,
+      'Cache-Control': 'no-store',
+      'Referrer-Policy': 'no-referrer',
+      'X-Content-Type-Options': 'nosniff',
+    };
+    const pathname = new URL(request.url, 'http://localhost').pathname;
+    if (!['GET', 'HEAD'].includes(request.method)) {
+      response.writeHead(405, { ...headers, Allow: 'GET, HEAD' });
+      return response.end();
+    }
+    if (!['/', '/app'].includes(pathname)) {
+      response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
+      return response.end('Unavailable in offline historical preview.\n');
+    }
+    response.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8' });
+    response.end(request.method === 'HEAD' ? undefined : html);
+  });
+  server.listen(port, '127.0.0.1', () => {
+    console.log(`Historical offline preview listening on http://127.0.0.1:${port}/app`);
+  });
+  return server;
+}
+
+if (require.main === module) start();
+module.exports = { prepareHtml, start, csp };
