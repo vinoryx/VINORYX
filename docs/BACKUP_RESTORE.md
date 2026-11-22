@@ -25,8 +25,9 @@ A folder inside `.copilot` or any coding assistant's cache is not a durable back
 
 ## Verified local recovery artifacts — 2026-11-22
 
-- Snapshot: `%USERPROFILE%\Documents\VINORYX_Backups\VINORYX_snapshot_20261122_131509.zip`, SHA-256 `e25f363ed2f96e67c17570a58214eb5752e9e0973304375fe6f90d69b7db1ffe`. Extracted to a temporary directory; all 51 archived files matched their local source SHA-256 values. This archive includes local-only quarantined material; do not upload or share it.
-- Git history: `%USERPROFILE%\Documents\VINORYX_Backups\VINORYX_git_all_20261122_131509.bundle`, SHA-256 `587fcf68c9f2f769aa0f87b795d73ae4022e777ece16921e175fc7443319010a`. `git bundle verify` passed; a regular clone recovered branch `recovery/r5.10.30-rc.7` at `6c8ea6ade3cfffcdb8a2c6a56434a135405cac09`. The bundle contains committed history and refs only; it does not contain the quarantined local archives.
+- Latest snapshot: `%USERPROFILE%\Documents\VINORYX_Backups\VINORYX_snapshot_20261122_131910.zip`, SHA-256 `91664c7c34f3392d788fc9fd1ffcfe7842914c0e2b53ecc602a05a8ccf00aaab`. Extracted to a temporary directory; all 51 archived files matched their local source SHA-256 values. This archive includes local-only quarantined material; do not upload or share it.
+- Latest Git history bundle: `%USERPROFILE%\Documents\VINORYX_Backups\VINORYX_git_all_20261122_131910.bundle`, SHA-256 `3cf39516534bf890c50217692c8c544a02dc5308766361220f416675958c14d6`. `git bundle verify` and a regular clone passed; clone recovered `recovery/r5.10.30-rc.7` at `7bbb93b568c7f33b1fbc3d50f354f534581dde9b`. The bundle contains committed history and refs only; it does not contain the quarantined local archives.
+- Earlier independently verified snapshot and bundle remain at `VINORYX_snapshot_20261122_131509.zip` and `VINORYX_git_all_20261122_131509.bundle`; their recorded hashes and restore result remain valid.
 - Both artifacts are on the same computer. Off-device protection is still incomplete.
 
 ## Everyday "before editing" safety habit
