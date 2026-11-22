@@ -1,0 +1,36 @@
+# Local private reference archives, secrets and sensitive data
+private_inbox/
+private_local/
+quarantine/
+local_backups/
+backups/
+local_exports/
+.local/
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*.db
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+*.bundle
+*.bak
+*.log
+*.tmp
+*.cache
+node_modules/
+__pycache__/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+# Keep original recovery artifacts separate; do not block future reviewed source HTML.
+VINORYX_R5.10.30-rc.7_connected.html
+VINORYX_R5.10.30-rc.7_connected.zip

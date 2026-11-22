@@ -12,10 +12,18 @@
 - Branch: `setup/copilot-pro-handoff` (created from `main`, `f95a247`)
 - Files staged: 38 new (719 insertions), no deletions
 - Tests: `scripts/check_structure.py` PASS, `scripts/preflight.py --staged` PASS (38 files, 0 matches)
-- Security review: No secrets/PII detected in staged content
+- Security review: configured preflight patterns found no matches; this was not a comprehensive secrets/PII review.
 - Changes committed and ready to push
 - Status: Ready for PR review; v49 source recovery remains blocked on authorized export access
 - Next: Push to remote, open PR for review, then merge to `main`
+
+## 2026-11-22 | Verification hardening and research
+- Starting point: synchronized `main` to merge commit `c77b911`; working tree was clean. Working branch: `improve/verification-and-research`.
+- Restored the two original bundle dotfiles missed during installation; expanded structure checks, added preflight regression tests and CI execution, and updated the README and source-backed research.
+- Preflight now scans staged Git blobs rather than unstaged file contents and blocks nonexistent quarantine paths. Pattern scans remain heuristic and do not certify absence of secrets or customer data.
+- Recovery blocker: the exact v49 commit was absent from the local Git object database and GitHub's repository commit API; only the handoff ZIP was found in the workspace and available attachment directory. The documented site returned HTTP 401 without authentication; the ChatGPT Space URL returned HTTP 200 but this does not establish access to source. No authorized native export was obtained.
+- Verification: 3 preflight regression tests PASS; expanded structure check PASS; repository and staged pattern scans PASS (not comprehensive privacy audits). `verify_import.py` reports five intentionally changed original bundle files, as expected; it is not an application test. GitHub Actions results are pending a PR or manual run.
+- Production: unchanged. Next: obtain an owner-authorized complete v49 export and validate its provenance before importing or testing the application.
 
 ## Future session template
 - Date, engineer/tool:

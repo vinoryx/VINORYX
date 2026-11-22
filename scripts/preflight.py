@@ -27,28 +27,45 @@ def git_files(mode):
     return [ROOT / p.decode('utf-8','surrogateescape') for p in res.stdout.split(b'\0') if p]
 
 def paths_under(p):
+    if not p.exists():
+        raise ValueError(f'Path does not exist: {p}')
     if p.is_file(): return [p]
+    if not p.is_dir():
+        raise ValueError(f'Path is not a regular file or directory: {p}')
     return [x for x in p.rglob('*') if x.is_file()]
 
 p=argparse.ArgumentParser(); group=p.add_mutually_exclusive_group(required=True)
 group.add_argument('--staged',action='store_true');group.add_argument('--repo',action='store_true');group.add_argument('--path')
 a=p.parse_args()
-if a.path: candidates=paths_under(Path(a.path))
-else:
-    try: candidates=git_files('staged' if a.staged else 'repo')
-    except RuntimeError as e: print('BLOCKED:',e);sys.exit(2)
+try:
+    candidates=paths_under(Path(a.path)) if a.path else git_files('staged' if a.staged else 'repo')
+except (RuntimeError, ValueError, OSError) as e:
+    print('BLOCKED:',e);sys.exit(2)
 issues=[]
 for f in candidates:
-    if not f.is_file():continue
+    if not a.staged and not f.is_file():continue
     rel=str(f.relative_to(ROOT)) if f.is_relative_to(ROOT) else str(f)
     # Never print content or suspected credential material.
     if f.suffix.lower() in SENSITIVE_EXT: issues.append((rel,'sensitive file extension; owner review'));continue
-    size=f.stat().st_size
+    if a.staged:
+        blob=':' + rel
+        result=subprocess.run(['git','cat-file','-s',blob],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        if result.returncode:
+            print('BLOCKED: cannot read staged file:',rel);sys.exit(2)
+        size=int(result.stdout)
+    else:
+        size=f.stat().st_size
     if size>MAX_BYTES:issues.append((rel,f'large file > {MAX_BYTES} bytes; owner review'));continue
     if f.suffix.lower() in {'.zip','.tar','.7z','.gz','.png','.jpg','.jpeg','.webp','.gif','.mp4','.pdf','.exe','.dll'}:
         if a.staged or a.repo: issues.append((rel,'binary/archive file; review before Git'))
         continue
-    data=f.read_bytes()
+    if a.staged:
+        result=subprocess.run(['git','cat-file','blob',blob],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        if result.returncode:
+            print('BLOCKED: cannot read staged file:',rel);sys.exit(2)
+        data=result.stdout
+    else:
+        data=f.read_bytes()
     for label,pattern in PATTERNS.items():
         if pattern.search(data):issues.append((rel,label))
 if issues:
