@@ -5,6 +5,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { prepareCandidate } = require('./historical-candidate.cjs');
 
 const root = path.resolve(__dirname, '..');
 const source = path.join(root, '.vinoryx-private-recovery', 'VINORYX_R5.10.30-rc.7_connected.html');
@@ -66,6 +67,7 @@ function prepareHtml() {
 
 function start() {
   const html = prepareHtml();
+  const candidate = prepareCandidate(html);
   const server = http.createServer((request, response) => {
     const headers = {
       'Content-Security-Policy': csp,
@@ -99,12 +101,12 @@ function start() {
       response.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8' });
       return response.end(request.method === 'HEAD' ? undefined : bytes);
     }
-    if (!['/', '/app'].includes(pathname)) {
+    if (!['/', '/app', '/candidate'].includes(pathname)) {
       response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
       return response.end('Unavailable in offline historical preview.\n');
     }
     response.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8' });
-    response.end(request.method === 'HEAD' ? undefined : html);
+    response.end(request.method === 'HEAD' ? undefined : pathname === '/candidate' ? candidate : html);
   });
   server.listen(port, '127.0.0.1', () => {
     console.log(`Historical offline preview listening on http://127.0.0.1:${port}/app`);

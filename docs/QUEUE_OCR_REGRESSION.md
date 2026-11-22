@@ -18,6 +18,15 @@ screen sharing, physical phone delivery, independent output failures, capture
 loss, sleep/background throttling and long-duration continuity are UNTESTED.
 The reported stop-after-notification problem was not reproduced or fixed.
 
+Phase 7 identified a separate reproducible failure: a transient canvas read
+exception consumes the only fresh frame before sampling succeeds. With no
+subsequent capture frame, a pending change is missed. A synthetic manual-frame
+test fails on `/app` and passes on `/candidate`, which retries the read without
+claiming a new capture frame. Retry state is cleared on pause, arm, stop and
+area application. This does not establish that the real-world notification
+report has the same cause; device behavior and retry lifecycle under physical
+capture remain unverified.
+
 ## OCR
 
 The R5 HTML-only archive lacks the referenced Tesseract runtime. The offline
@@ -25,8 +34,16 @@ preview intentionally blocks external access and returns 404 for its library.
 PASS: a fictional PNG import displayed the missing-engine warning and left the
 fictional customer name and base payment unchanged. No recognition occurred.
 
+The historical worker promise clears after a load error; a deal-session queue
+serializes imports and uses epochs to invalidate queued work after a deal
+switch. These are source observations, not proof of recognition or isolation.
+Synthetic blank/text PNGs passed image preparation at 1920x1080, 3440x1440 and
+3440x1140, producing 3800x2138, 3800x1591 and 3800x1259 respectively. One
+headless run measured 32, 40 and 53 ms for preparation only; these are not OCR
+times or an accuracy result.
+
 BLOCKED: the reported 14,866,915-byte 3440x1440 PNG, the complete v49 source
-and runtime are not available. The ten-of-twelve import stall, real screenshot
+and runtime are not available. The reported tenth-import stall, real screenshot
 accuracy, field-by-field wrong-value rate, deal-switch protection, memory and
 timings cannot be measured here. Preserve captured quotes and corrections;
 do not infer OCR success from this failure-path test.

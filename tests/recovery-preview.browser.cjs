@@ -19,7 +19,7 @@ before(async () => {
     return route.abort();
   });
   page = await context.newPage();
-  const response = await page.goto('http://127.0.0.1:4173/app', { waitUntil: 'domcontentloaded' });
+  const response = await page.goto(`http://127.0.0.1:4173${process.env.VINORYX_PREVIEW_PATH || '/app'}`, { waitUntil: 'domcontentloaded' });
   assert.equal(response.status(), 200);
   assert.match(response.headers()['content-security-policy'], /connect-src 'none'/);
   for (let attempt = 0; attempt < 50 && !manager; attempt += 1) {
@@ -86,19 +86,60 @@ test('preview blocks external windows in the Manager frame', async () => {
   assert.equal(blocked, 0);
 });
 
-test('saved customer is restored by Recall #', { todo: 'Historical export currently does not restore this fictional customer in the offline preview' }, async () => {
+test('recalling the active deal preserves its latest edit through auto-save', async () => {
   const name = manager.getByRole('textbox', { name: 'Buyer / customer name' });
+  await manager.locator('#vxNewDeal').click();
   await name.fill('Fictional Saved Customer');
   await manager.locator('#v49DealNumber').fill('TEST-001');
-  await page.waitForTimeout(500);
   await manager.getByRole('button', { name: 'Save deal', exact: true }).click();
-  await page.waitForTimeout(300);
   assert.equal(await manager.evaluate(() => Object.values(localStorage).some(value => value.includes('Fictional Saved Customer'))), true);
   await name.fill('Fictional Changed Customer');
-  await page.waitForTimeout(500);
   await manager.getByRole('button', { name: 'Recall #', exact: true }).click();
-  await page.waitForTimeout(800);
+  await manager.waitForFunction(() => document.querySelector('#v49DealStatus').textContent.includes('Recalled'));
+  assert.equal(await name.inputValue(), 'Fictional Changed Customer');
+  assert.equal(await manager.evaluate(() => Object.values(localStorage).some(value => value.includes('Fictional Changed Customer'))), true);
+});
+
+test('recall restores a saved fictional deal after switching deals', async () => {
+  const name = manager.getByRole('textbox', { name: 'Buyer / customer name' });
+  const number = manager.locator('#v49DealNumber');
+  const premium = manager.getByRole('checkbox', { name: 'Include Vehicle Service Contract / ESC in Premium' });
+  const preferred = manager.getByRole('checkbox', { name: 'Include GAP in Preferred' });
+  await manager.locator('#vxNewDeal').click();
+  await name.fill('Fictional Saved Customer');
+  for (const [field, value] of [['year', '2023'], ['make', 'Toyota'], ['model', 'Camry']]) {
+    await manager.locator(`[data-vx-vehicle-field="${field}"]`).fill(value);
+  }
+  await number.focus();
+  await page.waitForTimeout(300);
+  for (const [field, value] of [['term', '72'], ['apr', '5.75'], ['basePayment', '620.71']]) {
+    const input = manager.locator(`[data-v38-struct="${field}"]`);
+    await input.fill(value);
+    assert.equal(await input.inputValue(), value, `${field} was not entered before saving`);
+  }
+  await premium.setChecked(true);
+  await preferred.setChecked(true);
+  await number.fill('TEST-A');
+  await manager.getByRole('button', { name: 'Save deal', exact: true }).click();
+  assert.match(await manager.locator('#v49DealStatus').textContent(), /Saved.*#TEST-A/);
+
+  await manager.locator('#vxNewDeal').click();
+  await name.fill('Fictional Other Customer');
+  await number.fill('TEST-B');
+  await manager.getByRole('button', { name: 'Save deal', exact: true }).click();
+  assert.match(await manager.locator('#v49DealStatus').textContent(), /Saved.*#TEST-B/);
+  await number.fill('TEST-A');
+  await manager.getByRole('button', { name: 'Recall #', exact: true }).click();
+  await manager.waitForFunction(() => document.querySelector('#v49DealStatus').textContent.includes('Recalled') && document.querySelector('#v49DealStatus').textContent.includes('#TEST-A'), null, { timeout: 15000 });
   assert.equal(await name.inputValue(), 'Fictional Saved Customer');
+  for (const [field, value] of [['year', '2023'], ['make', 'Toyota'], ['model', 'Camry']]) {
+    assert.equal(await manager.locator(`[data-vx-vehicle-field="${field}"]`).inputValue(), value);
+  }
+  for (const [field, value] of [['term', '72'], ['apr', '5.75'], ['basePayment', '620.71']]) {
+    assert.equal(await manager.locator(`[data-v38-struct="${field}"]`).inputValue(), value);
+  }
+  assert.equal(await premium.isChecked(), true);
+  assert.equal(await preferred.isChecked(), true);
 });
 
 test('open customer presentation reflects a subsequent name change', async () => {
@@ -212,6 +253,62 @@ test('missing offline OCR runtime reports failure without changing the fictional
   assert.match(await warning.textContent(), /Screenshot not applied: The secure OCR engine could not load/);
   assert.equal(await name.inputValue(), 'Fictional OCR Customer');
   assert.equal(await payment.inputValue(), '620.71');
+});
+
+test('historical OCR image preparation handles requested synthetic dimensions', async () => {
+  const results = await page.evaluate(async () => {
+    const sizes = [[1920, 1080], [3440, 1440], [3440, 1140]];
+    const output = [];
+    for (const [width, height] of sizes) {
+      const source = document.createElement('canvas');
+      source.width = width;
+      source.height = height;
+      const ctx = source.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = '#000';
+      ctx.font = '32px sans-serif';
+      ctx.fillText('Fictional test image', 50, 80);
+      const blob = await new Promise(resolve => source.toBlob(resolve, 'image/png'));
+      const started = performance.now();
+      const image = await v20ImageForOCR(new File([blob], 'fictional.png', { type: 'image/png' }));
+      output.push({ width, height, outputWidth: image.width, outputHeight: image.height, ms: Math.round(performance.now() - started) });
+    }
+    return output;
+  });
+  for (const result of results) {
+    assert.ok(result.outputWidth > 0 && result.outputHeight > 0);
+    assert.ok(result.outputWidth <= 3800 && result.outputHeight <= 4096);
+    assert.ok(result.outputWidth * result.outputHeight <= 8 * 1024 * 1024 + 4096);
+    assert.ok(Math.abs(result.outputHeight - result.height * result.outputWidth / result.width) < 1);
+  }
+  console.log('Synthetic OCR image preparation:', JSON.stringify(results));
+});
+
+test('candidate keeps the Manager product controls in one usable lane', {
+  skip: process.env.VINORYX_PREVIEW_PATH !== '/candidate'
+}, async () => {
+  for (const width of [1440, 1024, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await manager.locator('#v38ManagerProducts').evaluate(grid => {
+      const rows = [...grid.querySelectorAll('.p-row')];
+      return {
+        direction: getComputedStyle(grid).flexDirection,
+        rows: rows.map(row => {
+          const name = row.querySelector('.vx-product-name').getBoundingClientRect();
+          const price = row.querySelector('.v47-price-tax').getBoundingClientRect();
+          return { nameRight: name.right, priceLeft: price.left, height: row.getBoundingClientRect().height };
+        })
+      };
+    });
+    assert.equal(layout.direction, 'column');
+    assert.ok(layout.rows.length >= 9);
+    for (const row of layout.rows) {
+      assert.ok(row.height > 0);
+      assert.ok(row.nameRight <= row.priceLeft, `product name overlaps price at ${width}px`);
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
 });
 
 test('owner concept remains an explicitly non-integrated private design preview', {
