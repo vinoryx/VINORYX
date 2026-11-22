@@ -16,5 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify handoff files are present
         run: python3 scripts/check_structure.py
+      - name: Test preflight behavior
+        run: python3 -m unittest discover -s tests
       - name: Check source files for known credential patterns (redacted output)
         run: python3 scripts/preflight.py --repo
