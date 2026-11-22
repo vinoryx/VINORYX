@@ -117,6 +117,93 @@ test('Daily values are not accepted as selling prices when a sell cell is unread
   }
 });
 
+test('price rereads use the original bitmap and release it after import', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await dailyScreenshot(page);
+    const result = await page.evaluate(async data => {
+      const create = window.createImageBitmap, draw = CanvasRenderingContext2D.prototype.drawImage;
+      const images = [], nativeCrops = [];
+      window.createImageBitmap = async function (...args) {
+        const bitmap = await create.apply(this, args);
+        images.push(bitmap);
+        return bitmap;
+      };
+      CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
+        if (source instanceof ImageBitmap && args.length === 8) nativeCrops.push([source.width, source.height]);
+        return draw.call(this, source, ...args);
+      };
+      try {
+        const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+        await v34SmartImport(new File([bytes], 'fictional.png', { type: 'image/png' }));
+        return { nativeCrops, remaining: images.map(image => [image.width, image.height]) };
+      } finally {
+        window.createImageBitmap = create;
+        CanvasRenderingContext2D.prototype.drawImage = draw;
+      }
+    }, data);
+    console.log('Fictional native price reread:', JSON.stringify(result));
+    assert.ok(result.nativeCrops.some(([width, height]) => width === 1920 && height === 1152));
+    assert.ok(result.remaining.length >= 2 && result.remaining.every(([width, height]) => width === 0 && height === 0));
+  } finally {
+    await browser.close();
+  }
+});
+
+test('OCR reports detected product coordinates in original screenshot pixels', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await dailyScreenshot(page, { width: 3440, height: 1440, x: 800, y: 100 });
+    const result = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      await v34SmartImport(new File([bytes], 'fictional.png', { type: 'image/png' }));
+      return { image: v59QC.last?.image, table: v59QC.last?.productTableNative };
+    }, data);
+    console.log('Fictional native coordinates:', JSON.stringify(result));
+    assert.equal(result.image?.sourceWidth, 3440);
+    assert.equal(result.image?.sourceHeight, 1440);
+    assert.equal(result.image?.format, 'image/png');
+    assert.ok(result.table?.nameLeft > 850 && result.table.nameLeft < 950);
+    assert.ok(result.table?.headerY > 200 && result.table.headerY < 270);
+    assert.ok(result.table?.priceRight > 1700 && result.table.priceRight < 1980);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('OCR identifies screenshot format from image bytes', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await dailyScreenshot(page);
+    const image = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      await v34SmartImport(new File([bytes], 'fictional.jpg', { type: 'image/jpeg' }));
+      return v59QC.last?.image;
+    }, data);
+    assert.equal(image.format, 'image/png');
+    assert.equal(image.declaredFormat, 'image/jpeg');
+    assert.equal(image.sourceWidth, 1920);
+    assert.equal(image.sourceHeight, 1152);
+  } finally {
+    await browser.close();
+  }
+});
+
 test('fictional Ram quote retains labeled payment and vehicle values', { timeout: 90000 }, async () => {
   const browser = await chromium.launch({ headless: true });
   try {
@@ -268,6 +355,7 @@ test('unrecognized next column leaves selling prices unresolved', { timeout: 900
     }, data);
     console.log('Unrecognized column fictional OCR:', JSON.stringify(products));
     assert.ok(products.some(p => /^gap$/i.test(p[0])));
+    assert.ok(products.some(p => /mopar vehicle protection/i.test(p[0])), 'keep the source row for review');
     assert.ok(products.every(p => p[1] === null && p[2] === true));
   } finally {
     await browser.close();
@@ -723,6 +811,98 @@ test('mild synthetic blur retains the fictional buyer and quoted payments', { ti
       return { customer: v34Deal.facts.customer, base: v34Deal.facts.basePayment, total: v34Deal.facts.payment };
     }, png);
     assert.deepEqual(result, { customer: 'Fictional Customer', base: 620.71, total: 701.93 });
+  } finally {
+    await browser.close();
+  }
+});
+
+for (const stalledMethod of ['recognize', 'setParameters']) test(`a stalled OCR ${stalledMethod} is replaced without losing the deal`, { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await screenshot(page);
+    const result = await page.evaluate(async ({ data, stalledMethod }) => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      const read = name => v34SmartImport(new File([bytes], name, { type: 'image/png' }));
+      await read('first.png');
+      const originalWorker = await v20GetWorker();
+      await originalWorker.terminate();
+      let terminated = false, finishStalled;
+      const hang = () => new Promise(resolve => { finishStalled = resolve; });
+      const stalled = { setParameters: stalledMethod === 'setParameters' ? hang : async () => {},
+        recognize: stalledMethod === 'recognize' ? hang : async () => { throw new Error('Unexpected recognition'); },
+        terminate: async () => { terminated = true; } };
+      v20OcrWorker = stalled;
+      v20OcrPromise = Promise.resolve(stalled);
+      const originalTimeout = window.setTimeout;
+      window.setTimeout = (callback, delay, ...args) =>
+        originalTimeout(callback, delay === 90000 ? 30 : delay, ...args);
+      try {
+        const outcome = await Promise.race([
+          read('stalled.png').then(() => 'recovered'),
+          new Promise(resolve => originalTimeout(() => resolve('hung'), 1500)),
+        ]);
+        if (outcome === 'hung') return { outcome };
+        const afterFailure = { base: v34Deal.facts.basePayment, total: v34Deal.facts.payment,
+          customer: v34Deal.facts.customer,
+          status: v38Manager?.document?.getElementById('vxDealSessionStatus')?.textContent };
+        window.setTimeout = originalTimeout;
+        await read('next.png');
+        finishStalled({ data: { text: 'STALE RESULT', blocks: [] } });
+        await new Promise(resolve => originalTimeout(resolve, 50));
+        return { outcome, terminated, afterFailure, afterNext: { base: v34Deal.facts.basePayment,
+          total: v34Deal.facts.payment, customer: v34Deal.facts.customer, sameDeal: v59QC.last?.sameDeal } };
+      } finally {
+        window.setTimeout = originalTimeout;
+      }
+    }, { data, stalledMethod });
+    assert.equal(result.outcome, 'recovered');
+    assert.equal(result.terminated, true);
+    assert.deepEqual(result.afterFailure, { base: 620.71, total: 701.93,
+      customer: 'Fictional Customer', status: 'Screenshot not applied: Screenshot text recognition timed out. The current deal was kept; try the screenshot again.' });
+    assert.deepEqual(result.afterNext, { base: 620.71, total: 701.93,
+      customer: 'Fictional Customer', sameDeal: true });
+  } finally {
+    await browser.close();
+  }
+});
+
+test('a failed OCR read retains the deal and the next import succeeds', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await screenshot(page);
+    const result = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      const read = name => v34SmartImport(new File([bytes], name, { type: 'image/png' }));
+      await read('first.png');
+      const worker = await v20GetWorker(), original = worker.recognize;
+      try {
+        worker.recognize = async () => { throw new Error('fictional OCR read failure'); };
+        await read('failed.png');
+        const afterFailure = { base: v34Deal.facts.basePayment, total: v34Deal.facts.payment,
+          customer: v34Deal.facts.customer,
+          status: v38Manager?.document?.getElementById('vxDealSessionStatus')?.textContent };
+        worker.recognize = original;
+        await read('next.png');
+        return { afterFailure, afterNext: { base: v34Deal.facts.basePayment, total: v34Deal.facts.payment,
+          customer: v34Deal.facts.customer, sameDeal: v59QC.last?.sameDeal } };
+      } finally {
+        worker.recognize = original;
+      }
+    }, data);
+    assert.deepEqual(result.afterFailure, { base: 620.71, total: 701.93,
+      customer: 'Fictional Customer', status: 'Screenshot not applied: fictional OCR read failure' });
+    assert.deepEqual(result.afterNext, { base: 620.71, total: 701.93,
+      customer: 'Fictional Customer', sameDeal: true });
   } finally {
     await browser.close();
   }

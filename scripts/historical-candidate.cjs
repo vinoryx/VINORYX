@@ -88,6 +88,45 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       return result;
     };
   }
+  const getWorker = globalThis.v20GetWorker;
+  if (typeof getWorker !== 'function') throw new Error('Historical OCR worker hook unavailable');
+  const guardedWorkers = new WeakSet();
+  globalThis.v20GetWorker = async function (...args) {
+    const worker = await getWorker.apply(this, args);
+    if (worker && !guardedWorkers.has(worker)) {
+      for (const method of ['recognize', 'setParameters']) {
+        const original = worker[method];
+        if (typeof original !== 'function') throw new Error('Historical OCR worker is missing ' + method + '.');
+        worker[method] = function (...input) {
+          if (worker.vxTimedOut) return Promise.reject(new Error('Screenshot text recognition timed out. The current deal was kept; try the screenshot again.'));
+          return new Promise((resolve, reject) => {
+            let settled = false;
+            const timer = setTimeout(() => {
+              if (settled) return;
+              settled = true;
+              worker.vxTimedOut = true;
+              if (v20OcrWorker === worker) { v20OcrWorker = null; v20OcrPromise = null; }
+              try {
+                Promise.resolve(worker.terminate()).catch(error => console.warn('Could not terminate timed-out OCR worker.', error));
+              } catch (error) {
+                console.warn('Could not terminate timed-out OCR worker.', error);
+              }
+              reject(new Error('Screenshot text recognition timed out. The current deal was kept; try the screenshot again.'));
+            }, 90000);
+            Promise.resolve().then(() => original.apply(worker, input)).then(value => {
+              if (settled) return;
+              settled = true; clearTimeout(timer); resolve(value);
+            }, error => {
+              if (settled) return;
+              settled = true; clearTimeout(timer); reject(error);
+            });
+          });
+        };
+      }
+      guardedWorkers.add(worker);
+    }
+    return worker;
+  };
   const findTable = globalThis.v59FindTable;
   if (typeof findTable !== 'function') throw new Error('Historical OCR table detector unavailable');
   globalThis.v59FindTable = function (lines, width, height) {
@@ -121,6 +160,7 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       if (!next) {
         const sellLeft = table.cells?.price?.left ?? sellHeading.x0 - (sellHeading.y1 - sellHeading.y0) * 1.2;
         table.nameRight = Math.min(table.nameRight, sellLeft - 3);
+        table.vxUnknownSellLeft = sellLeft;
         table.priceLeft = null;
       }
     }
@@ -258,17 +298,59 @@ function prepareCandidate(html) {
   const replacement = matches[0][1] + Buffer.from(patched).toString('base64') + matches[0][3];
   let result = html.slice(0, matches[0].index) + replacement + html.slice(matches[0].index + matches[0][0].length);
   result = replaceOnce(result,
+    "const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);",
+    "const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.vxSourceSize={width:img.width,height:img.height};",
+    'OCR source dimensions');
+  result = replaceOnce(result,
+    "v34Status('Locating deal fields and product columns across the full screenshot…');\n  const worker=await v20GetWorker(),canvas=await v20ImageForOCR(file);",
+    `v34Status('Locating deal fields and product columns across the full screenshot…');
+  const vxBytes=new Uint8Array(await file.slice(0,12).arrayBuffer());
+  const vxImageFormat=vxBytes.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>vxBytes[i]===v)?'image/png':
+   vxBytes.length>=3&&vxBytes[0]===255&&vxBytes[1]===216&&vxBytes[2]===255?'image/jpeg':
+   vxBytes.length>=12&&String.fromCharCode(...vxBytes.slice(0,4))==='RIFF'&&String.fromCharCode(...vxBytes.slice(8,12))==='WEBP'?'image/webp':
+   vxBytes.length>=2&&vxBytes[0]===66&&vxBytes[1]===77?'image/bmp':'unknown';
+  const worker=await v20GetWorker(),canvas=await v20ImageForOCR(file);canvas.vxNativeFile=file;`,
+    'OCR native image preparation');
+  result = replaceOnce(result,
     'const priceWords=table.priceLeft!==null?row.words.filter(w=>w.x>=table.priceLeft&&w.x<table.priceRight):[];',
     'const priceWords=table.priceLeft!==null?row.words.filter(w=>w.x>=table.priceLeft&&w.x1<=table.priceRight):[];',
     'OCR sell-price cell');
+  result = replaceOnce(result,
+    "if(!category.mapped&&price===null&&!priceTokens.length&&monthly===null&&status.darwinStatus==='unverified'&&!Object.keys(coverage).length)continue;",
+    "if(!category.mapped&&price===null&&!priceTokens.length&&monthly===null&&status.darwinStatus==='unverified'&&!Object.keys(coverage).length&&!(table.vxUnknownSellLeft!=null&&v59MoneyTokens(row.words.filter(w=>!w.wholeLine&&w.x>=table.vxUnknownSellLeft)).length))continue;",
+    'OCR unresolved product row');
   result = replaceOnce(result,
     'const right=Math.min(canvas.width,Math.ceil(Math.max(...known.map(w=>w.x1))+glyph));',
     'const right=Math.min(canvas.width,Math.floor(table.priceRight),Math.ceil(Math.max(...known.map(w=>w.x1))+glyph));',
     'OCR price retry boundary');
   result = replaceOnce(result,
+    "const replacements=new Map();\n try{\n  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});",
+    "const replacements=new Map();let vxNativeBitmap=null;\n try{\n  if(canvas.vxNativeFile)vxNativeBitmap=await createImageBitmap(canvas.vxNativeFile);\n  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});",
+    'OCR native price image');
+  result = replaceOnce(result,
+    "const ctx=crop.getContext('2d',{willReadFrequently:true});ctx.drawImage(canvas,left,top,right-left,bottom-top,0,0,crop.width,crop.height);",
+    "const ctx=crop.getContext('2d',{willReadFrequently:true}),source=vxNativeBitmap||canvas,sx=source.width/canvas.width,sy=source.height/canvas.height;ctx.fillStyle='#fff';ctx.fillRect(0,0,crop.width,crop.height);ctx.drawImage(source,left*sx,top*sy,(right-left)*sx,(bottom-top)*sy,0,0,crop.width,crop.height);",
+    'OCR native price reread');
+  result = replaceOnce(result,
+    "}catch(_){/* Leave unreadable amounts unknown; never substitute another row. */}\n finally{try{await worker.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''});}catch(_){}}",
+    "}catch(error){console.warn('Price-cell reread unavailable; amounts remain unverified.',error);}\n finally{vxNativeBitmap?.close();try{await worker.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''});}catch(error){console.warn('Could not restore OCR settings after price reread.',error);}}",
+    'OCR native price image cleanup');
+  result = replaceOnce(result,
     'const built=v59ReadProducts(canvas,lines,table),warnings=[...built.warnings],facts=read.facts||{},fields=read.fields||{};',
-    'const built=v59ReadProducts(canvas,lines,table),warnings=[...built.warnings],facts=read.facts||{},fields=read.fields||{};\n  if(facts.vxPaymentOptionsNeedReview){delete fields.basePayment;delete fields.payment;}',
+    "if(worker.vxTimedOut)throw Error('Screenshot text recognition timed out. The current deal was kept; try the screenshot again.');\n  const built=v59ReadProducts(canvas,lines,table),warnings=[...built.warnings],facts=read.facts||{},fields=read.fields||{};\n  if(facts.vxPaymentOptionsNeedReview){delete fields.basePayment;delete fields.payment;}",
     'OCR scenario payment fields');
+  result = replaceOnce(result,
+    'await VXDealSession.prepare(vxCapture,facts,fields,built.products);\n  old=vxCapture.snapshot.tier;',
+    "await VXDealSession.prepare(vxCapture,facts,fields,built.products);\n  if(worker.vxTimedOut)throw Error('Screenshot text recognition timed out. The current deal was kept; try the screenshot again.');\n  old=vxCapture.snapshot.tier;",
+    'OCR deal preparation timeout');
+  result = replaceOnce(result,
+    'v59QC.last={table:!!table,tableColumns:table?{nameLeft:table.tableStart,nameRight:table.nameRight,priceLeft:table.priceLeft,monthLeft:table.monthLeft}:null,',
+    `const vxScaleX=canvas.vxSourceSize.width/canvas.width,vxScaleY=canvas.vxSourceSize.height/canvas.height;
+  const vxSourceX=value=>value==null?null:Math.round(value*vxScaleX),vxSourceY=value=>value==null?null:Math.round(value*vxScaleY);
+  v59QC.last={image:{sourceWidth:canvas.vxSourceSize.width,sourceHeight:canvas.vxSourceSize.height,format:vxImageFormat,declaredFormat:file.type,processedWidth:canvas.width,processedHeight:canvas.height},
+   productTableNative:table?{nameLeft:vxSourceX(table.tableStart),nameRight:vxSourceX(table.nameRight),priceLeft:vxSourceX(table.priceLeft),priceRight:table.priceLeft==null?null:vxSourceX(table.priceRight),headerY:vxSourceY(table.headerY),bottomY:vxSourceY(table.bottomY)}:null,
+   table:!!table,tableColumns:table?{nameLeft:table.tableStart,nameRight:table.nameRight,priceLeft:table.priceLeft,monthLeft:table.monthLeft}:null,`,
+    'OCR native table diagnostics');
   const end = result.lastIndexOf('</body>');
   if (end < 0) throw new Error('Historical candidate: missing document body end.');
   return result.slice(0, end) + managerPolish + '\n' + result.slice(end);
