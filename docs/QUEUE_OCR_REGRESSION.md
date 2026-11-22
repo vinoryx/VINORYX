@@ -82,7 +82,27 @@ The fictional quote preserved base $620.71, total $701.93, product prices
 $927.61 and $1,500.00, total $2,427.61 and printed monthlies $31.03 and
 $50.18. The quoted difference is $81.22 versus $81.21 in printed rows: one
 cent requires review, not adjustment. The test identifies it; an automatic
-manager discrepancy indicator is not yet verified.
+Manager discrepancy indicator was not yet verified in Phase 8.
+
+### Phase 9: candidate Manager quote review
+
+The candidate retains a separate OCR-captured monthly value per product row.
+When both captured base and total payments each have one unambiguous reading,
+and every captured product row has a monthly amount, the Manager-only note
+compares their difference in integer cents. It does not assert which products
+were selected or whether rows, tax or SPP explain the difference. It instructs
+the Manager to check Darwin and does not change the quote. Missing or
+conflicting readings do not become zero. Historical saved deals without this
+new captured-row evidence do not get a fabricated comparison.
+
+PASS: fictional OCR case shows $81.22 versus $81.21 and $0.01; matched,
+missing and conflicting readings hide the comparison; manual edits do not
+replace captured row evidence. The note disappears on undo and new deal.
+Nine OCR browser tests passed, including twelve sequential synthetic
+3440x1440 imports: 3,537 ms initially and 2,523–2,985 ms thereafter in one
+run. Renderer JS heap samples were approximately 29,400,000 bytes; final CDP
+renderer JS heap was 49,347,612 bytes, excluding worker/WASM and total process
+memory. These tests do not establish original-fixture stall recovery.
 
 BLOCKED: complete v49 source, original regression image and the specialized VIN
 model. Real screenshot accuracy, duplicate protection, actual zoom and full

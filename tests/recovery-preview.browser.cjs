@@ -54,6 +54,12 @@ test('historical Manager, OCR controls, package lanes and Queue controls render'
   assert.equal(await queue.getByRole('button', { name: 'Start watching' }).count(), 1);
 });
 
+test('missing original mountain asset remains explicitly unavailable', async () => {
+  const response = await context.request.get('http://127.0.0.1:4173/presentation/mountain-stage-r51025.webp');
+  assert.equal(response.status(), 404);
+  assert.match(await response.text(), /Original mountain asset unavailable/);
+});
+
 test('manual product package selection and finance fields accept fictional values', async () => {
   const premium = manager.getByRole('checkbox', { name: 'Include Vehicle Service Contract / ESC in Premium' });
   const initial = await premium.isChecked();

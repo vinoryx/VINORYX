@@ -2,6 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const path = require('node:path');
 const { chromium } = require('playwright');
 
 async function screenshot(page, { width = 1920, height = 1080, x = 0, y = 0, scale = 1, blur = 0, type = 'image/png' } = {}) {
@@ -75,7 +76,70 @@ test('local historical OCR imports a fictional quote without mixing adjacent fie
     ]);
     assert.equal(Math.round((result.facts.payment - result.facts.basePayment) * 100), 8122);
     assert.equal(result.products.reduce((sum, product) => sum + Math.round(product.monthly * 100), 0), 8121);
+    const warning = manager.locator('#vxHistoricalQuoteReview');
+    await warning.waitFor({ state: 'visible' });
+    const box = await warning.boundingBox();
+    assert.ok(box && box.y >= 0 && box.y + box.height <= 900, 'warning must be visible in the Manager viewport');
+    assert.match(await warning.textContent(), /\$81\.22.*\$81\.21.*\$0\.01/);
+    assert.match(await warning.textContent(), /No amounts changed/);
+    assert.equal(await page.locator('#vxHistoricalQuoteReview').count(), 0, 'warning must remain Manager-only');
+    await page.evaluate(() => {
+      v34Deal.products.find(p => p.category === 'tire').monthly = 50.19;
+      v52RenderManagerAudit();
+    });
+    assert.match(await warning.textContent(), /\$81\.21.*\$0\.01/, 'manual edits must not replace captured evidence');
+    await page.evaluate(() => {
+      v34Deal.products.find(p => p.category === 'tire').vxHistoricalCapturedMonthly = 50.19;
+      v52RenderManagerAudit();
+    });
+    assert.equal(await warning.isHidden(), true, 'equal captured amounts must not warn');
+    await page.evaluate(() => {
+      v34Deal.products.find(p => p.category === 'tire').vxHistoricalCapturedMonthly = null;
+      v52RenderManagerAudit();
+    });
+    assert.equal(await warning.isHidden(), true, 'missing monthly amount must not be treated as zero');
+    await page.evaluate(() => {
+      v34Deal.products.find(p => p.category === 'tire').vxHistoricalCapturedMonthly = 50.18;
+      v34Deal.facts.vxFinanceEvidence.payment.push({ origin: 'captured', value: 702 });
+      v52RenderManagerAudit();
+    });
+    assert.equal(await warning.isHidden(), true, 'conflicting captured payments require review, not a guessed comparison');
     console.log(`Synthetic full import including worker initialization: ${Date.now() - started} ms; quoted discrepancy: 1 cent.`);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('historical before and candidate quote review use the same fictional capture', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const [route, label] of [['/app', 'before'], ['/candidate', 'after']]) {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await context.route('**/*', request =>
+        new URL(request.request().url()).origin === 'http://127.0.0.1:4173' ? request.continue() : request.abort());
+      const page = await context.newPage();
+      await page.goto('http://127.0.0.1:4173' + route);
+      const png = await screenshot(page);
+      await page.evaluate(async data => {
+        v41SetContact('manager', 'Fictional Manager');
+        const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+        await v34SmartImport(new File([bytes], 'fictional.png', { type: 'image/png' }));
+      }, png);
+      const manager = page.frames().find(frame => frame.name().includes('manager')) ||
+        (await Promise.all(page.frames().map(async frame =>
+          await frame.locator('#vxManagerScreenshotFile').count() ? frame : null))).find(Boolean);
+      assert.ok(manager, 'Manager frame did not render');
+      const warning = manager.locator('#vxHistoricalQuoteReview');
+      if (label === 'before') assert.equal(await warning.count(), 0);
+      else {
+        await warning.waitFor({ state: 'visible' });
+        assert.match(await warning.textContent(), /\$81\.22.*\$81\.21.*\$0\.01/);
+      }
+      if (process.env.VINORYX_SCREENSHOT_DIR) {
+        await page.screenshot({ path: path.join(process.env.VINORYX_SCREENSHOT_DIR, 'quote-' + label + '.png') });
+      }
+      await context.close();
+    }
   } finally {
     await browser.close();
   }
@@ -156,10 +220,12 @@ test('one-click clipboard import and delayed clipboard deal-switch protection', 
     await manager.locator('#vxPasteScreenshot').click();
     await page.waitForFunction(() => v34Deal.facts?.basePayment === 620.71, null, { timeout: 60000 });
     assert.equal(await page.evaluate(() => v34Deal.facts.customer), 'Fictional Customer');
+    await manager.locator('#vxHistoricalQuoteReview').waitFor({ state: 'visible' });
     await manager.waitForFunction(() => !document.querySelector('#vxUndoImport').disabled);
     await page.waitForFunction(() => !liveState.loading && !v44RefreshBusy, null, { timeout: 60000 });
     await manager.locator('#vxUndoImport').evaluate(button => button.click());
     assert.notEqual(await page.evaluate(() => v34Deal.facts?.basePayment), 620.71);
+    await manager.locator('#vxHistoricalQuoteReview').waitFor({ state: 'hidden' });
     await manager.evaluate(pngData => {
       const bytes = Uint8Array.from(atob(pngData), char => char.charCodeAt(0));
       const transfer = new DataTransfer();
@@ -176,6 +242,7 @@ test('one-click clipboard import and delayed clipboard deal-switch protection', 
     const previousEpoch = await page.evaluate(() => VXDealSession.epoch);
     await manager.locator('#vxNewDeal').evaluate(button => button.click());
     assert.equal(await page.evaluate(() => VXDealSession.epoch), previousEpoch + 1);
+    await manager.locator('#vxHistoricalQuoteReview').waitFor({ state: 'hidden' });
     await manager.evaluate(() => window.__resolveClipboard([window.__clipboardItem]));
     await manager.waitForFunction(() => !document.querySelector('#vxPasteScreenshot').hasAttribute('aria-busy'));
     assert.notEqual(await page.evaluate(() => v34Deal.facts?.customer), 'Fictional Customer');

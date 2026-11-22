@@ -8,17 +8,50 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
 (() => {
   const apply = () => {
     const doc = typeof v38Manager !== 'undefined' && v38Manager && !v38Manager.closed ? v38Manager.document : null;
-    if (!doc?.head || doc.getElementById('vxHistoricalCandidateStyle')) return;
-    const style = doc.createElement('style');
-    style.id = 'vxHistoricalCandidateStyle';
-    style.textContent = \`
+    if (!doc?.head) return;
+    if (!doc.getElementById('vxHistoricalCandidateStyle')) {
+      const style = doc.createElement('style');
+      style.id = 'vxHistoricalCandidateStyle';
+      style.textContent = \`
       html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts { gap: 3px !important; }
       html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .vx-product-name { font-size: 14px !important; line-height: 1.25 !important; }
       html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row:focus-within { outline: 1px solid #45aaff; outline-offset: -1px; }
+      #vxHistoricalQuoteReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
     \`;
-    doc.head.append(style);
+      doc.head.append(style);
+    }
+    const header = doc.querySelector('header');
+    if (!header) return;
+    let warning = doc.getElementById('vxHistoricalQuoteReview');
+    if (!warning) {
+      warning = doc.createElement('aside');
+      warning.id = 'vxHistoricalQuoteReview';
+      warning.setAttribute('role', 'status');
+      header.append(warning);
+    }
+    const facts = v34Deal.facts || {};
+    const cents = value => typeof value === 'number' && Number.isFinite(value) && value >= 0
+      ? Math.round(value * 100) : null;
+    const captured = key => {
+      const readings = (facts.vxFinanceEvidence?.[key] || [])
+        .filter(item => item.origin === 'captured').map(item => cents(item.value));
+      const unique = [...new Set(readings)];
+      return unique.length === 1 ? unique[0] : null;
+    };
+    const base = captured('basePayment'), total = captured('payment');
+    const rows = (v34Deal.products || []).filter(p => /darwin/i.test(p.source || ''));
+    const monthly = rows.map(p => cents(p.vxHistoricalCapturedMonthly));
+    const usable = base !== null && total !== null && rows.length > 0 && monthly.every(value => value !== null);
+    const sum = usable ? monthly.reduce((a, value) => a + value, 0) : 0;
+    const difference = usable ? Math.abs(total - base - sum) : 0;
+    warning.hidden = !usable || difference === 0;
+    warning.textContent = warning.hidden ? '' :
+      'Review captured quote: total minus base ' + v34Money((total - base) / 100) +
+      '; captured product row monthly amounts ' + v34Money(sum / 100) +
+      ' (difference ' + v34Money(difference / 100) +
+      '). Verify selections, missing rows, taxes and separate SPP against Darwin. No amounts changed.';
   };
-  for (const name of ['v38OpenManager', 'v38RenderManager']) {
+  for (const name of ['v38OpenManager', 'v38RenderManager', 'v52RenderManagerAudit']) {
     const original = globalThis[name];
     if (typeof original !== 'function') throw new Error('Historical Manager hook unavailable: ' + name);
     globalThis[name] = function (...args) {
@@ -27,6 +60,15 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       return result;
     };
   }
+  const readProducts = globalThis.v59ReadProducts;
+  if (typeof readProducts !== 'function') throw new Error('Historical OCR product reader unavailable');
+  globalThis.v59ReadProducts = function (...args) {
+    const result = readProducts.apply(this, args);
+    for (const product of result.products) {
+      product.vxHistoricalCapturedMonthly = product.vxCapturedMonthly ?? product.monthly ?? null;
+    }
+    return result;
+  };
   const extract = globalThis.v58ExtractDeal;
   if (typeof extract !== 'function') throw new Error('Historical OCR extraction hook unavailable');
   globalThis.v58ExtractDeal = function (...args) {

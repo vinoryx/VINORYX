@@ -125,6 +125,10 @@ function start() {
       response.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8' });
       return response.end(request.method === 'HEAD' ? undefined : bytes);
     }
+    if (pathname === '/presentation/mountain-stage-r51025.webp') {
+      response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
+      return response.end(request.method === 'HEAD' ? undefined : 'Original mountain asset unavailable in this historical development preview.\n');
+    }
     if (!['/', '/app', '/candidate'].includes(pathname)) {
       response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
       return response.end('Unavailable in offline historical preview.\n');
