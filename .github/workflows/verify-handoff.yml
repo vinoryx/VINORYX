@@ -1,0 +1,20 @@
+name: VINORYX low-cost verification
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  basic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify handoff files are present
+        run: python3 scripts/check_structure.py
+      - name: Check source files for known credential patterns (redacted output)
+        run: python3 scripts/preflight.py --repo

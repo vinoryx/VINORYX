@@ -1,0 +1,5 @@
+label,source_commit,reported_state,verified_source_present,notes
+ChatGPT Site v49,0c60c24d0c31c2ddde57b4d601d0e02639496a2a,private_candidate_reported,no,exact requested source still needs owner-authorized export
+ChatGPT Site v48,63a2dad884d00bd0ca07aea0c12a11f7211864e4,shared_reported,no,not a substitute for v49
+R5.10.30-rc.7,,export_preserved_off_repo,no,older/different incomplete HTML export; two referenced JS files absent
+Site v42,,historical_reference_off_repo,no,not v49
