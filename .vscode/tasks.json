@@ -10,6 +10,21 @@
 			],
 			"isBackground": true,
 			"problemMatcher": []
+		},
+		{
+			"label": "VINORYX historical OCR preview",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"scripts/recovery-preview.cjs"
+			],
+			"options": {
+				"env": {
+					"VINORYX_LOCAL_OCR": "1"
+				}
+			},
+			"isBackground": true,
+			"problemMatcher": []
 		}
 	]
 }

@@ -13,13 +13,24 @@ const conceptSource = path.join(root, '.vinoryx-private-recovery', 'VINORYX_OWNE
 const expectedHash = '9a2a09c1abb844476f2673585ece8480fa5b54d943b323948c580fcd6d0f83db';
 const expectedConceptHash = 'adb3c7975432155707b9f1c056b2ce214ec0f8871bcd5dd9385e73f60fc5e346';
 const port = 4173;
+const localOcr = process.env.VINORYX_LOCAL_OCR === '1';
 const csp = [
-  "default-src 'none'", "script-src 'self' 'unsafe-inline' blob:",
+  "default-src 'none'", `script-src 'self' 'unsafe-inline' blob:${localOcr ? " 'wasm-unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
-  "font-src 'self' data:", "media-src 'self' blob: data:", "connect-src 'none'",
-  "frame-src 'self' blob: data:", "worker-src blob:", "form-action 'none'",
+  "font-src 'self' data:", "media-src 'self' blob: data:", localOcr ? "connect-src 'self'" : "connect-src 'none'",
+  "frame-src 'self' blob: data:", localOcr ? "worker-src 'self' blob:" : "worker-src blob:", "form-action 'none'",
   "base-uri 'self'", "object-src 'none'", "navigate-to 'self' blob: data:",
 ].join('; ');
+
+const ocrAssets = {
+  '/ocr/tesseract-5.1.1/tesseract.min.js': 'node_modules/tesseract.js/dist/tesseract.min.js',
+  '/ocr/tesseract-5.1.1/worker.min.js': 'node_modules/tesseract.js/dist/worker.min.js',
+  '/ocr/tesseract-5.1.1/tesseract-core.wasm.js': 'node_modules/tesseract.js-core/tesseract-core.wasm.js',
+  '/ocr/tesseract-5.1.1/tesseract-core-simd.wasm.js': 'node_modules/tesseract.js-core/tesseract-core-simd.wasm.js',
+  '/ocr/tesseract-5.1.1/tesseract-core-lstm.wasm.js': 'node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js',
+  '/ocr/tesseract-5.1.1/tesseract-core-simd-lstm.wasm.js': 'node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
+  '/ocr/tesseract-5.1.1/eng.traineddata.gz': 'node_modules/@tesseract.js-data/eng/4.0.0/eng.traineddata.gz',
+};
 
 const guard = `<script>
 (() => {
@@ -68,6 +79,11 @@ function prepareHtml() {
 function start() {
   const html = prepareHtml();
   const candidate = prepareCandidate(html);
+  if (localOcr) {
+    for (const asset of Object.values(ocrAssets)) {
+      if (!fs.existsSync(path.join(root, asset))) throw new Error(`Local OCR asset missing: ${asset}. Run npm ci.`);
+    }
+  }
   const server = http.createServer((request, response) => {
     const headers = {
       'Content-Security-Policy': csp,
@@ -79,6 +95,14 @@ function start() {
     if (!['GET', 'HEAD'].includes(request.method)) {
       response.writeHead(405, { ...headers, Allow: 'GET, HEAD' });
       return response.end();
+    }
+    if (localOcr && Object.hasOwn(ocrAssets, pathname)) {
+      const bytes = fs.readFileSync(path.join(root, ocrAssets[pathname]));
+      response.writeHead(200, {
+        ...headers,
+        'Content-Type': pathname.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'application/octet-stream',
+      });
+      return response.end(request.method === 'HEAD' ? undefined : bytes);
     }
     if (pathname === '/concept') {
       let bytes;
