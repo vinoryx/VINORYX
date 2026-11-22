@@ -3,7 +3,7 @@
 VINORYX is the owner's existing Virtual F&I platform. **Continue it, do not recreate it.** The project owner wants active progress with small, recoverable improvements, not repetitive read-only audits or an approval stop before ordinary edits.
 
 ## Source of truth
-- The target for exact recovery is **ChatGPT Site v49**, source commit recorded as `0c60c24d0c31c2ddde57b4d601d0e02639496a2a`. This repo currently holds **handoff scaffolding only** until the exact v49 source is imported and verified.
+- The target for exact recovery is **ChatGPT Site v49**, source commit recorded as `0c60c24d0c31c2ddde57b4d601d0e02639496a2a`. The tracked main branch holds **handoff scaffolding only** until the exact v49 source is imported and verified; an older reference export may exist locally in the ignored recovery directory.
 - Site v48 is the previously recorded shared build, commit `63a2dad884d00bd0ca07aea0c12a11f7211864e4`.
 - `R5.10.30-rc.7` is an older/different supplied export, *not* evidence that it is the native v49 source. Never overwrite later code with that export.
 - Consult `docs/SOURCE_RECOVERY_V49.md`, `docs/WORK_LOG.md`, and the current release ledger before changes. Document uncertainty; do not invent files, commits, test results, or URLs.

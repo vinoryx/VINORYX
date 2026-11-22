@@ -25,6 +25,14 @@
 - Verification: 3 preflight regression tests PASS; expanded structure check PASS; repository and staged pattern scans PASS (not comprehensive privacy audits). `verify_import.py` reports five intentionally changed original bundle files, as expected; it is not an application test. GitHub Actions results are pending a PR or manual run.
 - Production: unchanged. Next: obtain an owner-authorized complete v49 export and validate its provenance before importing or testing the application.
 
+## 2026-11-22 | ChatGPT bridge and historical export
+- Starting point: `main` at `1db18db`; branch `recovery/bridge-handoff`. The bridge installer verified all 16 manifest entries, installed its additive instructions and documents with zero conflicts, and copied five artifacts into the ignored local recovery directory. The private directory also has a local Git exclude to protect it across branch changes; it is not an independent backup.
+- The R5.10.30-rc.7 HTML is 7,039,556 bytes and matches the sole HTML member of its supplied ZIP by SHA-256 (`9a2a09c1abb844476f2673585ece8480fa5b54d943b323948c580fcd6d0f83db`). It is historical reference code, not verified Site v49. The v42 archive is an older reference.
+- Static inspection identified missing `/iphone-app.js`, `/manager-review.js`, `/iphone-app.css`, `/manifest.webmanifest`, and `/icons/vinoryx-180.png`. Node syntax checks passed for 120 inline scripts without executing them. Runtime, integrations, finance, Queue, OCR and presentation are untested; no production access or deployment occurred.
+- The private preflight flagged three large files for review. Additional local heuristic scans of text files and archive text entries found possible contact-shaped matches, not verified identities; binary entries were not scanned. Do not commit the originals or assume they contain no sensitive data. The existing remote `recovery/r5.10.30-rc.7` branch contains a prior reference copy; its claimed sanitization has not been independently established in this session.
+- Added reusable offline inline-script syntax checks with fictional fixtures. Six local tooling tests and the expanded structure check passed; staged pattern scanning is heuristic and is not a comprehensive privacy review.
+- Exact v49 remains blocked pending an owner-authorized complete export with source provenance and dependencies. Keep ChatGPT product decisions and GitHub changes connected manually via `docs/CHATGPT_GITHUB_SYNC.md`; no automatic sync has been established.
+
 ## Future session template
 - Date, engineer/tool:
 - Repo branch and before/after commits:

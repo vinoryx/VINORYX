@@ -34,3 +34,8 @@ Thumbs.db
 # Keep original recovery artifacts separate; do not block future reviewed source HTML.
 VINORYX_R5.10.30-rc.7_connected.html
 VINORYX_R5.10.30-rc.7_connected.zip
+
+# VINORYX private recovery and bridge packages
+.vinoryx-private-recovery/
+*GITHUB_CHATGPT_BRIDGE_20261122.zip
+.vinoryx-import-conflicts/
