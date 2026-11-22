@@ -58,6 +58,15 @@
 - Candidate browser suite: 13 PASS; original recall checks: 2 PASS. Synthetic OCR image preparation passed at 1920x1080, 3440x1440 and 3440x1140, without recognition. The actual OCR runtime, original 14,866,915-byte PNG, tenth-import reproduction and v49 source remain unavailable. Six Python tooling tests, structure check and 120 original inline-script syntax checks passed.
 - Private `/app` and `/candidate` previews use fictional data only and block integrations. No production deployment. Privacy preflight is heuristic, not certification. Next: obtain the owner-authorized complete v49 source, OCR assets and original regression fixture; verify provenance and port/test only applicable changes.
 
+## 2026-11-22 | Historical local OCR and capture regressions
+- PR #4 was merged at `e0c66c4`; `main` was fast-forwarded and branch `improve/historical-ocr-runtime` created. Its 13 browser regressions passed in default isolated mode. Original R5.10.30-rc.7 remains unchanged and is not v49.
+- Added pinned development-only Tesseract.js 5.1.1, core 5.1.1 and English traineddata, with an opt-in same-origin asset allowlist for the private preview. The separate original VIN-specialized model is missing. Default mode still returns 404 for OCR and blocks network connections.
+- Real OCR on a generated screenshot reproduced a buyer contaminated by a neighboring Term label and a missed co-buyer. Candidate-only spatial/confidence guards correct these demonstrated cases without replacing the OCR or finance engines. A low-confidence co-buyer is left empty.
+- Eight local OCR browser checks passed: upload; simulated one-click clipboard, paste and undo; permission failure; stale clipboard and delayed OCR deal-switch guards; synthetic 1920x1080, off-center 3440x1440 and scaled 3440x1140 JPEG, cropped table and mild blur; twelve sequential same-session imports preserving manager correction and quoted payments. Twelve synthetic runs reused one worker; first 3,435 ms, subsequent 2,520–2,972 ms in one run. Renderer-only JS heap is not total/WASM memory. These are not real-device or real-Darwin acceptance results.
+- Fictional source quote amounts were retained. $701.93 minus $620.71 is $81.22; $31.03 plus $50.18 is $81.21. The one-cent discrepancy is recorded for review; no finance formula was changed and an automatic manager warning remains unverified.
+- Exact v49, the original 14,866,915-byte PNG and specialized VIN model remain unavailable. The reported tenth-import stall, worker-hang recovery, real Windows clipboard, physical device, Zoom and production behavior remain unverified. Next: obtain those authorized assets, reproduce the stall and validate manager-only discrepancy/readiness against complete source before porting.
+- During preview verification the Codespaces port was unexpectedly reported **public** after earlier private checks. It was changed back to private and the server briefly stopped; the actual exposure duration and whether anyone accessed it are unknown. Only fictional test data was entered, but the historical source is sensitive.
+
 ## Future session template
 - Date, engineer/tool:
 - Repo branch and before/after commits:

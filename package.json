@@ -1,0 +1,14 @@
+{
+  "name": "vinoryx-historical-preview-tests",
+  "private": true,
+  "description": "Development-only tooling for the recovered VINORYX historical preview.",
+  "scripts": {
+    "test:historical-ocr": "node --test tests/historical-ocr.browser.cjs"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "playwright": "1.65.1",
+    "tesseract.js": "5.1.1",
+    "tesseract.js-core": "5.1.1"
+  }
+}

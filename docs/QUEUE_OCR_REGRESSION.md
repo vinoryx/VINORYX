@@ -29,8 +29,8 @@ capture remain unverified.
 
 ## OCR
 
-The R5 HTML-only archive lacks the referenced Tesseract runtime. The offline
-preview intentionally blocks external access and returns 404 for its library.
+The R5 HTML-only archive lacks the referenced Tesseract runtime. The default
+offline preview blocks external access and returns 404 for its library.
 PASS: a fictional PNG import displayed the missing-engine warning and left the
 fictional customer name and base payment unchanged. No recognition occurred.
 
@@ -42,12 +42,49 @@ Synthetic blank/text PNGs passed image preparation at 1920x1080, 3440x1440 and
 headless run measured 32, 40 and 53 ms for preparation only; these are not OCR
 times or an accuracy result.
 
-BLOCKED: the reported 14,866,915-byte 3440x1440 PNG, the complete v49 source
-and runtime are not available. The reported tenth-import stall, real screenshot
-accuracy, field-by-field wrong-value rate, deal-switch protection, memory and
-timings cannot be measured here. Preserve captured quotes and corrections;
-do not infer OCR success from this failure-path test.
+### Phase 8: local OCR-enabled candidate
 
-The supplied penny discrepancy fixture is **not yet tested**: quote $701.93
-minus base $620.71 is $81.22, while $31.03 plus $50.18 is $81.21. Preserve
-both source values rather than silently reconciling.
+The historical implementation requests Tesseract.js 5.1.1, `worker.min.js`,
+an automatically chosen core WASM wrapper and `eng.traineddata.gz` from
+`/ocr/tesseract-5.1.1/`. It caches one worker/promise, uses English with OEM 1
+and initially sets page segmentation 6 and `preserve_interword_spaces=1`;
+full-screen recognition uses sparse segmentation 11 with additional passes.
+Initialization failure clears the promise. There is no established hard
+timeout or recovery proof for a worker that hangs. The separate optional
+`/ocr/vin-fast-v1` model remains unavailable.
+
+An opt-in private preview now serves pinned official local packages; it does not
+change the export or replace the engine. With a generated 1920x1080 fictional
+image, the original misread the adjacent `Term` heading as part of the buyer
+and missed the co-buyer. The candidate bounds that specific buyer contamination
+and recovers a clearly labeled, high-confidence co-buyer; low-confidence
+co-buyer text remains empty. The fixture then read all 15 checked values
+(buyer, co-buyer, VIN, year/make/model, term/APR, base and total payment,
+product total, two product prices and two printed monthly amounts). This is
+one artificial layout, **not an accuracy rate for actual Darwin screenshots**.
+Product statuses without explicit evidence stayed `unverified`; a human must
+confirm selections.
+
+Eight OCR browser tests passed. They include off-center 3440x1440 PNG and
+3440x1140 JPEG at 80% synthetic text scale, a cropped product table, mild
+synthetic blur, twelve sequential imports in one session, manual correction
+retention, simulated clipboard click/paste/undo and deal switching during OCR.
+One twelve-import run took 3,435 ms initially and 2,520–2,972 ms subsequently;
+the same worker instance was reused. Approximate renderer JS heap samples
+were 29,400,000 bytes after imports 1, 6 and 12; final CDP JS heap was
+37,715,980 bytes. These figures do not measure worker/WASM or total process
+memory and do not prove absence of leaks. The identical synthetic PNG is not
+the reported original 14,866,915-byte fixture; its tenth-import stall remains
+unreproduced. Hardware clipboard, actual browser zoom, Windows, work-PC,
+physical device and Zoom behavior remain unverified.
+
+The fictional quote preserved base $620.71, total $701.93, product prices
+$927.61 and $1,500.00, total $2,427.61 and printed monthlies $31.03 and
+$50.18. The quoted difference is $81.22 versus $81.21 in printed rows: one
+cent requires review, not adjustment. The test identifies it; an automatic
+manager discrepancy indicator is not yet verified.
+
+BLOCKED: complete v49 source, original regression image and the specialized VIN
+model. Real screenshot accuracy, duplicate protection, actual zoom and full
+presentation/financial/signing acceptance are not established. Do not infer a
+fix for the reported production stall from synthetic tests.

@@ -16,15 +16,37 @@ The preview may disappear when the Codespace stops. Local browser storage in
 this preview is not a backup.
 
 `/candidate` generates a separate in-memory R5.10.30-rc.7 variant: a
-hash-verified embedded Queue frame-read retry and Manager-only typography and
-spacing. `/app` remains the baseline. The candidate is not v49 and is not a
-production release; the source export is never overwritten.
+hash-verified embedded Queue frame-read retry, Manager-only typography and
+spacing, and narrowly scoped OCR buyer/co-buyer extraction changes. `/app`
+remains the baseline. The candidate is not v49 and is not a production release;
+the source export is never overwritten.
 
 The HTML ZIP does not contain `/iphone-app.js`, `/manager-review.js`,
 `/iphone-app.css`, `/manifest.webmanifest`, or `/icons/vinoryx-180.png`.
 It also does not contain the referenced `/ocr/tesseract-5.1.1/` runtime.
 Authentication, server APIs, external resources and integrations are unavailable
 in offline mode. Do not infer the behavior of the complete application.
+
+### Optional local OCR test mode
+
+Run `npm ci --ignore-scripts --no-audit --no-fund`, then start
+`VINORYX_LOCAL_OCR=1 node scripts/recovery-preview.cjs` or the VS Code task
+**VINORYX historical OCR preview**. Use only one preview task at a time; both
+use port 4173. The server serves an explicit allowlist of locally installed
+Tesseract.js 5.1.1, compatible core 5.1.1 and English language data. It enables
+same-origin connections, same-origin workers and WebAssembly in this mode;
+external connections remain blocked. The default preview still serves no OCR
+assets and blocks all connections. `node_modules` and browser caches are not
+committed. The proprietary `/ocr/vin-fast-v1` specialization remains missing;
+the generic English model is not a replacement for that model or v49 assets.
+
+The packages are pinned with npm lockfile integrity hashes: Tesseract.js and
+its core are Apache-2.0; the language package is MIT and its upstream tessdata
+is Apache-2.0. See package notices and the official
+[Tesseract.js installation documentation](https://github.com/naptha/tesseract.js/blob/v5.1.1/docs/local-installation.md)
+and [tessdata license](https://github.com/tesseract-ocr/tessdata/blob/main/LICENSE).
+Browser tests need Playwright's matching Chromium and any OS libraries;
+`npx playwright install chromium` installs the browser when missing.
 
 The optional `/concept` route serves the owner's supplied
 `VINORYX_OWNER_CONCEPT_PREVIEW.html` from the ignored private recovery
@@ -37,8 +59,8 @@ a checksum mismatch returns an error. It uses the same network-blocking policy.
 
 - `VINORYX_PREVIEW_PATH=/candidate node --test tests/recovery-preview.browser.cjs
   tests/queue-frame-retry.browser.cjs` runs browser checks against
-  the already running preview. It requires Node.js, Playwright and its Chromium
-  browser, installed separately from the source repository. Use a fresh browser
+  the already running **default**, non-OCR preview. It requires Node.js, Playwright and its Chromium
+  browser. Use a fresh browser
   context and fictional data only; the test blocks non-local browser requests.
 - The test covers Manager and Queue control rendering, screenshot import
   control presence, package selection, manual payment and tax entry,
@@ -52,6 +74,9 @@ a checksum mismatch returns an error. It uses the same network-blocking policy.
 - The previous recall TODO was an incorrect assumption: recalling the active
   deal archives its latest edits first. Separate tests now cover that behavior
   and restoration after switching between fictional deals.
+- With the OCR-enabled preview running, `npm run test:historical-ocr` exercises
+  actual local recognition and the existing import handlers with synthetic
+  images; see `QUEUE_OCR_REGRESSION.md` for measured results and limitations.
 - `python3 -m unittest discover -s tests -v` checks the existing offline Python
   tools; `python3 scripts/check_recovered_syntax.py <html>` parses inline
   JavaScript without executing it.

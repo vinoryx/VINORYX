@@ -27,6 +27,52 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       return result;
     };
   }
+  const extract = globalThis.v58ExtractDeal;
+  if (typeof extract !== 'function') throw new Error('Historical OCR extraction hook unavailable');
+  globalThis.v58ExtractDeal = function (...args) {
+    const result = extract.apply(this, args);
+    const coBuyers = [];
+    for (const row of args[2]) {
+      const words = row.words;
+      const coBuyer = words.findIndex(word => /^cobuyer[:|]?$/i.test(word.text));
+      if (coBuyer >= 0) {
+        const parts = [];
+        let previous = words[coBuyer];
+        let uncertain = false;
+        for (const word of words.slice(coBuyer + 1)) {
+          if (word.x0 - previous.x1 > Math.max(12, (previous.y1 - previous.y0) * 3)) {
+            uncertain = !/^(?:term|apr|base|total|products?)[:|]?$/i.test(word.text);
+            break;
+          }
+          if (!/^[A-Za-z][A-Za-z'-]*$/.test(word.text) || !Number.isFinite(word.confidence) || word.confidence < 85) {
+            uncertain = true;
+            break;
+          }
+          parts.push(word.text);
+          previous = word;
+        }
+        if (!uncertain && parts.length >= 2 && parts.length <= 5) coBuyers.push(parts.join(' '));
+      }
+      const buyer = words.findIndex(word => /^buyer[:|]?$/i.test(word.text));
+      if (buyer < 0) continue;
+      const boundary = words.findIndex((word, index) => {
+        if (index <= buyer + 1) return false;
+        const label = /^(?:term|apr|products?)[:|]?$/i.test(word.text) ||
+          /^(?:base|total)$/i.test(word.text) && /^payment[:|]?$/i.test(words[index + 1]?.text || '');
+        const previous = words[index - 1];
+        return label && word.x0 - previous.x1 > Math.max(12, (previous.y1 - previous.y0) * 3);
+      });
+      if (boundary < 0) continue;
+      const isolated = v20ParseOCRText(words.slice(buyer, boundary).map(word => word.text).join(' ')).customer;
+      if (!isolated) continue;
+      const contaminated = isolated + ' ' + words[boundary].text.replace(/[:|]$/, '');
+      for (const target of [result.fields, result.facts]) {
+        if (target?.customer?.toLowerCase() === contaminated.toLowerCase()) target.customer = isolated;
+      }
+    }
+    if (!result.facts.coBuyer && coBuyers.length === 1) result.facts.coBuyer = coBuyers[0];
+    return result;
+  };
   apply();
 })();
 </script>`;

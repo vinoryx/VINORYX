@@ -1,0 +1,340 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+
+async function screenshot(page, { width = 1920, height = 1080, x = 0, y = 0, scale = 1, blur = 0, type = 'image/png' } = {}) {
+  return page.evaluate(({ width, height, x, y, scale, blur, type }) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = 'black';
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    if (blur) ctx.filter = 'blur(' + blur + 'px)';
+    ctx.font = '32px Arial';
+    const entries = [
+      ['Buyer: Fictional Customer', 80, 160], ['CoBuyer: Fictional Partner', 80, 220],
+      ['Vehicle: 2023 Toyota Camry', 80, 280], ['VIN: 1HGCM82633A004352', 80, 340],
+      ['Term 72', 750, 160], ['APR 5.75%', 750, 220],
+      ['Base Payment $620.71', 750, 280], ['Total Payment $701.93', 750, 340],
+      ['Products', 1160, 160], ['Sell Price', 1490, 160], ['Monthly', 1730, 160],
+      ['GAP', 1160, 230], ['$927.61', 1490, 230], ['$31.03', 1730, 230],
+      ['Tire & Wheel', 1160, 300], ['$1,500.00', 1490, 300], ['$50.18', 1730, 300],
+      ['Product Total', 1160, 380], ['$2,427.61', 1490, 380],
+    ];
+    for (const [text, px, py] of entries) ctx.fillText(text, px, py);
+    return canvas.toDataURL(type, 0.85).split(',')[1];
+  }, { width, height, x, y, scale, blur, type });
+}
+
+test('local historical OCR imports a fictional quote without mixing adjacent fields', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    const response = await page.goto(`http://127.0.0.1:4173${process.env.VINORYX_PREVIEW_PATH || '/candidate'}`);
+    assert.match(response.headers()['content-security-policy'], /connect-src 'self'/);
+    let manager;
+    for (let attempt = 0; attempt < 50 && !manager; attempt++) {
+      for (const frame of page.frames()) {
+        if (await frame.locator('#vxManagerScreenshotFile').count()) manager = frame;
+      }
+      if (!manager) await page.waitForTimeout(100);
+    }
+    assert.ok(manager, 'Manager frame did not render');
+    const png = await screenshot(page);
+    const started = Date.now();
+    await manager.locator('#vxManagerScreenshotFile').setInputFiles({
+      name: 'fictional.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64'),
+    });
+
+    await page.waitForFunction(() => v34Deal.facts?.basePayment === 620.71, null, { timeout: 60000 });
+    const result = await page.evaluate(() => ({
+      facts: Object.fromEntries(['customer', 'coBuyer', 'vin', 'year', 'make', 'model', 'term', 'apr', 'basePayment', 'payment', 'productTotal']
+        .map(key => [key, v34Deal.facts[key] ?? null])),
+      products: v34Deal.products.filter(product => ['gap', 'tire'].includes(product.category))
+        .map(product => ({ category: product.category, price: product.price, monthly: product.monthly,
+          status: product.v59DarwinStatus })),
+    }));
+    assert.deepEqual(result.facts, {
+      customer: 'Fictional Customer', coBuyer: 'Fictional Partner', vin: '1HGCM82633A004352',
+      year: '2023', make: 'Toyota', model: 'Camry', term: 72, apr: 5.75,
+      basePayment: 620.71, payment: 701.93, productTotal: 2427.61,
+    });
+
+    assert.deepEqual(result.products, [
+      { category: 'gap', price: 927.61, monthly: 31.03, status: 'unverified' },
+      { category: 'tire', price: 1500, monthly: 50.18, status: 'unverified' },
+    ]);
+    assert.equal(Math.round((result.facts.payment - result.facts.basePayment) * 100), 8122);
+    assert.equal(result.products.reduce((sum, product) => sum + Math.round(product.monthly * 100), 0), 8121);
+    console.log(`Synthetic full import including worker initialization: ${Date.now() - started} ms; quoted discrepancy: 1 cent.`);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('twelve synthetic off-center 3440x1440 imports reuse the worker and retain corrections', { timeout: 240000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const png = await screenshot(page, { width: 3440, height: 1440, x: 430, y: 180 });
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Performance.enable');
+    const measurements = await page.evaluate(async pngData => {
+      const bytes = Uint8Array.from(atob(pngData), char => char.charCodeAt(0));
+      const elapsed = [];
+      const heapSamples = [];
+      let worker;
+      for (let i = 0; i < 12; i++) {
+        const start = performance.now();
+        await v34SmartImport(new File([bytes], 'fictional-' + i + '.png', { type: 'image/png' }));
+        const current = await v20GetWorker();
+        if (worker && worker !== current) throw new Error('OCR worker was replaced during repeated imports');
+        worker = current;
+        if (i === 0) v41SetContact('customer', 'Fictional Corrected Customer');
+        if (i > 0 && v34Deal.facts.customer !== 'Fictional Corrected Customer') {
+          throw new Error('Manager correction did not survive repeated same-deal imports');
+        }
+        if (v34Deal.facts.basePayment !== 620.71 || v34Deal.facts.payment !== 701.93) {
+          throw new Error('Quoted payments changed during repeated imports');
+        }
+        elapsed.push(Math.round(performance.now() - start));
+        if ([0, 5, 11].includes(i)) heapSamples.push(performance.memory?.usedJSHeapSize ?? null);
+      }
+      return {
+        elapsed, heapSamples,
+        products: v34Deal.products.filter(product => ['gap', 'tire'].includes(product.category))
+          .map(product => [product.category, product.price]),
+      };
+    }, png);
+    const metrics = await cdp.send('Performance.getMetrics');
+    assert.deepEqual(measurements.products, [['gap', 927.61], ['tire', 1500]]);
+    const heap = metrics.metrics.find(metric => metric.name === 'JSHeapUsedSize')?.value;
+    console.log(`Twelve synthetic imports (ms): ${measurements.elapsed.join(', ')}; renderer JS heap samples: ${measurements.heapSamples.join(', ')} bytes; final CDP renderer JS heap: ${heap} bytes (neither includes total/WASM memory).`);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('one-click clipboard import and delayed clipboard deal-switch protection', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    let manager;
+    for (let attempt = 0; attempt < 50 && !manager; attempt++) {
+      for (const frame of page.frames()) {
+        if (await frame.locator('#vxPasteScreenshot').count()) manager = frame;
+      }
+      if (!manager) await page.waitForTimeout(100);
+    }
+    assert.ok(manager);
+    const png = await screenshot(page);
+    await manager.evaluate(pngData => {
+      const bytes = Uint8Array.from(atob(pngData), char => char.charCodeAt(0));
+      const blob = new Blob([bytes], { type: 'image/png' });
+      window.__clipboardItem = { types: ['image/png'], getType: async () => blob };
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true, value: { read: async () => [window.__clipboardItem] },
+      });
+    }, png);
+    await manager.locator('#vxPasteScreenshot').click();
+    await page.waitForFunction(() => v34Deal.facts?.basePayment === 620.71, null, { timeout: 60000 });
+    assert.equal(await page.evaluate(() => v34Deal.facts.customer), 'Fictional Customer');
+    await manager.waitForFunction(() => !document.querySelector('#vxUndoImport').disabled);
+    await page.waitForFunction(() => !liveState.loading && !v44RefreshBusy, null, { timeout: 60000 });
+    await manager.locator('#vxUndoImport').evaluate(button => button.click());
+    assert.notEqual(await page.evaluate(() => v34Deal.facts?.basePayment), 620.71);
+    await manager.evaluate(pngData => {
+      const bytes = Uint8Array.from(atob(pngData), char => char.charCodeAt(0));
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([bytes], 'fictional-paste.png', { type: 'image/png' }));
+      document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, cancelable: true }));
+    }, png);
+    await page.waitForFunction(() => v34Deal.facts?.basePayment === 620.71, null, { timeout: 60000 });
+    assert.equal(await page.evaluate(() => v34Deal.facts.customer), 'Fictional Customer');
+
+    await manager.evaluate(() => {
+      navigator.clipboard.read = () => new Promise(resolve => { window.__resolveClipboard = resolve; });
+    });
+    await manager.locator('#vxPasteScreenshot').evaluate(button => button.click());
+    const previousEpoch = await page.evaluate(() => VXDealSession.epoch);
+    await manager.locator('#vxNewDeal').evaluate(button => button.click());
+    assert.equal(await page.evaluate(() => VXDealSession.epoch), previousEpoch + 1);
+    await manager.evaluate(() => window.__resolveClipboard([window.__clipboardItem]));
+    await manager.waitForFunction(() => !document.querySelector('#vxPasteScreenshot').hasAttribute('aria-busy'));
+    assert.notEqual(await page.evaluate(() => v34Deal.facts?.customer), 'Fictional Customer');
+
+    await manager.evaluate(() => { navigator.clipboard.read = async () => { throw new DOMException('test permission denied', 'NotAllowedError'); }; });
+    await manager.locator('#vxPasteScreenshot').evaluate(button => button.click());
+    await manager.waitForFunction(() => document.querySelector('#vxCustomerWindowStatus').textContent.includes('Clipboard access was blocked'));
+    assert.match(await manager.locator('#vxCustomerWindowStatus').textContent(), /Ctrl\+V/);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('off-center scaled 3440x1140 JPEG retains fictional quote values', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const jpeg = await screenshot(page, { width: 3440, height: 1140, x: 800, y: 180, scale: 0.8, type: 'image/jpeg' });
+    const result = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      const start = performance.now();
+      await v34SmartImport(new File([bytes], 'fictional.jpg', { type: 'image/jpeg' }));
+      return {
+        ms: Math.round(performance.now() - start),
+        customer: v34Deal.facts.customer, vin: v34Deal.facts.vin,
+        base: v34Deal.facts.basePayment, total: v34Deal.facts.payment,
+        products: v34Deal.products.filter(product => ['gap', 'tire'].includes(product.category))
+          .map(product => [product.category, product.price, product.monthly]),
+      };
+    }, jpeg);
+    assert.equal(result.customer, 'Fictional Customer');
+    assert.equal(result.vin, '1HGCM82633A004352');
+    assert.equal(result.base, 620.71);
+    assert.equal(result.total, 701.93);
+    assert.deepEqual(result.products, [['gap', 927.61, 31.03], ['tire', 1500, 50.18]]);
+    console.log(`Synthetic scaled JPEG import including worker initialization: ${result.ms} ms.`);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('a cropped product-only image does not invent a customer or vehicle', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const png = await screenshot(page, { width: 900, height: 400, x: -1050, y: -100 });
+    const result = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      await v34SmartImport(new File([bytes], 'fictional-products.png', { type: 'image/png' }));
+      return {
+        customer: v34Deal.facts.customer || '', vin: v34Deal.facts.vin || '',
+        products: v34Deal.products.filter(product => ['gap', 'tire'].includes(product.category))
+          .map(product => [product.category, product.price]),
+      };
+    }, png);
+    assert.equal(result.customer, '');
+    assert.equal(result.vin, '');
+    assert.deepEqual(result.products, [['gap', 927.61], ['tire', 1500]]);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('mild synthetic blur retains the fictional buyer and quoted payments', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const png = await screenshot(page, { blur: 0.8 });
+    const result = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      await v34SmartImport(new File([bytes], 'fictional-blur.png', { type: 'image/png' }));
+      return { customer: v34Deal.facts.customer, base: v34Deal.facts.basePayment, total: v34Deal.facts.payment };
+    }, png);
+    assert.deepEqual(result, { customer: 'Fictional Customer', base: 620.71, total: 701.93 });
+  } finally {
+    await browser.close();
+  }
+});
+
+test('a deal switch during OCR prevents the old screenshot from changing the new deal', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const png = await screenshot(page);
+    await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      const worker = await v20GetWorker();
+      const original = worker.recognize;
+      let first = true;
+      worker.recognize = async (...args) => {
+        if (first) {
+          first = false;
+          window.__ocrPaused = true;
+          await new Promise(resolve => { window.__resumeOcr = resolve; });
+        }
+        return original.apply(worker, args);
+      };
+      window.__pendingImport = v34SmartImport(new File([bytes], 'fictional-delayed.png', { type: 'image/png' }));
+    }, png);
+    await page.waitForFunction(() => window.__ocrPaused === true);
+    await page.evaluate(() => {
+      VXDealSession.newDeal();
+      v41SetContact('customer', 'Fictional New Deal');
+      window.__resumeOcr();
+    });
+    await page.evaluate(() => window.__pendingImport);
+    assert.equal(await page.evaluate(() => state.form.customer), 'Fictional New Deal');
+    assert.notEqual(await page.evaluate(() => v34Deal.facts.basePayment), 620.71);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('uncertain co-buyer OCR is left empty for manager review', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const png = await screenshot(page);
+    const result = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      const worker = await v20GetWorker();
+      const original = worker.recognize;
+      let altered = 0;
+      worker.recognize = async (...args) => {
+        const result = await original.apply(worker, args);
+        for (const word of result.data.words || []) {
+          if (/^partner$/i.test(word.text)) {
+            word.confidence = 10;
+            altered++;
+          }
+        }
+        return result;
+      };
+      await v34SmartImport(new File([bytes], 'fictional-uncertain.png', { type: 'image/png' }));
+      return { altered, coBuyer: v34Deal.facts.coBuyer || '' };
+    }, png);
+    assert.ok(result.altered > 0, 'test did not inject low-confidence OCR');
+    assert.equal(result.coBuyer, '');
+  } finally {
+    await browser.close();
+  }
+});
