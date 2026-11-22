@@ -1,0 +1,19 @@
+name: VINORYX improvement
+description: Focused request preserving current product behavior.
+title: "[Enhancement] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and desired outcome
+    validations:
+      required: true
+  - type: textarea
+    id: preserve
+    attributes:
+      label: Behaviors and financial semantics that must remain
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Reproducible acceptance criteria

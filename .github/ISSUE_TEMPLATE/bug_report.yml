@@ -1,0 +1,28 @@
+name: VINORYX bug report
+description: Reproducible issue with fictional or redacted data; never include customer information.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+      description: Explain what changed. Do not include personal data or real customer deals.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps (fictional data)
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Build/commit/viewport
+      placeholder: "commit, branch, browser dimensions"
+  - type: dropdown
+    id: validation
+    attributes:
+      label: How was this observed?
+      options: [Actual browser, Device test, Automated fixture, Screenshot only, Unverified report]
