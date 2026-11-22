@@ -33,6 +33,306 @@ async function screenshot(page, { width = 1920, height = 1080, x = 0, y = 0, sca
   }, { width, height, x, y, scale, blur, type });
 }
 
+async function dailyScreenshot(page, { width = 1920, height = 1152, x = 0, y = 0, scale = 1, type = 'image/png', dailyHeading = 'Daily', continuation = 0, quote = false, allRows = false } = {}) {
+  return page.evaluate(({ width, height, x, y, scale, type, dailyHeading, continuation, quote, allRows }) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.fillStyle = 'black'; ctx.font = '32px Arial';
+    const entries = allRows ? [
+      ['Products', 120, 150], ['Sell Price', 900, 150], [dailyHeading, 1180, 150],
+      ...[
+        ['Mopar Vehicle Protection', '$5,160.00', '$3.07'],
+        ['ResistAll Combo', '$2,690.00', '$1.70'],
+        ['JM&A Road Hazard Tire & Wheel', '$1,424.00', '$0.85'],
+        ['GAP', '$1,500.00', '$0.89'],
+        ['Mopar Scheduled Maintenance', '$2,370.00', '$1.41'],
+        ['DentZone Paintless Dent Repair', '$1,269.00', '$0.75'],
+        ['DOWC Keyfetch Auto+', '$751.00', '$0.45'],
+      ].flatMap(([name, price, daily], i) => [[name, 120, 230 + i * 70],
+        [price, 900, 230 + i * 70], [daily, 1180, 230 + i * 70]]),
+      ['Product Total', 120, 790], ['$8,954.00', 900, 790],
+    ] : [
+      ['Products', 120, 150], ['Sell Price', 900, 150], [dailyHeading, 1180, 150],
+      ...(continuation !== 2 && continuation !== 3 ? [
+        ['Mopar Vehicle Protection', 120, 230], ['$5,160.00', 900, 230], ['$3.07', 1180, 230],
+      ] : []),
+      ...(continuation !== 2 ? [
+        ['GAP', 120, 300], ...(continuation === 3 ? [['$1,500.00', 900, 300]] : []), ['$0.89', 1180, 300],
+      ] : []),
+      ...(continuation !== 1 ? [
+        ['ResistAll Combo', 120, 370], ['$2,690.00', 900, 370], ['$1.70', 1180, 370],
+      ] : []),
+      ['Product Total', 120, 440], ['$8,954.00', 900, 440],
+      ...(continuation ? [
+        ['Buyer: Fictional Customer', 120, 650], ['Vehicle: 2023 Toyota Camry', 120, 710],
+        ['VIN: 1HGCM82633A004352', 120, 770],
+      ] : []),
+      ...(quote ? [
+        ['Vehicle: 2026 Ram 1500', 120, 650], ['Term 72', 900, 650],
+        ['APR 8.99%', 900, 710], ['Cash Down $12,000.00', 900, 770],
+        ['Base Payment $779.82', 120, 710], ['Total Payment $941.78', 120, 770],
+      ] : []),
+    ];
+    for (const [text, px, py] of entries) ctx.fillText(text, px, py);
+    return canvas.toDataURL(type, 0.85).split(',')[1];
+  }, { width, height, x, y, scale, type, dailyHeading, continuation, quote, allRows });
+}
+
+test('Daily values are not accepted as selling prices when a sell cell is unreadable', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await dailyScreenshot(page);
+    const result = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      await v34SmartImport(new File([bytes], 'fictional-daily.png', { type: 'image/png' }));
+      return { products: v34Deal.products.map(p => ({ name: p.name, price: p.price, review: p.v59PriceUncertain })),
+        total: v34Deal.facts.productTotal };
+    }, data);
+    console.log('Daily-column fictional OCR:', JSON.stringify(result));
+    const gap = result.products.find(product => /gap/i.test(product.name));
+    assert.ok(gap);
+    assert.equal(gap.price, null);
+    assert.equal(gap.review, true);
+    assert.equal(result.products.find(product => /mopar/i.test(product.name))?.price, 5160);
+    assert.equal(result.products.find(product => /resist/i.test(product.name))?.price, 2690);
+    assert.equal(result.total, 8954);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('fictional Ram quote retains labeled payment and vehicle values', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await dailyScreenshot(page, { quote: true });
+    const facts = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      await v34SmartImport(new File([bytes], 'fictional-ram.png', { type: 'image/png' }));
+      return Object.fromEntries(['year', 'make', 'model', 'term', 'apr', 'cashDown',
+        'basePayment', 'payment', 'productTotal'].map(key => [key, v34Deal.facts[key] ?? null]));
+    }, data);
+    console.log('Fictional Ram quote:', JSON.stringify(facts));
+    assert.deepEqual(facts, { year: '2026', make: 'Ram', model: '1500', term: 72, apr: 8.99,
+      cashDown: 12000, basePayment: 779.82, payment: 941.78, productTotal: 8954 });
+  } finally {
+    await browser.close();
+  }
+});
+
+test('seven fictional product rows use Sell Price rather than Daily', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await dailyScreenshot(page, { allRows: true });
+    const result = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      await v34SmartImport(new File([bytes], 'fictional-products.png', { type: 'image/png' }));
+      return { rows: v34Deal.products.filter(p => p.source === 'Darwin screenshot')
+        .map(p => [p.name, p.price, p.v59DarwinStatus]), total: v34Deal.facts.productTotal };
+    }, data);
+    console.log('Seven fictional rows:', JSON.stringify(result));
+    for (const [pattern, price] of [
+      [/mopar vehicle/i, 5160], [/resistall/i, 2690], [/road hazard/i, 1424],
+      [/^gap$/i, 1500], [/scheduled maintenance/i, 2370], [/dentzone/i, 1269], [/keyfetch/i, 751],
+    ]) {
+      const row = result.rows.find(p => pattern.test(p[0]));
+      assert.equal(row?.[1], price, String(pattern));
+      assert.equal(row?.[2], 'unverified', String(pattern));
+    }
+    assert.equal(result.total, 8954);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('unrecognized next column leaves selling prices unresolved', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await dailyScreenshot(page, { dailyHeading: 'Daiiy' });
+    const products = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      await v34SmartImport(new File([bytes], 'fictional.png', { type: 'image/png' }));
+      return v34Deal.products.filter(p => p.source === 'Darwin screenshot')
+        .map(p => [p.name, p.price, p.v59PriceUncertain]);
+    }, data);
+    console.log('Unrecognized column fictional OCR:', JSON.stringify(products));
+    assert.ok(products.some(p => /^gap$/i.test(p[0])));
+    assert.ok(products.every(p => p[1] === null && p[2] === true));
+  } finally {
+    await browser.close();
+  }
+});
+
+test('same-deal fictional product continuation retains earlier rows and prices', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const first = await dailyScreenshot(page, { continuation: 1 });
+    const second = await dailyScreenshot(page, { continuation: 2 });
+    const result = await page.evaluate(async ({ first, second }) => {
+      const read = async (data, name) => {
+        const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+        await v34SmartImport(new File([bytes], name, { type: 'image/png' }));
+      };
+      await read(first, 'first.png');
+      const firstVin = v34Deal.facts.vin;
+      await read(second, 'second.png');
+      return { firstVin, secondVin: v34Deal.facts.vin, sameDeal: v59QC.last?.sameDeal,
+        status: document.getElementById('vxDealSessionStatus')?.textContent,
+        products: v34Deal.products.filter(p => p.source === 'Darwin screenshot')
+          .map(p => [p.name, p.price]) };
+    }, { first, second });
+    console.log('Fictional continuation:', JSON.stringify(result));
+    assert.equal(result.firstVin, '1HGCM82633A004352');
+    assert.equal(result.secondVin, result.firstVin);
+    assert.equal(result.sameDeal, true);
+    assert.deepEqual(result.products.find(p => /mopar/i.test(p[0]))?.[1], 5160);
+    assert.deepEqual(result.products.find(p => /resistall/i.test(p[0]))?.[1], 2690);
+    assert.equal(result.products.filter(p => /^gap$/i.test(p[0])).length, 1);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('ambiguous repeated product rows leave the current deal intact', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const first = await dailyScreenshot(page, { continuation: 1 });
+    const second = await dailyScreenshot(page, { continuation: 3 });
+    const result = await page.evaluate(async ({ first, second }) => {
+      for (const [data, name] of [[first, 'first.png'], [second, 'second.png']]) {
+        const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+        await v34SmartImport(new File([bytes], name, { type: 'image/png' }));
+      }
+      return v34Deal.products.filter(p => p.source === 'Darwin screenshot').map(p => [p.name, p.price]);
+    }, { first, second });
+    const manager = (await Promise.all(page.frames().map(async frame =>
+      await frame.locator('#vxDealSessionStatus').count() ? frame : null))).find(Boolean);
+    assert.ok(manager);
+    assert.match(await manager.locator('#vxDealSessionStatus').textContent(), /Repeated product rows could not be matched safely/);
+    assert.ok(result.some(p => /mopar/i.test(p[0]) && p[1] === 5160));
+    assert.ok(result.some(p => /^gap$/i.test(p[0]) && p[1] === null));
+    assert.ok(!result.some(p => /resistall/i.test(p[0])));
+  } finally {
+    await browser.close();
+  }
+});
+
+test('Daily column guard across fictional screenshot sizes', { timeout: 180000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const layout of [
+      { width: 1920, height: 1152 },
+      { width: 1920, height: 1080, x: 120, y: 80, scale: .9 },
+      { width: 3440, height: 1440, x: 800, y: 100 },
+      { width: 3440, height: 1140, x: 500, y: 100, scale: .8, type: 'image/jpeg' },
+      { width: 2560, height: 1440, x: 400, y: 120 },
+      { width: 1600, height: 900, x: 80, y: 30, scale: .85 },
+      { width: 1366, height: 768, x: 30, y: 20, scale: .75 },
+    ]) {
+      const context = await browser.newContext();
+      await context.route('**/*', route =>
+        new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+      const page = await context.newPage();
+      await page.goto('http://127.0.0.1:4173/candidate');
+      const data = await dailyScreenshot(page, layout);
+      const result = await page.evaluate(async ({ data, type }) => {
+        const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+        const start = performance.now();
+        await v34SmartImport(new File([bytes], 'fictional.' + (type === 'image/jpeg' ? 'jpg' : 'png'), { type }));
+        return {
+          ms: Math.round(performance.now() - start),
+          table: v59QC.last?.table,
+          products: v34Deal.products.filter(p => /mopar|resistall combo|^gap$/i.test(p.name))
+            .map(p => [p.name, p.price, p.v59PriceUncertain]),
+          total: v34Deal.facts.productTotal ?? null,
+        };
+      }, { data, type: layout.type || 'image/png' });
+      console.log('Daily-column layout:', JSON.stringify({ ...layout, ...result }));
+      if (result.products.find(p => /mopar/i.test(p[0]))?.[1] !== 5160) {
+        console.log('OCR diagnostic:', JSON.stringify(await page.evaluate(async ({ data, type }) => {
+          const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+          const canvas = await v20ImageForOCR(new File([bytes], 'fictional.png', { type }));
+          const worker = await v20GetWorker();
+          const lines = v58GroupLines(v58OcrWords(await worker.recognize(canvas)));
+          return { table: v59FindTable(lines, canvas.width, canvas.height),
+            lines: lines.map(line => line.text) };
+        }, { data, type: layout.type || 'image/png' })));
+      }
+      assert.equal(result.table, true);
+      assert.equal(result.products.find(p => /mopar/i.test(p[0]))?.[1], 5160);
+      assert.equal(result.products.find(p => /resistall combo/i.test(p[0]))?.[1], 2690);
+      assert.deepEqual(result.products.find(p => /^gap$/i.test(p[0]))?.slice(1), [null, true]);
+      assert.equal(result.total, 8954);
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('historical and corrected Manager show the Daily-column regression', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const [route, label] of [['/app', 'before'], ['/candidate', 'after']]) {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await context.route('**/*', request =>
+        new URL(request.request().url()).origin === 'http://127.0.0.1:4173' ? request.continue() : request.abort());
+      const page = await context.newPage();
+      await page.goto('http://127.0.0.1:4173' + route);
+      const data = await dailyScreenshot(page);
+      const gap = await page.evaluate(async data => {
+        v41SetContact('manager', 'Fictional Manager');
+        const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+        await v34SmartImport(new File([bytes], 'fictional.png', { type: 'image/png' }));
+        const row = v34Deal.products.find(p => p.name === 'GAP');
+        return { price: row?.price, review: row?.v59PriceUncertain };
+      }, data);
+      assert.deepEqual(gap, label === 'before' ? { price: .89, review: false } : { price: null, review: true });
+      const manager = (await Promise.all(page.frames().map(async frame =>
+        await frame.locator('#vxManagerScreenshotFile').count() ? frame : null))).find(Boolean);
+      assert.ok(manager);
+      if (process.env.VINORYX_SCREENSHOT_DIR) {
+        await manager.locator('body').screenshot({ path: path.join(process.env.VINORYX_SCREENSHOT_DIR, 'daily-' + label + '.png') });
+      }
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('local historical OCR imports a fictional quote without mixing adjacent fields', { timeout: 90000 }, async () => {
   const browser = await chromium.launch({ headless: true });
   try {

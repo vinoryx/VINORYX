@@ -77,6 +77,44 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       return result;
     };
   }
+  const findTable = globalThis.v59FindTable;
+  if (typeof findTable !== 'function') throw new Error('Historical OCR table detector unavailable');
+  globalThis.v59FindTable = function (lines, width, height) {
+    const table = findTable.call(this, lines, width, height);
+    if (!table || table.priceLeft === null) return table;
+    const headerWords = lines.filter(line =>
+      Math.abs(line.y - table.headerY) < Math.max(14, Math.min(42, height * .035))
+    ).flatMap(line => line.words);
+    const priceHeadings = headerWords.filter(word =>
+      /^(?:sell(?:ing)?|price|amount|cost)$/i.test(word.text.replace(/[^a-z]/gi, '')) &&
+      word.x > table.nameHeadingLeft);
+    const daily = headerWords.filter(word =>
+      /^daily$/i.test(word.text.replace(/[^a-z]/gi, '')) &&
+      priceHeadings.some(price => word.x0 > price.x1)
+    ).sort((a, b) => a.x0 - b.x0)[0];
+    if (daily) {
+      const margin = Math.max(3, (daily.y1 - daily.y0) * .3);
+      const sellHeading = priceHeadings.filter(word => word.x1 < daily.x0)
+        .sort((a, b) => a.x0 - b.x0)[0];
+      const sellLeft = table.cells?.price?.left ?? sellHeading.x0 - (sellHeading.y1 - sellHeading.y0) * 1.2;
+      table.priceLeft = Math.min(table.priceLeft, sellLeft);
+      table.nameRight = Math.min(table.nameRight, table.priceLeft - margin);
+      table.priceRight = Math.min(table.priceRight, daily.x0 - margin);
+      if (table.cells?.price) table.cells.price.right = Math.min(table.cells.price.right, table.priceRight);
+      if (table.priceLeft >= table.priceRight) table.priceLeft = null;
+    } else if (priceHeadings.length) {
+      const sellHeading = priceHeadings.sort((a, b) => a.x0 - b.x0)[0];
+      const next = headerWords.some(word =>
+        /^(?:monthly|mo|payment|biweekly|status|selected?|decision|term|months|mileage|miles|deductible)$/i
+          .test(word.text.replace(/[^a-z]/gi, '')) && word.x0 > sellHeading.x1);
+      if (!next) {
+        const sellLeft = table.cells?.price?.left ?? sellHeading.x0 - (sellHeading.y1 - sellHeading.y0) * 1.2;
+        table.nameRight = Math.min(table.nameRight, sellLeft - 3);
+        table.priceLeft = null;
+      }
+    }
+    return table;
+  };
   const readProducts = globalThis.v59ReadProducts;
   if (typeof readProducts !== 'function') throw new Error('Historical OCR product reader unavailable');
   globalThis.v59ReadProducts = function (...args) {
@@ -180,7 +218,15 @@ function prepareCandidate(html) {
     if (!frame) return;
     retrySample = false;`, 'Queue sample read');
   const replacement = matches[0][1] + Buffer.from(patched).toString('base64') + matches[0][3];
-  const result = html.slice(0, matches[0].index) + replacement + html.slice(matches[0].index + matches[0][0].length);
+  let result = html.slice(0, matches[0].index) + replacement + html.slice(matches[0].index + matches[0][0].length);
+  result = replaceOnce(result,
+    'const priceWords=table.priceLeft!==null?row.words.filter(w=>w.x>=table.priceLeft&&w.x<table.priceRight):[];',
+    'const priceWords=table.priceLeft!==null?row.words.filter(w=>w.x>=table.priceLeft&&w.x1<=table.priceRight):[];',
+    'OCR sell-price cell');
+  result = replaceOnce(result,
+    'const right=Math.min(canvas.width,Math.ceil(Math.max(...known.map(w=>w.x1))+glyph));',
+    'const right=Math.min(canvas.width,Math.floor(table.priceRight),Math.ceil(Math.max(...known.map(w=>w.x1))+glyph));',
+    'OCR price retry boundary');
   const end = result.lastIndexOf('</body>');
   if (end < 0) throw new Error('Historical candidate: missing document body end.');
   return result.slice(0, end) + managerPolish + '\n' + result.slice(end);
