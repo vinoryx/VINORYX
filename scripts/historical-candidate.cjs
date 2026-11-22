@@ -17,6 +17,7 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .vx-product-name { font-size: 14px !important; line-height: 1.25 !important; }
       html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row:focus-within { outline: 1px solid #45aaff; outline-offset: -1px; }
       #vxHistoricalQuoteReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
+      #vxHistoricalRamReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
     \`;
       doc.head.append(style);
     }
@@ -50,6 +51,22 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       '; captured product row monthly amounts ' + v34Money(sum / 100) +
       ' (difference ' + v34Money(difference / 100) +
       '). Verify selections, missing rows, taxes and separate SPP against Darwin. No amounts changed.';
+    let ramWarning = doc.getElementById('vxHistoricalRamReview');
+    if (!ramWarning) {
+      ramWarning = doc.createElement('aside');
+      ramWarning.id = 'vxHistoricalRamReview';
+      ramWarning.setAttribute('role', 'status');
+      header.append(ramWarning);
+    }
+    const form = state.form || {};
+    ramWarning.hidden = String(form.make || '').trim().toLowerCase() !== 'ram';
+    const extension = String(form.year || '').trim() === '2026'
+      ? ' The 2026 original-owner retail powertrain extension can be up to 10 years / 100,000 miles, subject to program conditions; it excludes fully electric vehicles and does not transfer to later owners.'
+      : '';
+    ramWarning.textContent = ramWarning.hidden ? '' :
+      'Needs warranty verification: basic and powertrain coverage differ; historical Ram defaults may be wrong.' + extension +
+      ' Verify VIN, model, powertrain, original ownership, purchase channel, in-service date and mileage with the manufacturer.' +
+      ' The customer presentation may still show unverified defaults.';
   };
   for (const name of ['v38OpenManager', 'v38RenderManager', 'v52RenderManagerAudit']) {
     const original = globalThis[name];

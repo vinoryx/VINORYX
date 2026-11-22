@@ -60,6 +60,78 @@ test('missing original mountain asset remains explicitly unavailable', async () 
   assert.match(await response.text(), /Original mountain asset unavailable/);
 });
 
+test('candidate flags Ram warranty for manual verification without changing terms', {
+  skip: process.env.VINORYX_PREVIEW_PATH !== '/candidate',
+}, async () => {
+  const cases = [
+    { year: '2026', model: '1500', vehiclecondition: 'NEW', ownershipstatus: 'ORIGINAL' },
+    { year: '2026', model: '1500', vehiclecondition: 'USED', ownershipstatus: 'SUBSEQUENT' },
+    { year: '2026', model: '2500 Diesel', vehiclecondition: 'USED', ownershipstatus: 'SUBSEQUENT' },
+    { year: '2026', model: '1500 BEV', vehiclecondition: 'NEW', ownershipstatus: 'ORIGINAL' },
+    { year: '2026', model: 'ProMaster Fleet', vehiclecondition: 'NEW', ownershipstatus: 'ORIGINAL' },
+    { year: '2025', model: '1500', vehiclecondition: 'NEW', ownershipstatus: 'ORIGINAL' },
+    { year: '2027', model: '1500', vehiclecondition: 'USED', ownershipstatus: 'CPO' },
+    { year: '2026', model: '1500', vehiclecondition: 'USED', ownershipstatus: 'SUBSEQUENT', inservice: '2010-01-01', odometer: '250000' },
+  ];
+  await page.evaluate(() => { window.__warrantyTestOriginal = { ...state.form }; });
+  try {
+    for (const vehicle of cases) {
+      const terms = await page.evaluate(vehicle => {
+        Object.assign(state.form, vehicle, { make: 'Ram', basicyears: '36', basicmiles: '36000', poweryears: '60', powermiles: '60000' });
+        v52RenderManagerAudit();
+        return [state.form.basicyears, state.form.basicmiles, state.form.poweryears, state.form.powermiles];
+      }, vehicle);
+      const warning = manager.locator('#vxHistoricalRamReview');
+      await warning.waitFor({ state: 'visible' });
+      assert.match(await warning.textContent(), /Needs warranty verification/);
+      assert.match(await warning.textContent(), /customer presentation may still show unverified defaults/);
+      assert.equal((await warning.textContent()).includes('2026 original-owner retail'), vehicle.year === '2026');
+      assert.deepEqual(terms, ['36', '36000', '60', '60000']);
+    }
+    await page.evaluate(() => { state.form.make = 'Toyota'; v52RenderManagerAudit(); });
+    assert.equal(await manager.locator('#vxHistoricalRamReview').isHidden(), true);
+    assert.equal(await page.locator('#vxHistoricalRamReview').count(), 0);
+  } finally {
+    await page.evaluate(() => { state.form = window.__warrantyTestOriginal; delete window.__warrantyTestOriginal; v52RenderManagerAudit(); });
+  }
+});
+
+test('historical Ram review before and after use the same fictional inputs', {
+  skip: process.env.VINORYX_PREVIEW_PATH !== '/candidate',
+}, async () => {
+  for (const [route, label] of [['/app', 'before'], ['/candidate', 'after']]) {
+    const isolated = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    try {
+      await isolated.route('**/*', request =>
+        new URL(request.request().url()).origin === 'http://127.0.0.1:4173' ? request.continue() : request.abort());
+      const current = await isolated.newPage();
+      await current.goto('http://127.0.0.1:4173' + route);
+      await current.waitForFunction(() => typeof v52RenderManagerAudit === 'function' && typeof v38Manager !== 'undefined' && v38Manager?.document?.querySelector('#v38Summary'));
+      await current.evaluate(() => {
+        v41SetContact('manager', 'Fictional Manager');
+        v41SetContact('customer', 'Fictional Customer');
+        Object.assign(state.form, { make: 'Ram', year: '2026', model: '1500', vehiclecondition: 'NEW', ownershipstatus: 'ORIGINAL' });
+        v52RenderManagerAudit();
+      });
+      const frame = (await Promise.all(current.frames().map(async item =>
+        await item.locator('#vxManagerScreenshotFile').count() ? item : null))).find(Boolean);
+      assert.ok(frame);
+      const warning = frame.locator('#vxHistoricalRamReview');
+      if (label === 'before') assert.equal(await warning.count(), 0);
+      else {
+        await warning.waitFor({ state: 'visible' });
+        const box = await warning.boundingBox();
+        assert.ok(box && box.y >= 0 && box.y + box.height <= 900);
+      }
+      if (process.env.VINORYX_SCREENSHOT_DIR) {
+        await current.screenshot({ path: path.join(process.env.VINORYX_SCREENSHOT_DIR, 'ram-' + label + '.png') });
+      }
+    } finally {
+      await isolated.close();
+    }
+  }
+});
+
 test('manual product package selection and finance fields accept fictional values', async () => {
   const premium = manager.getByRole('checkbox', { name: 'Include Vehicle Service Contract / ESC in Premium' });
   const initial = await premium.isChecked();
