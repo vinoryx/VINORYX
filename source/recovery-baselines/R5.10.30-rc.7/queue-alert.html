@@ -1,0 +1,2808 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#111820"><meta name="description" content="Local visual activity monitoring with independent PC and phone alerts."><title>Queue Alert</title><style>/* R5.10.28: calm matching surfaces for the daily controller and phone setup. */
+:root{color-scheme:dark;--bg:#171c23;--panel:#222830;--raised:#303c4a;--ink:#e4e9ef;--muted:#b6c1ce;--line:#526171;--blue:#8bb8d9;--field:#19212b;--shadow:transparent;--warn:#e5c890;--green:#7cc9b2;--red:#b74859;--surface:#171c23;--metal:#2b3541;--carbon:#20262e;--highlight:transparent;--input-shadow:transparent;--preview:#141b24;--primary:#2d648c;--primary-line:#769bb9;--frame-accent:transparent;font:14px/1.45 'Segoe UI',Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--surface);color:var(--ink)}body[data-theme=light]{color-scheme:light;--bg:#edf1f5;--panel:#f5f7fa;--raised:#e5edf5;--ink:#223447;--muted:#4a6178;--line:#97aabb;--blue:#326b9b;--field:#fff;--shadow:transparent;--warn:#7b4a05;--green:#167958;--red:#b74859;--surface:#edf1f5;--metal:#e8eef4;--carbon:#e8eef4;--highlight:transparent;--input-shadow:transparent;--preview:#dce5ee;--primary:#326b9b;--primary-line:#326b9b;--frame-accent:transparent}button,input,select,textarea{font:inherit;color:inherit}button{min-height:34px;border:1px solid var(--line);border-radius:7px;background:var(--metal);padding:6px 10px;font-weight:600;cursor:pointer;box-shadow:inset 0 1px 0 var(--highlight)}button:hover{border-color:var(--blue);filter:brightness(1.04)}button:disabled{opacity:.5;cursor:default}button.primary{background:var(--primary);border-color:var(--primary-line);color:#fff;box-shadow:inset 0 -1px 0 var(--frame-accent)}button[aria-pressed=true]{outline:2px solid var(--blue)}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}input:not([type=checkbox]):not([type=range]),select,textarea{border:1px solid var(--line);border-radius:6px;background:var(--field);width:100%;padding:8px;min-height:36px;box-shadow:inset 0 1px 3px var(--input-shadow)}select{padding-right:25px}input[type=checkbox]{width:17px;height:17px;accent-color:var(--blue);flex:none}input[type=range]{accent-color:var(--blue);max-width:100%}a{color:var(--blue);text-underline-offset:3px}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.04em}h2{font-size:17px;line-height:1.3}.eyebrow{font-size:12px;letter-spacing:.03em;color:var(--muted)}.topbar{padding:18px 24px;border-top:2px solid var(--red);border-bottom:1px solid var(--line);background:var(--carbon);box-shadow:inset 0 -1px 0 var(--highlight);display:flex;align-items:center;justify-content:space-between;gap:12px}.header-actions,.watch-actions,.capture-toolbar,.crop-actions,.test-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}main{max-width:1450px;margin:auto;padding:18px}.command{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:14px 16px;margin-bottom:14px;box-shadow:none}.watch-status{display:flex;gap:11px;align-items:center;min-width:0}.watch-status p{font-size:13px;color:var(--muted);margin-top:4px}.status-dot{width:11px;height:11px;flex:none;border-radius:50%;background:#8c949f}.status-dot.live{background:var(--green);box-shadow:none}.status-dot.warn{background:var(--warn)}.dashboard{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:14px;align-items:start}.panel{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px;min-width:0;box-shadow:inset 0 1px 0 var(--highlight),0 7px 24px var(--shadow)}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.badge{font-size:12px;padding:3px 7px;border:1px solid var(--line);border-radius:5px;color:var(--muted)}.right-stack{display:grid;gap:14px}.capture-toolbar{margin-bottom:10px}.zoom{display:flex;align-items:center;gap:6px;font-size:12px}.zoom input{width:84px}.preview-viewport{position:relative;min-height:230px;height:370px;max-height:75vh;resize:vertical;overflow:auto;display:block;background:var(--preview);border:1px solid var(--line);border-radius:8px}.preview-viewport canvas{display:block;margin:auto;max-width:none;cursor:crosshair}.empty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center;padding:30px;color:var(--muted);background:var(--field)}.empty strong{font-size:19px;color:var(--ink)}.empty p{max-width:450px;margin:0 auto}.area-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0}.area-summary div{display:grid;gap:3px}.label{font-size:12px;font-weight:600;text-transform:none;letter-spacing:0}.label.current{color:var(--blue)}.label.proposed{color:var(--warn)}.area-summary strong{font-size:13px;font-weight:500}.crop-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}.crop-fields label{font-size:12px;color:var(--muted)}.crop-fields input{padding:6px!important}.hint{font-size:13px;line-height:1.55;color:var(--muted);margin:10px 0}.watch-settings{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;margin-top:18px}.watch-settings label,.field{display:grid;gap:5px;margin:11px 0;font-weight:500}.watch-settings label{font-size:13px}.health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:12px}.health-grid dl{margin:0}.health-grid dt{font-size:12px;color:var(--muted)}.health-grid dd{font-size:14px;margin:2px 0 6px;overflow-wrap:anywhere}.check{display:flex;align-items:center;gap:9px;margin:12px 0;font-size:14px}.fold{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}.fold summary{cursor:pointer;font-weight:600;font-size:13px}.fold-body{padding:7px 0}.fold-body p{margin:9px 0}.input-row{display:flex;gap:5px;min-width:0}.input-row input{min-width:0}.test-row{margin-top:12px}.test-row button{font-size:13px}.delivery{display:grid;gap:4px;padding:10px;border-radius:6px;background:var(--raised);font-size:13px}.delivery span{color:var(--muted)}.activity ul{list-style:none;padding:0;margin:12px 0;max-height:240px;overflow:auto}.activity li{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}.activity time{display:block;color:var(--muted);font-size:12px}.privacy{color:var(--muted);font-size:12px;margin:16px 0}.compact-metrics{display:none}#pairCode{display:block;background:#fff;margin:12px 0;max-width:100%}[hidden]{display:none!important}.source-panel.expanded{position:fixed;inset:8px;z-index:10;overflow:auto}.source-panel.expanded .preview-viewport{height:57vh;min-height:300px}.source-panel.expanded>.hint,.source-panel.expanded .health-grid,.source-panel.expanded .watch-settings,.source-panel.expanded .check{display:none}body.compact .topbar,body.compact .dashboard,body.compact .privacy{display:none}body.compact main{padding:6px}body.compact .command{padding:6px 9px;margin:0;border:0;gap:8px}body.compact .command h2{font-size:13px}body.compact .command p{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}body.compact .watch-actions button{min-height:28px;font-size:11px;padding:4px 6px}body.compact .compact-metrics{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--muted);padding:3px 9px}body.compact .compact-metrics button{font-size:11px;min-height:25px;padding:3px 6px}body.compact .compact-metrics #restore{margin-left:auto}body.compact #compactSilence{max-width:132px}body.compact .watch-status{gap:8px}body.compact .status-dot{width:8px;height:8px}.phone-tone{display:block;width:100%;height:36px;margin:8px 0}@media(max-width:850px){.dashboard{grid-template-columns:1fr}.topbar{padding:12px 14px}main{padding:10px}.panel{padding:12px}.preview-viewport{height:320px}.command{flex-wrap:wrap}.watch-settings{grid-template-columns:1fr}.watch-settings label{margin:4px 0}.capture-toolbar button{font-size:12px}.area-summary{gap:8px}.topbar h1{font-size:21px}.header-actions button{font-size:12px}.source-panel.expanded .preview-viewport{min-height:240px}.command .watch-actions{margin-left:auto}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+@media (max-height: 70px) {
+  body.compact { min-height: 0; overflow: hidden; }
+  body.compact main {
+    min-height: 40px; width: 100%; max-width: none; display: flex;
+    align-items: center; gap: 5px; padding: 3px 6px;
+  }
+  body.compact .command { flex: 1; min-width: 0; flex-flow: row nowrap; align-items: center; padding: 1px; }
+  body.compact .watch-status { min-width: 0; overflow: hidden; }
+  body.compact .watch-status > div { min-width: 0; }
+  body.compact .command h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  body.compact #statusDetail, body.compact #compactCapture, body.compact #compactEvents { display: none; }
+  body.compact .watch-actions, body.compact .compact-metrics { flex: none; display: flex; flex-flow: row nowrap; gap: 3px; padding: 0; }
+  body.compact .watch-actions button, body.compact .compact-metrics button { white-space: nowrap; width: auto; min-height: 28px; }
+}
+@media (max-height: 70px) and (max-width: 400px) {
+  body.compact main { padding-inline: 2px; gap: 2px; }
+  body.compact .watch-actions button, body.compact .compact-metrics button { font-size: 10px; padding-inline: 3px; }
+}
+</style></head>
+<body>
+<header class="topbar"><div><span class="eyebrow">VINORYX · PRIVATE WORKSPACE</span><h1>Queue Alert</h1></div><div class="header-actions"><button id="compactToggle">Compact monitor</button><button id="themeToggle" aria-label="Switch color theme">Light</button></div></header>
+<main>
+<section class="command" aria-labelledby="statusText"><div class="watch-status"><span id="statusDot" class="status-dot"></span><div><h2 id="statusText" role="status">Stopped</h2><p id="statusDetail">Start watching and share your queue window.</p></div></div><div class="watch-actions"><button id="arm" class="primary">Start watching</button><button id="stop" disabled>Stop capture</button></div></section>
+<div class="compact-metrics"><span id="compactCapture">No capture</span><span id="compactEvents">0 changes</span><button id="compactSilence">Acknowledge sound</button><button id="restore">Restore</button></div>
+<div class="dashboard">
+<section class="panel source-panel"><div class="panel-head"><h2>Screen monitoring</h2><span id="modeBadge" class="badge">Not connected</span></div>
+<button id="connect" hidden>Change shared window</button>
+<p id="captureProblem" class="hint" role="status" hidden></p>
+<details class="fold" id="areaEditor"><summary>Adjust watch area</summary><div class="fold-body">
+<div class="capture-toolbar"><button id="expand">Expand preview</button><button id="fit">Fit</button><button id="actual">100%</button><label class="zoom">Zoom <input id="zoom" type="range" min="1" max="5" value="1" step="0.25"><output id="zoomValue">1×</output></label><button id="pan" aria-pressed="false">Pan</button></div>
+<div class="preview-viewport" id="previewViewport"><canvas id="preview" width="960" height="540" tabindex="0" aria-label="Screen preview. Draw a proposed area. Arrow keys move it; Alt and arrows resize; Enter applies; Escape cancels."></canvas><div id="empty" class="empty"><strong>Your selected screen stays on this PC.</strong><p>Sharing starts the watcher. You can draw a smaller watch area at any time.</p></div></div>
+<div class="area-summary"><div><span class="label current">Current</span><strong id="currentArea">No active area</strong></div><div><span class="label proposed">Proposed</span><strong id="proposedArea">No pending edit</strong></div></div>
+<div class="crop-fields"><label>X<input id="cropX" type="number" min="0"></label><label>Y<input id="cropY" type="number" min="0"></label><label>Width<input id="cropWidth" type="number" min="4"></label><label>Height<input id="cropHeight" type="number" min="4"></label></div>
+<div class="crop-actions"><button id="applyArea" class="primary" disabled>Apply area</button><button id="cancelArea" disabled>Cancel edit</button><button id="resetArea" disabled>Reset to full source</button><button id="reuseArea" hidden>Use saved area</button></div>
+<p class="hint">Blue is the active area. Amber is your proposed edit. Drag corners to resize; arrow keys move by 1 pixel, Shift by 10, Alt + arrows resize. Changes inside the active area continue to be monitored while you edit.</p>
+<p class="hint" id="monitorOverlapHelp">Keep the Queue Alert window and its preview outside your selected area. If they overlap, their own changes can trigger alerts.</p></div></details>
+<div class="watch-settings"><label>Sensitivity<select id="sensitivity"><option value="high">High · small changes</option><option value="balanced">Balanced</option><option value="low">Low · larger changes</option></select></label></div>
+<div class="health-grid"><dl><dt>Capture</dt><dd id="captureHealth">Not connected</dd></dl><dl><dt>Last processed</dt><dd id="lastFrame">—</dd></dl><dl><dt>Changes detected</dt><dd id="eventCount">0</dd></dl><dl><dt>Changed pixels</dt><dd id="change">—</dd></dl></div>
+<label class="check"><input id="wakeEnabled" type="checkbox" checked>Keep this display awake while armed <span id="wakeState" class="badge">Released</span></label>
+<p class="hint">Keep the controller or compact monitor visible. A browser cannot monitor while the PC sleeps, locks, freezes or discards the page. The monitor reports interruptions and stays armed for recovery.</p>
+</section>
+<div class="right-stack">
+<section class="panel"><div class="panel-head"><h2>PC sound</h2><span id="audioState" class="badge">Start or test to enable</span></div><label class="check"><input id="chime" type="checkbox" checked>Ring this PC</label><label class="field">Sound<select id="sound"><option value="clear">Clear double tone</option><option value="soft">Low double tone</option><option value="bright">Bright double tone</option></select></label><label class="field">Volume <output id="ringLevelValue">85%</output><input id="ringLevel" type="range" min="0" max="100" value="85" step="5"></label><label class="check"><input id="speak" type="checkbox">Also speak this phrase on the PC</label><input id="spokenPhrase" maxlength="160" value="Queue activity. Please check Zoom." aria-label="PC spoken phrase"><div class="test-row"><button id="testChime">Test PC sound</button><button id="silenceChime">Acknowledge sound</button></div><p id="ringFeedback" class="hint" role="status">Acknowledging silences only the current alert. Monitoring continues.</p></section>
+<section class="panel"><div class="panel-head"><h2>Phone notification</h2><span id="phoneState" class="badge">Not yet confirmed</span></div><label class="check"><input id="phoneEnabled" type="checkbox" checked>Send phone notifications</label><label class="field">Phone delivery<select id="phoneProvider"><option value="ntfy">Existing ntfy pairing</option><option id="pushoverProviderOption" value="pushover">Pushover · unique iPhone sound</option></select></label><p id="phoneProviderHelp" class="hint">Your existing ntfy pairing is kept. A custom iPhone tone requires the optional Pushover route.</p>
+<div id="pushoverSetup" hidden><p id="pushoverUnavailable" class="hint" hidden>Set up a unique iPhone sound in <a href="https://vinoryx.super-ibex-0147.chatgpt.site/app#queue" target="_blank" rel="noopener noreferrer">signed-in Controller Home</a>. This separate monitor keeps your existing ntfy route.</p><div id="pushoverFields"><details class="fold" open><summary>Set up your distinctive Queue sound</summary><div class="fold-body"><p class="hint">Pushover for iPhone supports a different sound for these alerts, including your own MP3. The individual iOS app has a 30-day trial, then a $4.99 one-time license. No purchase is made here.</p><ol class="hint"><li>Open your <a href="https://pushover.net/dashboard" target="_blank" rel="noopener noreferrer">Pushover dashboard</a>, get your User Key and create a VINORYX application for its API token.</li><li>Preview and download the original VINORYX tone below. Upload it in <strong>Your Custom Sounds</strong> with the name <strong>vinoryx_queue</strong>, or upload your own MP3 (up to 500 KB and 30 seconds).</li><li>Enter your keys, load your sounds, select your tone and save. Then send a locked-phone test.</li></ol><audio id="phoneTonePreview" class="phone-tone" controls preload="none" src="/queue-alert-sound.mp3"></audio><a href="/queue-alert-sound.mp3" download="VINORYX-Queue.mp3">Download VINORYX Queue tone</a><p class="hint">This preview plays on this PC. Your phone uses the sound selected below after it is uploaded to Pushover.</p><label class="field">Pushover User Key<input id="pushoverUser" type="password" maxlength="30" autocomplete="off" spellcheck="false"></label><label class="field">Application API token<input id="pushoverToken" type="password" maxlength="30" autocomplete="off" spellcheck="false"></label><label class="field">Device name (optional)<input id="pushoverDevice" maxlength="25" autocomplete="off" spellcheck="false" placeholder="Blank uses your enabled Pushover devices"></label><div class="test-row"><button id="loadPhoneSounds">Load my sounds</button></div><label class="field">iPhone alert sound<select id="phoneSound"></select></label><label class="check"><input id="rememberPushover" type="checkbox">Remember keys on this private browser</label><p class="hint">Otherwise keys stay only in this browser session. Keys are scoped to your signed-in account and never included in diagnostic exports.</p><div class="test-row"><button id="savePushover" class="primary">Save phone setup</button><button id="forgetPushover">Forget keys</button></div><p id="phoneSetupStatus" class="hint" role="status"></p><p class="hint"><a href="https://pushover.net/api#sounds" target="_blank" rel="noopener noreferrer">Official sound support</a> · <a href="https://pushover.net/pricing" target="_blank" rel="noopener noreferrer">License details</a></p></div></details></div></div><label class="field">Title<input id="phoneTitle" maxlength="120" value="Queue Alert · Check Zoom"></label><label class="field">Message<textarea id="phoneMessage" rows="2" maxlength="500">The selected queue area changed. Please check Zoom.</textarea></label>
+<details class="fold" id="pairDetails"><summary>Existing pairing and delivery route</summary><div class="fold-body"><label class="field">Phone route<select id="phoneRoute"><option value="unknown">Not confirmed</option><option value="ios-native">ntfy iPhone app</option><option value="ios-web">ntfy Home Screen web app</option><option value="android">ntfy Android app</option></select></label><canvas id="pairCode" width="200" height="200" aria-label="Private ntfy topic QR code"></canvas><label class="field">Private topic<div class="input-row"><input id="topic" type="password" autocomplete="off" spellcheck="false"><button id="showTopic">Show</button><button id="copyTopic">Copy</button></div></label><a id="subscribe" href="https://ntfy.sh/app" target="_blank" rel="noopener noreferrer">Open existing ntfy topic</a><p class="hint">Keep this topic private. Changing it requires updating the subscription on your phone.</p><p class="hint">iPhone native notifications and Home Screen web push are different routes. Confirm the one you use. The ntfy iPhone route does not provide a selectable custom sound here. Choose Pushover above for a distinctive or uploaded iPhone sound. Locked-phone receipt still needs your confirmation.</p><p class="hint">Title and message customization above work with your existing ntfy route. No phone calls or purchases are made.</p></div></details>
+<div class="test-row"><button id="testPhone">Send phone test</button><button id="delayedPhone">Test in 10 seconds</button></div><label class="check"><input id="phoneConfirmed" type="checkbox" disabled>I saw and heard this test on my locked phone.</label><p id="testResult" class="hint" role="status">Test with your normal Focus, headset and call setup. A test does not stop real detection.</p><details class="fold"><summary>Phone delivery help</summary><div class="fold-body"><p>For ntfy, confirm the exact topic and ntfy.sh server on the phone. Allow Lock Screen notifications and Sounds. For Home Screen web push, open ntfy from its installed Home Screen icon, subscribe and allow notifications.</p><p>Lock the phone and send a fresh test. If it appears silently, check Silent Mode, Focus and alert volume. ntfy uses priority 5; Pushover uses high priority with your chosen sound. Your phone’s notification, Focus, volume and call settings still apply.</p><a href="https://docs.ntfy.sh/subscribe/phone/" target="_blank" rel="noopener noreferrer">Official ntfy phone guidance</a></div></details></section>
+<section class="panel activity"><div class="panel-head"><h2>Activity and delivery</h2><button id="clearLog">Clear view</button></div><div class="delivery"><span>Last real event</span><strong id="deliveryState">None detected</strong></div><ul id="log" aria-live="polite"><li>Choose a source to begin.</li></ul><details class="fold"><summary>Local diagnostics</summary><p id="diagnostics" class="hint">No capture diagnostics yet.</p><button id="downloadLog">Download diagnostic log</button></details></section>
+</div></div><p class="privacy">Frames are analyzed locally. No screen images, recordings, customer details or crop pixels are uploaded. Only your generic notification title/message and selected phone delivery settings are sent to your chosen notification provider. Pushover keys pass through the owner-protected VINORYX relay; they are not stored on the server.</p>
+<p class="privacy"><a href="/queue-third-party-notices.txt" target="_blank" rel="noopener">Software notices</a></p></main><video id="source" muted playsinline hidden></video><script>(function(){const ns='__QUEUE_ACCOUNT_NAMESPACE__';globalThis.VXQueueAccount=ns;globalThis.VXQueueBuild='963010d8e59436d0';globalThis.VXQueuePushoverEndpoint='/app/queue/pushover';const proto=Storage.prototype;for(const name of ['getItem','setItem','removeItem']){const original=proto[name];proto[name]=function(key,...args){const k=String(key);return original.call(this,k.startsWith('queue-alert-')?'vinoryx-queue:'+ns+':'+k:k,...args);};}})();
+"use strict";
+(() => {
+  // protected/queue/activity-session.mjs
+  var SENSITIVITY = Object.freeze({
+    high: { delta: 16, localPixels: 3, globalRatio: 4e-4 },
+    balanced: { delta: 26, localPixels: 6, globalRatio: 15e-4 },
+    low: { delta: 42, localPixels: 12, globalRatio: 5e-3 }
+  });
+  function frameDifference(current, reference, width, sensitivity = "high") {
+    if (!current || !reference || current.length !== reference.length || current.length % 4 || !width || current.length / 4 % width) throw new Error("Capture frame dimensions do not match.");
+    const config = SENSITIVITY[sensitivity] || SENSITIVITY.high;
+    const count = current.length / 4, height = count / width, columns = Math.ceil(width / 16);
+    const tiles = new Uint16Array(columns * Math.ceil(height / 16));
+    const aligned = current.byteOffset % 4 === 0 && reference.byteOffset % 4 === 0;
+    const currentPixels = aligned ? new Uint32Array(current.buffer, current.byteOffset, count) : null;
+    const referencePixels = aligned ? new Uint32Array(reference.buffer, reference.byteOffset, count) : null;
+    let changed = 0, coherent = 0, maxTile = 0, previous = -2, hash = 2166136261;
+    let left = width, top = height, right = -1, bottom = -1;
+    for (let p = 0; p < count; p++) {
+      if (aligned && currentPixels[p] === referencePixels[p]) continue;
+      const i = p * 4;
+      const delta = Math.max(Math.abs(current[i] - reference[i]), Math.abs(current[i + 1] - reference[i + 1]), Math.abs(current[i + 2] - reference[i + 2]));
+      if (delta < config.delta) continue;
+      const x = p % width, y = Math.floor(p / width), tile = Math.floor(y / 16) * columns + Math.floor(x / 16);
+      changed++;
+      maxTile = Math.max(maxTile, ++tiles[tile]);
+      const up = i - width * 4;
+      const vertical = y > 0 && Math.max(Math.abs(current[up] - reference[up]), Math.abs(current[up + 1] - reference[up + 1]), Math.abs(current[up + 2] - reference[up + 2])) >= config.delta;
+      if (previous === p - 1 && x || vertical) coherent++;
+      previous = p;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x);
+      bottom = Math.max(bottom, y);
+      hash = Math.imul(hash ^ p + (current[i] >> 3) * 31 + (current[i + 1] >> 3) * 17 + (current[i + 2] >> 3), 16777619);
+    }
+    const significant = changed >= config.localPixels && (coherent >= Math.max(1, Math.floor(config.localPixels / 3)) || changed / count >= config.globalRatio);
+    return {
+      significant,
+      changed,
+      ratio: changed / count,
+      maxTile,
+      signature: (hash >>> 0).toString(36),
+      bounds: changed ? { x: left, y: top, width: right - left + 1, height: bottom - top + 1 } : null
+    };
+  }
+  var quietBaselineMs = 1e3;
+  var maximumBaselineMs = 4e3;
+  var confirmChangeMs = 300;
+  var maximumSampleGapMs = 2e3;
+  function overlappingBounds(a, b) {
+    return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  }
+  function isBlankSurface(frame) {
+    for (let i = 0; i < frame.length; i += 4) {
+      if (frame[i] > 8 || frame[i + 1] > 8 || frame[i + 2] > 8) return false;
+    }
+    return true;
+  }
+  var ActivitySession = class {
+    constructor({ id = () => globalThis.crypto.randomUUID() } = {}) {
+      this.makeId = id;
+      this.sequence = 0;
+      this.sensitivity = "high";
+      this.stop();
+    }
+    arm() {
+      this.armed = true;
+      this.health = this.settling ? "settling" : "watching";
+    }
+    pause() {
+      this.armed = false;
+      this.discardReference();
+      this.health = "paused";
+    }
+    stop() {
+      this.armed = false;
+      this.discardReference();
+      this.health = "stopped";
+    }
+    setHealth(health) {
+      this.health = this.armed ? health : this.health === "stopped" ? "stopped" : "paused";
+    }
+    discardReference() {
+      this.reference = null;
+      this.width = 0;
+      this.settling = true;
+      this.lastSampleAt = null;
+      this.lastDifference = null;
+      this.pendingChange = null;
+      this.lastClock = null;
+      this.baselineSince = null;
+      this.quietSince = null;
+      if (this.armed) this.health = "settling";
+    }
+    rememberFrame(frame, width) {
+      if (!this.reference || this.reference.length !== frame.length) this.reference = new Uint8ClampedArray(frame);
+      else this.reference.set(frame);
+      this.width = width;
+    }
+    setReference(frame, width) {
+      if (!frame || !width || frame.length % (width * 4)) throw new Error("Select a valid capture area.");
+      this.rememberFrame(frame, width);
+      this.settling = false;
+      this.pendingChange = null;
+      this.lastClock = null;
+    }
+    sample(frame, width, now, clock = now) {
+      if (!this.armed) return null;
+      const interrupted = this.lastClock === null || clock < this.lastClock || clock - this.lastClock > maximumSampleGapMs;
+      this.lastClock = clock;
+      this.lastSampleAt = now;
+      if (this.settling) {
+        this.health = "settling";
+        if (!this.reference || width !== this.width || frame.length !== this.reference.length || interrupted) {
+          this.baselineSince = this.quietSince = clock;
+        } else {
+          const delta2 = frameDifference(frame, this.reference, width, this.sensitivity);
+          if (delta2.significant) this.quietSince = clock;
+          if (clock - this.quietSince >= quietBaselineMs || clock - this.baselineSince >= maximumBaselineMs) {
+            this.settling = false;
+            this.health = "watching";
+          }
+        }
+        this.rememberFrame(frame, width);
+        return null;
+      }
+      if (!this.reference || width !== this.width || frame.length !== this.reference.length) return null;
+      const delta = frameDifference(frame, this.reference, width, this.sensitivity);
+      this.health = "watching";
+      this.lastDifference = delta;
+      if (!delta.significant) {
+        this.pendingChange = null;
+        return null;
+      }
+      if (interrupted || !this.pendingChange || !overlappingBounds(delta.bounds, this.pendingChange.bounds)) {
+        this.pendingChange = { since: clock, bounds: delta.bounds };
+        return null;
+      }
+      if (clock - this.pendingChange.since < confirmChangeMs) return null;
+      this.pendingChange = null;
+      this.rememberFrame(frame, width);
+      const event = { id: this.makeId(), sequence: ++this.sequence, detectedAt: now, test: false, ...delta };
+      this.lastEvent = event;
+      return event;
+    }
+    state() {
+      return { armed: this.armed, health: this.health, events: this.sequence, lastSampleAt: this.lastSampleAt, lastEventId: this.lastEvent?.id || null };
+    }
+  };
+
+  // protected/queue/dispatch.mjs
+  var AlertDispatcher = class {
+    constructor({ pc, phone, now = () => Date.now(), changed = () => {
+    }, freshMs = 12e3, retryMs = 800 }) {
+      this.pc = pc;
+      this.phone = phone;
+      this.now = now;
+      this.changed = changed;
+      this.freshMs = freshMs;
+      this.retryMs = retryMs;
+      this.records = /* @__PURE__ */ new Map();
+    }
+    publish(event, { pc = true, phone = true } = {}) {
+      if (this.records.has(event.id)) return this.records.get(event.id);
+      const stale = !Number.isFinite(event.detectedAt) || this.now() - event.detectedAt >= this.freshMs;
+      const record = { event: { ...event }, pc: pc ? stale ? "expired" : "pending" : "muted", phone: phone ? stale ? "expired" : "pending" : "muted", attempts: { pc: 0, phone: 0 }, next: { pc: 0, phone: 0 }, createdAt: event.detectedAt, cancelled: false };
+      this.records.set(event.id, record);
+      for (const [id, value] of this.records) if (this.records.size > 200 && this.now() - value.createdAt > this.freshMs) this.records.delete(id);
+      this.changed(record);
+      this.flush();
+      return record;
+    }
+    async attempt(record, output) {
+      if (record.cancelled || record[output] !== "pending" || this.now() < record.next[output]) return;
+      if (this.now() - record.createdAt >= this.freshMs) {
+        record[output] = "expired";
+        this.changed(record);
+        return;
+      }
+      record[output] = "sending";
+      record.attempts[output]++;
+      const started = this.now();
+      this.changed(record);
+      try {
+        const result = await this[output](record.event);
+        if (result === false) throw Object.assign(new Error("Output needs attention."), { retryable: true });
+        record[output] = "accepted";
+        record[output + "Ms"] = this.now() - record.event.detectedAt;
+        record[output + "Receipt"] = result?.receiptId || null;
+      } catch (error) {
+        const fresh = this.now() - record.createdAt < this.freshMs;
+        const cancelled = record.cancelled || record.cancelledOutputs?.includes(output);
+        const retryable = !cancelled && error?.retryable === true && record.attempts[output] < 4 && fresh;
+        record[output] = cancelled ? "cancelled" : retryable ? "pending" : error?.code === "uncertain" ? "unconfirmed" : "failed";
+        record[output + "Error"] = String(error?.message || "Output unavailable.");
+        record.next[output] = this.now() + Math.max(this.retryMs, Math.min(4e3, Number(error?.retryAfterMs) || 0));
+      }
+      record[output + "AttemptMs"] = this.now() - started;
+      this.changed(record);
+    }
+    flush() {
+      let phoneSlots = 2 - [...this.records.values()].filter((record) => record.phone === "sending").length;
+      for (const record of this.records.values()) for (const output of ["pc", "phone"]) {
+        if (record[output] === "pending" && this.now() - record.createdAt >= this.freshMs) {
+          record[output] = "expired";
+          this.changed(record);
+          continue;
+        }
+        if (record[output] === "pending" && (output === "pc" || phoneSlots > 0)) {
+          void this.attempt(record, output);
+          if (output === "phone" && record.phone === "sending") phoneSlots--;
+        }
+      }
+    }
+    cancelPending() {
+      for (const record of this.records.values()) {
+        record.cancelled = true;
+        for (const output of ["pc", "phone"]) if (record[output] === "pending") record[output] = "cancelled";
+      }
+    }
+    mutePending(output) {
+      for (const record of this.records.values()) if (!record.event.test) {
+        record.cancelledOutputs ??= [];
+        if (!record.cancelledOutputs.includes(output)) record.cancelledOutputs.push(output);
+        if (record[output] === "pending") record[output] = "muted";
+      }
+    }
+  };
+
+  // protected/queue/owner-lock.mjs
+  var MonitorOwner = class {
+    constructor({ locks = globalThis.navigator?.locks, name = "queue-alert-monitor-v2" } = {}) {
+      this.locks = locks;
+      this.name = name;
+      this.owned = false;
+    }
+    async acquire() {
+      if (this.owned) return true;
+      if (!this.locks?.request) throw new Error("This browser cannot coordinate monitor ownership. Use current desktop Chrome or Edge.");
+      let settle;
+      const result = new Promise((resolve) => {
+        settle = resolve;
+      });
+      this.task = this.locks.request(this.name, { ifAvailable: true }, async (lock) => {
+        if (!lock) {
+          settle(false);
+          return;
+        }
+        this.owned = true;
+        settle(true);
+        await new Promise((resolve) => {
+          this.releaseHeld = resolve;
+        });
+        this.owned = false;
+      }).catch(() => {
+        settle(false);
+      });
+      return result;
+    }
+    release() {
+      this.owned = false;
+      this.releaseHeld?.();
+      this.releaseHeld = null;
+    }
+  };
+
+  // protected/queue/crop-editor.mjs
+  var clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  function validCrop(area, width, height) {
+    return !!area && [area.x, area.y, area.width, area.height, width, height].every(Number.isFinite) && width > 0 && height > 0 && area.x >= 0 && area.y >= 0 && area.width >= 4 && area.height >= 4 && area.x + area.width <= width && area.y + area.height <= height;
+  }
+  function sourcePoint(event, rect, width, height) {
+    if (!(rect.width > 0 && rect.height > 0)) return null;
+    return { x: clamp(Math.round((event.clientX - rect.left) / rect.width * width), 0, width), y: clamp(Math.round((event.clientY - rect.top) / rect.height * height), 0, height) };
+  }
+  function nudgeCrop(area, dx, dy, width, height, resize = false) {
+    if (!area) return null;
+    return resize ? { ...area, width: clamp(area.width + dx, 4, width - area.x), height: clamp(area.height + dy, 4, height - area.y) } : { ...area, x: clamp(area.x + dx, 0, width - area.width), y: clamp(area.y + dy, 0, height - area.height) };
+  }
+  var CropEditor = class {
+    constructor({ canvas, viewport, onChange = () => {
+    }, onApply = () => {
+    } }) {
+      this.canvas = canvas;
+      this.viewport = viewport;
+      this.context = canvas.getContext("2d");
+      this.onChange = onChange;
+      this.onApply = onApply;
+      this.current = null;
+      this.proposed = null;
+      this.width = 0;
+      this.height = 0;
+      this.zoom = 1;
+      this.mode = "fit";
+      this.pan = false;
+      this.bind();
+    }
+    configure(width, height, { preserve = false } = {}) {
+      this.width = width;
+      this.height = height;
+      this.canvas.width = width;
+      this.canvas.height = height;
+      if (!preserve) {
+        this.current = null;
+        this.proposed = null;
+      }
+      this.resize();
+      this.onChange();
+    }
+    resize() {
+      if (!this.width) return;
+      const fit = Math.min((this.viewport.clientWidth - 4) / this.width, (this.viewport.clientHeight - 4) / this.height);
+      const scale = this.mode === "actual" ? this.zoom : fit * this.zoom;
+      this.canvas.style.width = Math.max(1, this.width * scale) + "px";
+      this.canvas.style.height = Math.max(1, this.height * scale) + "px";
+    }
+    setZoom(value, mode = this.mode) {
+      this.zoom = clamp(Number(value) || 1, 1, 5);
+      this.mode = mode;
+      this.resize();
+    }
+    propose(area) {
+      this.proposed = area && { ...area };
+      this.onChange();
+    }
+    apply({ remember = true } = {}) {
+      if (!validCrop(this.proposed, this.width, this.height)) return false;
+      this.current = { ...this.proposed };
+      this.proposed = null;
+      this.onApply(this.current, { remember });
+      this.onChange();
+      return true;
+    }
+    cancel() {
+      this.proposed = null;
+      this.drag = null;
+      this.onChange();
+    }
+    reset() {
+      this.propose({ x: 0, y: 0, width: this.width, height: this.height });
+    }
+    clear() {
+      this.current = null;
+      this.proposed = null;
+      this.context.clearRect(0, 0, this.width, this.height);
+      this.onChange();
+    }
+    draw(source2) {
+      if (!source2 || !this.width) return;
+      const c = this.context;
+      c.drawImage(source2, 0, 0, this.width, this.height);
+      const scale = this.canvas.getBoundingClientRect().width / this.width || 1;
+      for (const [area, color] of [[this.current, "#35c4ff"], [this.proposed, "#ffcc72"]]) {
+        if (!area) continue;
+        c.save();
+        c.strokeStyle = color;
+        c.lineWidth = 2 / scale;
+        c.strokeRect(area.x, area.y, area.width, area.height);
+        if (area === this.proposed) {
+          c.fillStyle = color;
+          const n = 7 / scale;
+          for (const x of [area.x, area.x + area.width]) for (const y of [area.y, area.y + area.height]) c.fillRect(x - n / 2, y - n / 2, n, n);
+        }
+        c.restore();
+      }
+    }
+    bind() {
+      const canvas = this.canvas;
+      canvas.style.touchAction = "none";
+      canvas.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 || !this.width) return;
+        canvas.focus();
+        const rect = canvas.getBoundingClientRect(), point = sourcePoint(event, rect, this.width, this.height), area = this.proposed || this.current;
+        const tolerance = 10 * this.width / rect.width;
+        let handle = null;
+        if (area) {
+          for (const [x, hx] of [[area.x, "w"], [area.x + area.width, "e"]]) for (const [y, hy] of [[area.y, "n"], [area.y + area.height, "s"]]) if (Math.hypot(point.x - x, point.y - y) < tolerance) handle = hy + hx;
+        }
+        const full = area?.width === this.width && area?.height === this.height;
+        const inside = area && !full && point.x >= area.x && point.x <= area.x + area.width && point.y >= area.y && point.y <= area.y + area.height;
+        this.drag = { id: event.pointerId, point, rect, area: area && { ...area }, handle, kind: this.pan || event.altKey ? "pan" : handle ? "resize" : inside ? "move" : "draw", clientX: event.clientX, clientY: event.clientY, left: this.viewport.scrollLeft, top: this.viewport.scrollTop };
+        canvas.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      });
+      canvas.addEventListener("pointermove", (event) => {
+        const d = this.drag;
+        if (!d || d.id !== event.pointerId) return;
+        if (d.kind === "pan") {
+          this.viewport.scrollLeft = d.left - (event.clientX - d.clientX);
+          this.viewport.scrollTop = d.top - (event.clientY - d.clientY);
+          return;
+        }
+        const p = sourcePoint(event, d.rect, this.width, this.height), dx = p.x - d.point.x, dy = p.y - d.point.y;
+        let area;
+        if (d.kind === "move") area = nudgeCrop(d.area, dx, dy, this.width, this.height);
+        else if (d.kind === "resize") {
+          let x = d.area.x, y = d.area.y, right = x + d.area.width, bottom = y + d.area.height;
+          if (d.handle.includes("w")) x = clamp(x + dx, 0, right - 4);
+          else right = clamp(right + dx, x + 4, this.width);
+          if (d.handle.includes("n")) y = clamp(y + dy, 0, bottom - 4);
+          else bottom = clamp(bottom + dy, y + 4, this.height);
+          area = { x, y, width: right - x, height: bottom - y };
+        } else area = { x: Math.min(p.x, d.point.x), y: Math.min(p.y, d.point.y), width: Math.abs(dx), height: Math.abs(dy) };
+        this.propose(area);
+      });
+      canvas.addEventListener("pointerup", (event) => {
+        if (this.drag?.id === event.pointerId) {
+          this.drag = null;
+          this.onChange();
+        }
+      });
+      canvas.addEventListener("pointercancel", () => {
+        this.drag = null;
+      });
+      canvas.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          this.cancel();
+          event.preventDefault();
+          return;
+        }
+        if (event.key === "Enter") {
+          this.apply();
+          event.preventDefault();
+          return;
+        }
+        const vectors = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }, v = vectors[event.key];
+        if (!v) return;
+        const amount = event.shiftKey ? 10 : 1;
+        this.propose(nudgeCrop(this.proposed || this.current, v[0] * amount, v[1] * amount, this.width, this.height, event.altKey));
+        event.preventDefault();
+      });
+    }
+  };
+
+  // protected/queue/delivery.mjs
+  var endpoint = "https://ntfy.sh/";
+  var publicTopicPattern = /^[A-Za-z0-9_-]{16,64}$/;
+  var notifications = Object.freeze({
+    test: {
+      title: "Queue Alert \xB7 Phone test",
+      message: "Phone test. Confirm this alert reached your locked phone.",
+      tag: "white_check_mark"
+    },
+    call: {
+      title: "Queue Alert \xB7 Activity detected",
+      message: "The selected Zoom area changed. Check your queue.",
+      tag: "bell"
+    },
+    reminder: {
+      title: "Queue Alert \xB7 Call reminder",
+      message: "The watched area still matches the call alert. Check Zoom at your desk.",
+      tag: "bell"
+    },
+    deal: {
+      title: "Queue Alert \xB7 Check your deal",
+      message: "Possible auto-answered Zoom deal. The participant area changed. Return to your desk now.",
+      tag: "bell"
+    },
+    dealReminder: {
+      title: "Queue Alert \xB7 Deal reminder",
+      message: "The watched area still looks active. Check the auto-answered deal at your desk.",
+      tag: "bell"
+    },
+    paused: {
+      title: "Queue Alert \xB7 Monitoring paused",
+      message: "Return to your desk and check the watcher before relying on alerts.",
+      tag: "warning"
+    },
+    captureLost: {
+      title: "Queue Alert \xB7 Screen disconnected",
+      message: "Screen capture ended. Return to your desk to reconnect.",
+      tag: "warning"
+    },
+    failure: {
+      title: "Queue Alert \xB7 Check the watcher",
+      message: "The watcher needs attention. Return to your desk.",
+      tag: "warning"
+    }
+  });
+  var DeliveryError = class extends Error {
+    constructor(code, message) {
+      super(message);
+      this.name = "DeliveryError";
+      this.code = code;
+    }
+  };
+  function serviceFailure(status) {
+    if (status === 429) {
+      return Object.assign(new DeliveryError("rate-limited", "ntfy reached a sending limit. Monitoring continues."), { retryable: true, retryAfterMs: 2e3 });
+    }
+    if (status === 401 || status === 403) {
+      return new DeliveryError("rejected", "ntfy denied this topic. Check the topic and its publishing permissions.");
+    }
+    if (status >= 400 && status < 500 && status !== 408) {
+      return new DeliveryError("rejected", "ntfy rejected the alert. Check the topic and send a new phone test.");
+    }
+    return new DeliveryError("uncertain", "ntfy did not confirm this alert. Check your phone and connection.");
+  }
+  async function sendNotification(topic2, kind, { fetchImpl = globalThis.fetch, timeoutMs = 4500, testCode, eventId, title: customTitle, message: customMessage } = {}) {
+    if (typeof topic2 !== "string" || !publicTopicPattern.test(topic2) || topic2 !== topic2.trim()) {
+      throw new DeliveryError("invalid-topic", "Enter a topic with 16\u201364 letters, numbers, underscores or hyphens.");
+    }
+    if (!Object.hasOwn(notifications, kind)) {
+      throw new DeliveryError("invalid-kind", "Choose a supported notification.");
+    }
+    if (testCode !== void 0 && (kind !== "test" || typeof testCode !== "string" || !/^\d{4}$/.test(testCode))) {
+      throw new DeliveryError("invalid-test", "The phone test number is invalid.");
+    }
+    if (eventId !== void 0 && (typeof eventId !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(eventId))) throw new DeliveryError("invalid-event", "Invalid alert identifier.");
+    const { title, message, tag } = notifications[kind];
+    const safe = (value, fallback, limit) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, limit) : "") || fallback;
+    const chosenTitle = kind === "test" ? title : safe(customTitle, title, 120);
+    const displayTitle = testCode === void 0 ? chosenTitle : chosenTitle + " " + testCode;
+    const displayMessage = kind === "test" ? message : safe(customMessage, message, 500);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const started = performance.now();
+    try {
+      const response = await fetchImpl(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ topic: topic2, title: displayTitle, message: displayMessage, priority: 5, tags: [tag], ...eventId ? { sequence_id: eventId } : {} }),
+        signal: controller.signal,
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        redirect: "error"
+      });
+      if (!response.ok) throw serviceFailure(response.status);
+      const receipt = await response.json();
+      if (receipt?.event !== "message" || receipt.topic !== topic2 || typeof receipt.id !== "string" || !receipt.id.trim()) {
+        throw new DeliveryError("uncertain", "The service returned an unrecognized receipt. Check your phone.");
+      }
+      return { accepted: true, elapsedMs: Math.round(performance.now() - started), receiptId: receipt.id };
+    } catch (error) {
+      if (error instanceof DeliveryError) throw error;
+      const message2 = controller.signal.aborted ? "The alert timed out. Check your phone before sending another test." : "The alert could not be confirmed. Check your connection and your phone.";
+      throw new DeliveryError("uncertain", message2);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // protected/queue/vendor/qr-encoder.mjs
+  var QRMode = {
+    MODE_NUMBER: 1 << 0,
+    MODE_ALPHA_NUM: 1 << 1,
+    MODE_8BIT_BYTE: 1 << 2,
+    MODE_KANJI: 1 << 3
+  };
+  var QRErrorCorrectLevel = {
+    L: 1,
+    M: 0,
+    Q: 3,
+    H: 2
+  };
+  var QRMaskPattern = {
+    PATTERN000: 0,
+    PATTERN001: 1,
+    PATTERN010: 2,
+    PATTERN011: 3,
+    PATTERN100: 4,
+    PATTERN101: 5,
+    PATTERN110: 6,
+    PATTERN111: 7
+  };
+  var QRMath = {
+    glog: function(n) {
+      if (n < 1) {
+        throw new Error("glog(" + n + ")");
+      }
+      return QRMath.LOG_TABLE[n];
+    },
+    gexp: function(n) {
+      while (n < 0) {
+        n += 255;
+      }
+      while (n >= 256) {
+        n -= 255;
+      }
+      return QRMath.EXP_TABLE[n];
+    },
+    EXP_TABLE: new Array(256),
+    LOG_TABLE: new Array(256)
+  };
+  for (i = 0; i < 8; i++) {
+    QRMath.EXP_TABLE[i] = 1 << i;
+  }
+  var i;
+  for (i = 8; i < 256; i++) {
+    QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4] ^ QRMath.EXP_TABLE[i - 5] ^ QRMath.EXP_TABLE[i - 6] ^ QRMath.EXP_TABLE[i - 8];
+  }
+  var i;
+  for (i = 0; i < 255; i++) {
+    QRMath.LOG_TABLE[QRMath.EXP_TABLE[i]] = i;
+  }
+  var i;
+  function QRPolynomial(num, shift) {
+    if (num.length === void 0) {
+      throw new Error(num.length + "/" + shift);
+    }
+    var offset = 0;
+    while (offset < num.length && num[offset] === 0) {
+      offset++;
+    }
+    this.num = new Array(num.length - offset + shift);
+    for (var i = 0; i < num.length - offset; i++) {
+      this.num[i] = num[i + offset];
+    }
+  }
+  QRPolynomial.prototype = {
+    get: function(index) {
+      return this.num[index];
+    },
+    getLength: function() {
+      return this.num.length;
+    },
+    multiply: function(e) {
+      var num = new Array(this.getLength() + e.getLength() - 1);
+      for (var i = 0; i < this.getLength(); i++) {
+        for (var j = 0; j < e.getLength(); j++) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i)) + QRMath.glog(e.get(j)));
+        }
+      }
+      return new QRPolynomial(num, 0);
+    },
+    mod: function(e) {
+      if (this.getLength() - e.getLength() < 0) {
+        return this;
+      }
+      var ratio = QRMath.glog(this.get(0)) - QRMath.glog(e.get(0));
+      var num = new Array(this.getLength());
+      for (var i = 0; i < this.getLength(); i++) {
+        num[i] = this.get(i);
+      }
+      for (var x = 0; x < e.getLength(); x++) {
+        num[x] ^= QRMath.gexp(QRMath.glog(e.get(x)) + ratio);
+      }
+      return new QRPolynomial(num, 0).mod(e);
+    }
+  };
+  function QRRSBlock(totalCount, dataCount) {
+    this.totalCount = totalCount;
+    this.dataCount = dataCount;
+  }
+  QRRSBlock.RS_BLOCK_TABLE = [
+    // L
+    // M
+    // Q
+    // H
+    // 1
+    [1, 26, 19],
+    [1, 26, 16],
+    [1, 26, 13],
+    [1, 26, 9],
+    // 2
+    [1, 44, 34],
+    [1, 44, 28],
+    [1, 44, 22],
+    [1, 44, 16],
+    // 3
+    [1, 70, 55],
+    [1, 70, 44],
+    [2, 35, 17],
+    [2, 35, 13],
+    // 4		
+    [1, 100, 80],
+    [2, 50, 32],
+    [2, 50, 24],
+    [4, 25, 9],
+    // 5
+    [1, 134, 108],
+    [2, 67, 43],
+    [2, 33, 15, 2, 34, 16],
+    [2, 33, 11, 2, 34, 12],
+    // 6
+    [2, 86, 68],
+    [4, 43, 27],
+    [4, 43, 19],
+    [4, 43, 15],
+    // 7		
+    [2, 98, 78],
+    [4, 49, 31],
+    [2, 32, 14, 4, 33, 15],
+    [4, 39, 13, 1, 40, 14],
+    // 8
+    [2, 121, 97],
+    [2, 60, 38, 2, 61, 39],
+    [4, 40, 18, 2, 41, 19],
+    [4, 40, 14, 2, 41, 15],
+    // 9
+    [2, 146, 116],
+    [3, 58, 36, 2, 59, 37],
+    [4, 36, 16, 4, 37, 17],
+    [4, 36, 12, 4, 37, 13],
+    // 10		
+    [2, 86, 68, 2, 87, 69],
+    [4, 69, 43, 1, 70, 44],
+    [6, 43, 19, 2, 44, 20],
+    [6, 43, 15, 2, 44, 16],
+    // 11
+    [4, 101, 81],
+    [1, 80, 50, 4, 81, 51],
+    [4, 50, 22, 4, 51, 23],
+    [3, 36, 12, 8, 37, 13],
+    // 12
+    [2, 116, 92, 2, 117, 93],
+    [6, 58, 36, 2, 59, 37],
+    [4, 46, 20, 6, 47, 21],
+    [7, 42, 14, 4, 43, 15],
+    // 13
+    [4, 133, 107],
+    [8, 59, 37, 1, 60, 38],
+    [8, 44, 20, 4, 45, 21],
+    [12, 33, 11, 4, 34, 12],
+    // 14
+    [3, 145, 115, 1, 146, 116],
+    [4, 64, 40, 5, 65, 41],
+    [11, 36, 16, 5, 37, 17],
+    [11, 36, 12, 5, 37, 13],
+    // 15
+    [5, 109, 87, 1, 110, 88],
+    [5, 65, 41, 5, 66, 42],
+    [5, 54, 24, 7, 55, 25],
+    [11, 36, 12],
+    // 16
+    [5, 122, 98, 1, 123, 99],
+    [7, 73, 45, 3, 74, 46],
+    [15, 43, 19, 2, 44, 20],
+    [3, 45, 15, 13, 46, 16],
+    // 17
+    [1, 135, 107, 5, 136, 108],
+    [10, 74, 46, 1, 75, 47],
+    [1, 50, 22, 15, 51, 23],
+    [2, 42, 14, 17, 43, 15],
+    // 18
+    [5, 150, 120, 1, 151, 121],
+    [9, 69, 43, 4, 70, 44],
+    [17, 50, 22, 1, 51, 23],
+    [2, 42, 14, 19, 43, 15],
+    // 19
+    [3, 141, 113, 4, 142, 114],
+    [3, 70, 44, 11, 71, 45],
+    [17, 47, 21, 4, 48, 22],
+    [9, 39, 13, 16, 40, 14],
+    // 20
+    [3, 135, 107, 5, 136, 108],
+    [3, 67, 41, 13, 68, 42],
+    [15, 54, 24, 5, 55, 25],
+    [15, 43, 15, 10, 44, 16],
+    // 21
+    [4, 144, 116, 4, 145, 117],
+    [17, 68, 42],
+    [17, 50, 22, 6, 51, 23],
+    [19, 46, 16, 6, 47, 17],
+    // 22
+    [2, 139, 111, 7, 140, 112],
+    [17, 74, 46],
+    [7, 54, 24, 16, 55, 25],
+    [34, 37, 13],
+    // 23
+    [4, 151, 121, 5, 152, 122],
+    [4, 75, 47, 14, 76, 48],
+    [11, 54, 24, 14, 55, 25],
+    [16, 45, 15, 14, 46, 16],
+    // 24
+    [6, 147, 117, 4, 148, 118],
+    [6, 73, 45, 14, 74, 46],
+    [11, 54, 24, 16, 55, 25],
+    [30, 46, 16, 2, 47, 17],
+    // 25
+    [8, 132, 106, 4, 133, 107],
+    [8, 75, 47, 13, 76, 48],
+    [7, 54, 24, 22, 55, 25],
+    [22, 45, 15, 13, 46, 16],
+    // 26
+    [10, 142, 114, 2, 143, 115],
+    [19, 74, 46, 4, 75, 47],
+    [28, 50, 22, 6, 51, 23],
+    [33, 46, 16, 4, 47, 17],
+    // 27
+    [8, 152, 122, 4, 153, 123],
+    [22, 73, 45, 3, 74, 46],
+    [8, 53, 23, 26, 54, 24],
+    [12, 45, 15, 28, 46, 16],
+    // 28
+    [3, 147, 117, 10, 148, 118],
+    [3, 73, 45, 23, 74, 46],
+    [4, 54, 24, 31, 55, 25],
+    [11, 45, 15, 31, 46, 16],
+    // 29
+    [7, 146, 116, 7, 147, 117],
+    [21, 73, 45, 7, 74, 46],
+    [1, 53, 23, 37, 54, 24],
+    [19, 45, 15, 26, 46, 16],
+    // 30
+    [5, 145, 115, 10, 146, 116],
+    [19, 75, 47, 10, 76, 48],
+    [15, 54, 24, 25, 55, 25],
+    [23, 45, 15, 25, 46, 16],
+    // 31
+    [13, 145, 115, 3, 146, 116],
+    [2, 74, 46, 29, 75, 47],
+    [42, 54, 24, 1, 55, 25],
+    [23, 45, 15, 28, 46, 16],
+    // 32
+    [17, 145, 115],
+    [10, 74, 46, 23, 75, 47],
+    [10, 54, 24, 35, 55, 25],
+    [19, 45, 15, 35, 46, 16],
+    // 33
+    [17, 145, 115, 1, 146, 116],
+    [14, 74, 46, 21, 75, 47],
+    [29, 54, 24, 19, 55, 25],
+    [11, 45, 15, 46, 46, 16],
+    // 34
+    [13, 145, 115, 6, 146, 116],
+    [14, 74, 46, 23, 75, 47],
+    [44, 54, 24, 7, 55, 25],
+    [59, 46, 16, 1, 47, 17],
+    // 35
+    [12, 151, 121, 7, 152, 122],
+    [12, 75, 47, 26, 76, 48],
+    [39, 54, 24, 14, 55, 25],
+    [22, 45, 15, 41, 46, 16],
+    // 36
+    [6, 151, 121, 14, 152, 122],
+    [6, 75, 47, 34, 76, 48],
+    [46, 54, 24, 10, 55, 25],
+    [2, 45, 15, 64, 46, 16],
+    // 37
+    [17, 152, 122, 4, 153, 123],
+    [29, 74, 46, 14, 75, 47],
+    [49, 54, 24, 10, 55, 25],
+    [24, 45, 15, 46, 46, 16],
+    // 38
+    [4, 152, 122, 18, 153, 123],
+    [13, 74, 46, 32, 75, 47],
+    [48, 54, 24, 14, 55, 25],
+    [42, 45, 15, 32, 46, 16],
+    // 39
+    [20, 147, 117, 4, 148, 118],
+    [40, 75, 47, 7, 76, 48],
+    [43, 54, 24, 22, 55, 25],
+    [10, 45, 15, 67, 46, 16],
+    // 40
+    [19, 148, 118, 6, 149, 119],
+    [18, 75, 47, 31, 76, 48],
+    [34, 54, 24, 34, 55, 25],
+    [20, 45, 15, 61, 46, 16]
+  ];
+  QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+    var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+    if (rsBlock === void 0) {
+      throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+    }
+    var length = rsBlock.length / 3;
+    var list = [];
+    for (var i = 0; i < length; i++) {
+      var count = rsBlock[i * 3 + 0];
+      var totalCount = rsBlock[i * 3 + 1];
+      var dataCount = rsBlock[i * 3 + 2];
+      for (var j = 0; j < count; j++) {
+        list.push(new QRRSBlock(totalCount, dataCount));
+      }
+    }
+    return list;
+  };
+  QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+    switch (errorCorrectLevel) {
+      case QRErrorCorrectLevel.L:
+        return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectLevel.M:
+        return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectLevel.Q:
+        return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectLevel.H:
+        return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default:
+        return void 0;
+    }
+  };
+  var QRUtil = {
+    PATTERN_POSITION_TABLE: [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ],
+    G15: 1 << 10 | 1 << 8 | 1 << 5 | 1 << 4 | 1 << 2 | 1 << 1 | 1 << 0,
+    G18: 1 << 12 | 1 << 11 | 1 << 10 | 1 << 9 | 1 << 8 | 1 << 5 | 1 << 2 | 1 << 0,
+    G15_MASK: 1 << 14 | 1 << 12 | 1 << 10 | 1 << 4 | 1 << 1,
+    getBCHTypeInfo: function(data) {
+      var d = data << 10;
+      while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+        d ^= QRUtil.G15 << QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15);
+      }
+      return (data << 10 | d) ^ QRUtil.G15_MASK;
+    },
+    getBCHTypeNumber: function(data) {
+      var d = data << 12;
+      while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+        d ^= QRUtil.G18 << QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18);
+      }
+      return data << 12 | d;
+    },
+    getBCHDigit: function(data) {
+      var digit = 0;
+      while (data !== 0) {
+        digit++;
+        data >>>= 1;
+      }
+      return digit;
+    },
+    getPatternPosition: function(typeNumber) {
+      return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+    getMask: function(maskPattern, i, j) {
+      switch (maskPattern) {
+        case QRMaskPattern.PATTERN000:
+          return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001:
+          return i % 2 === 0;
+        case QRMaskPattern.PATTERN010:
+          return j % 3 === 0;
+        case QRMaskPattern.PATTERN011:
+          return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100:
+          return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
+        case QRMaskPattern.PATTERN101:
+          return i * j % 2 + i * j % 3 === 0;
+        case QRMaskPattern.PATTERN110:
+          return (i * j % 2 + i * j % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111:
+          return (i * j % 3 + (i + j) % 2) % 2 === 0;
+        default:
+          throw new Error("bad maskPattern:" + maskPattern);
+      }
+    },
+    getErrorCorrectPolynomial: function(errorCorrectLength) {
+      var a = new QRPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i++) {
+        a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0));
+      }
+      return a;
+    },
+    getLengthInBits: function(mode, type) {
+      if (1 <= type && type < 10) {
+        switch (mode) {
+          case QRMode.MODE_NUMBER:
+            return 10;
+          case QRMode.MODE_ALPHA_NUM:
+            return 9;
+          case QRMode.MODE_8BIT_BYTE:
+            return 8;
+          case QRMode.MODE_KANJI:
+            return 8;
+          default:
+            throw new Error("mode:" + mode);
+        }
+      } else if (type < 27) {
+        switch (mode) {
+          case QRMode.MODE_NUMBER:
+            return 12;
+          case QRMode.MODE_ALPHA_NUM:
+            return 11;
+          case QRMode.MODE_8BIT_BYTE:
+            return 16;
+          case QRMode.MODE_KANJI:
+            return 10;
+          default:
+            throw new Error("mode:" + mode);
+        }
+      } else if (type < 41) {
+        switch (mode) {
+          case QRMode.MODE_NUMBER:
+            return 14;
+          case QRMode.MODE_ALPHA_NUM:
+            return 13;
+          case QRMode.MODE_8BIT_BYTE:
+            return 16;
+          case QRMode.MODE_KANJI:
+            return 12;
+          default:
+            throw new Error("mode:" + mode);
+        }
+      } else {
+        throw new Error("type:" + type);
+      }
+    },
+    getLostPoint: function(qrCode) {
+      var moduleCount = qrCode.getModuleCount();
+      var lostPoint = 0;
+      var row = 0;
+      var col = 0;
+      for (row = 0; row < moduleCount; row++) {
+        for (col = 0; col < moduleCount; col++) {
+          var sameCount = 0;
+          var dark = qrCode.isDark(row, col);
+          for (var r = -1; r <= 1; r++) {
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+            for (var c = -1; c <= 1; c++) {
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+              if (r === 0 && c === 0) {
+                continue;
+              }
+              if (dark === qrCode.isDark(row + r, col + c)) {
+                sameCount++;
+              }
+            }
+          }
+          if (sameCount > 5) {
+            lostPoint += 3 + sameCount - 5;
+          }
+        }
+      }
+      for (row = 0; row < moduleCount - 1; row++) {
+        for (col = 0; col < moduleCount - 1; col++) {
+          var count = 0;
+          if (qrCode.isDark(row, col)) count++;
+          if (qrCode.isDark(row + 1, col)) count++;
+          if (qrCode.isDark(row, col + 1)) count++;
+          if (qrCode.isDark(row + 1, col + 1)) count++;
+          if (count === 0 || count === 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+      for (row = 0; row < moduleCount; row++) {
+        for (col = 0; col < moduleCount - 6; col++) {
+          if (qrCode.isDark(row, col) && !qrCode.isDark(row, col + 1) && qrCode.isDark(row, col + 2) && qrCode.isDark(row, col + 3) && qrCode.isDark(row, col + 4) && !qrCode.isDark(row, col + 5) && qrCode.isDark(row, col + 6)) {
+            lostPoint += 40;
+          }
+        }
+      }
+      for (col = 0; col < moduleCount; col++) {
+        for (row = 0; row < moduleCount - 6; row++) {
+          if (qrCode.isDark(row, col) && !qrCode.isDark(row + 1, col) && qrCode.isDark(row + 2, col) && qrCode.isDark(row + 3, col) && qrCode.isDark(row + 4, col) && !qrCode.isDark(row + 5, col) && qrCode.isDark(row + 6, col)) {
+            lostPoint += 40;
+          }
+        }
+      }
+      var darkCount = 0;
+      for (col = 0; col < moduleCount; col++) {
+        for (row = 0; row < moduleCount; row++) {
+          if (qrCode.isDark(row, col)) {
+            darkCount++;
+          }
+        }
+      }
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+      return lostPoint;
+    }
+  };
+  function QRBitBuffer() {
+    this.buffer = [];
+    this.length = 0;
+  }
+  QRBitBuffer.prototype = {
+    get: function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return (this.buffer[bufIndex] >>> 7 - index % 8 & 1) == 1;
+    },
+    put: function(num, length) {
+      for (var i = 0; i < length; i++) {
+        this.putBit((num >>> length - i - 1 & 1) == 1);
+      }
+    },
+    getLengthInBits: function() {
+      return this.length;
+    },
+    putBit: function(bit) {
+      var bufIndex = Math.floor(this.length / 8);
+      if (this.buffer.length <= bufIndex) {
+        this.buffer.push(0);
+      }
+      if (bit) {
+        this.buffer[bufIndex] |= 128 >>> this.length % 8;
+      }
+      this.length++;
+    }
+  };
+  function QR8bitByte(data) {
+    this.mode = QRMode.MODE_8BIT_BYTE;
+    this.data = data;
+  }
+  QR8bitByte.prototype = {
+    getLength: function() {
+      return this.data.length;
+    },
+    write: function(buffer) {
+      for (var i = 0; i < this.data.length; i++) {
+        buffer.put(this.data.charCodeAt(i), 8);
+      }
+    }
+  };
+  function QRCode(typeNumber, errorCorrectLevel) {
+    this.typeNumber = typeNumber;
+    this.errorCorrectLevel = errorCorrectLevel;
+    this.modules = null;
+    this.moduleCount = 0;
+    this.dataCache = null;
+    this.dataList = [];
+  }
+  QRCode.prototype = {
+    addData: function(data) {
+      var newData = new QR8bitByte(data);
+      this.dataList.push(newData);
+      this.dataCache = null;
+    },
+    isDark: function(row, col) {
+      if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+        throw new Error(row + "," + col);
+      }
+      return this.modules[row][col];
+    },
+    getModuleCount: function() {
+      return this.moduleCount;
+    },
+    make: function() {
+      if (this.typeNumber < 1) {
+        var typeNumber = 1;
+        for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+          var buffer = new QRBitBuffer();
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+          for (var x = 0; x < this.dataList.length; x++) {
+            var data = this.dataList[x];
+            buffer.put(data.mode, 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber));
+            data.write(buffer);
+          }
+          if (buffer.getLengthInBits() <= totalDataCount * 8)
+            break;
+        }
+        this.typeNumber = typeNumber;
+      }
+      this.makeImpl(false, this.getBestMaskPattern());
+    },
+    makeImpl: function(test, maskPattern) {
+      this.moduleCount = this.typeNumber * 4 + 17;
+      this.modules = new Array(this.moduleCount);
+      for (var row = 0; row < this.moduleCount; row++) {
+        this.modules[row] = new Array(this.moduleCount);
+        for (var col = 0; col < this.moduleCount; col++) {
+          this.modules[row][col] = null;
+        }
+      }
+      this.setupPositionProbePattern(0, 0);
+      this.setupPositionProbePattern(this.moduleCount - 7, 0);
+      this.setupPositionProbePattern(0, this.moduleCount - 7);
+      this.setupPositionAdjustPattern();
+      this.setupTimingPattern();
+      this.setupTypeInfo(test, maskPattern);
+      if (this.typeNumber >= 7) {
+        this.setupTypeNumber(test);
+      }
+      if (this.dataCache === null) {
+        this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+      }
+      this.mapData(this.dataCache, maskPattern);
+    },
+    setupPositionProbePattern: function(row, col) {
+      for (var r = -1; r <= 7; r++) {
+        if (row + r <= -1 || this.moduleCount <= row + r) continue;
+        for (var c = -1; c <= 7; c++) {
+          if (col + c <= -1 || this.moduleCount <= col + c) continue;
+          if (0 <= r && r <= 6 && (c === 0 || c === 6) || 0 <= c && c <= 6 && (r === 0 || r === 6) || 2 <= r && r <= 4 && 2 <= c && c <= 4) {
+            this.modules[row + r][col + c] = true;
+          } else {
+            this.modules[row + r][col + c] = false;
+          }
+        }
+      }
+    },
+    getBestMaskPattern: function() {
+      var minLostPoint = 0;
+      var pattern = 0;
+      for (var i = 0; i < 8; i++) {
+        this.makeImpl(true, i);
+        var lostPoint = QRUtil.getLostPoint(this);
+        if (i === 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+      return pattern;
+    },
+    createMovieClip: function(target_mc, instance_name, depth) {
+      var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+      var cs = 1;
+      this.make();
+      for (var row = 0; row < this.modules.length; row++) {
+        var y = row * cs;
+        for (var col = 0; col < this.modules[row].length; col++) {
+          var x = col * cs;
+          var dark = this.modules[row][col];
+          if (dark) {
+            qr_mc.beginFill(0, 100);
+            qr_mc.moveTo(x, y);
+            qr_mc.lineTo(x + cs, y);
+            qr_mc.lineTo(x + cs, y + cs);
+            qr_mc.lineTo(x, y + cs);
+            qr_mc.endFill();
+          }
+        }
+      }
+      return qr_mc;
+    },
+    setupTimingPattern: function() {
+      for (var r = 8; r < this.moduleCount - 8; r++) {
+        if (this.modules[r][6] !== null) {
+          continue;
+        }
+        this.modules[r][6] = r % 2 === 0;
+      }
+      for (var c = 8; c < this.moduleCount - 8; c++) {
+        if (this.modules[6][c] !== null) {
+          continue;
+        }
+        this.modules[6][c] = c % 2 === 0;
+      }
+    },
+    setupPositionAdjustPattern: function() {
+      var pos = QRUtil.getPatternPosition(this.typeNumber);
+      for (var i = 0; i < pos.length; i++) {
+        for (var j = 0; j < pos.length; j++) {
+          var row = pos[i];
+          var col = pos[j];
+          if (this.modules[row][col] !== null) {
+            continue;
+          }
+          for (var r = -2; r <= 2; r++) {
+            for (var c = -2; c <= 2; c++) {
+              if (Math.abs(r) === 2 || Math.abs(c) === 2 || r === 0 && c === 0) {
+                this.modules[row + r][col + c] = true;
+              } else {
+                this.modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    },
+    setupTypeNumber: function(test) {
+      var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+      var mod;
+      for (var i = 0; i < 18; i++) {
+        mod = !test && (bits >> i & 1) === 1;
+        this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+      }
+      for (var x = 0; x < 18; x++) {
+        mod = !test && (bits >> x & 1) === 1;
+        this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+      }
+    },
+    setupTypeInfo: function(test, maskPattern) {
+      var data = this.errorCorrectLevel << 3 | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+      var mod;
+      for (var v = 0; v < 15; v++) {
+        mod = !test && (bits >> v & 1) === 1;
+        if (v < 6) {
+          this.modules[v][8] = mod;
+        } else if (v < 8) {
+          this.modules[v + 1][8] = mod;
+        } else {
+          this.modules[this.moduleCount - 15 + v][8] = mod;
+        }
+      }
+      for (var h = 0; h < 15; h++) {
+        mod = !test && (bits >> h & 1) === 1;
+        if (h < 8) {
+          this.modules[8][this.moduleCount - h - 1] = mod;
+        } else if (h < 9) {
+          this.modules[8][15 - h - 1 + 1] = mod;
+        } else {
+          this.modules[8][15 - h - 1] = mod;
+        }
+      }
+      this.modules[this.moduleCount - 8][8] = !test;
+    },
+    mapData: function(data, maskPattern) {
+      var inc = -1;
+      var row = this.moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        while (true) {
+          for (var c = 0; c < 2; c++) {
+            if (this.modules[row][col - c] === null) {
+              var dark = false;
+              if (byteIndex < data.length) {
+                dark = (data[byteIndex] >>> bitIndex & 1) === 1;
+              }
+              var mask = QRUtil.getMask(maskPattern, row, col - c);
+              if (mask) {
+                dark = !dark;
+              }
+              this.modules[row][col - c] = dark;
+              bitIndex--;
+              if (bitIndex === -1) {
+                byteIndex++;
+                bitIndex = 7;
+              }
+            }
+          }
+          row += inc;
+          if (row < 0 || this.moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    }
+  };
+  QRCode.PAD0 = 236;
+  QRCode.PAD1 = 17;
+  QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+    var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+    var buffer = new QRBitBuffer();
+    for (var i = 0; i < dataList.length; i++) {
+      var data = dataList[i];
+      buffer.put(data.mode, 4);
+      buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber));
+      data.write(buffer);
+    }
+    var totalDataCount = 0;
+    for (var x = 0; x < rsBlocks.length; x++) {
+      totalDataCount += rsBlocks[x].dataCount;
+    }
+    if (buffer.getLengthInBits() > totalDataCount * 8) {
+      throw new Error("code length overflow. (" + buffer.getLengthInBits() + ">" + totalDataCount * 8 + ")");
+    }
+    if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+      buffer.put(0, 4);
+    }
+    while (buffer.getLengthInBits() % 8 !== 0) {
+      buffer.putBit(false);
+    }
+    while (true) {
+      if (buffer.getLengthInBits() >= totalDataCount * 8) {
+        break;
+      }
+      buffer.put(QRCode.PAD0, 8);
+      if (buffer.getLengthInBits() >= totalDataCount * 8) {
+        break;
+      }
+      buffer.put(QRCode.PAD1, 8);
+    }
+    return QRCode.createBytes(buffer, rsBlocks);
+  };
+  QRCode.createBytes = function(buffer, rsBlocks) {
+    var offset = 0;
+    var maxDcCount = 0;
+    var maxEcCount = 0;
+    var dcdata = new Array(rsBlocks.length);
+    var ecdata = new Array(rsBlocks.length);
+    for (var r = 0; r < rsBlocks.length; r++) {
+      var dcCount = rsBlocks[r].dataCount;
+      var ecCount = rsBlocks[r].totalCount - dcCount;
+      maxDcCount = Math.max(maxDcCount, dcCount);
+      maxEcCount = Math.max(maxEcCount, ecCount);
+      dcdata[r] = new Array(dcCount);
+      for (var i = 0; i < dcdata[r].length; i++) {
+        dcdata[r][i] = 255 & buffer.buffer[i + offset];
+      }
+      offset += dcCount;
+      var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+      var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+      var modPoly = rawPoly.mod(rsPoly);
+      ecdata[r] = new Array(rsPoly.getLength() - 1);
+      for (var x = 0; x < ecdata[r].length; x++) {
+        var modIndex = x + modPoly.getLength() - ecdata[r].length;
+        ecdata[r][x] = modIndex >= 0 ? modPoly.get(modIndex) : 0;
+      }
+    }
+    var totalCodeCount = 0;
+    for (var y = 0; y < rsBlocks.length; y++) {
+      totalCodeCount += rsBlocks[y].totalCount;
+    }
+    var data = new Array(totalCodeCount);
+    var index = 0;
+    for (var z = 0; z < maxDcCount; z++) {
+      for (var s = 0; s < rsBlocks.length; s++) {
+        if (z < dcdata[s].length) {
+          data[index++] = dcdata[s][z];
+        }
+      }
+    }
+    for (var xx = 0; xx < maxEcCount; xx++) {
+      for (var t = 0; t < rsBlocks.length; t++) {
+        if (xx < ecdata[t].length) {
+          data[index++] = ecdata[t][xx];
+        }
+      }
+    }
+    return data;
+  };
+
+  // protected/queue/pairing.mjs
+  var topicPattern = /^[A-Za-z0-9_-]{16,64}$/;
+  var quietZone = 4;
+  var pixelsPerModule = 6;
+  function renderPairingCode(canvas, topic2) {
+    const context2 = canvas.getContext("2d");
+    if (!context2) throw new Error("QR drawing is unavailable in this browser.");
+    canvas.width = canvas.height = 0;
+    if (typeof topic2 !== "string" || !topicPattern.test(topic2)) return false;
+    const code = new QRCode(0, QRErrorCorrectLevel.M);
+    code.addData("https://ntfy.sh/" + topic2);
+    code.make();
+    const count = code.getModuleCount();
+    const side = (count + 2 * quietZone) * pixelsPerModule;
+    canvas.width = side;
+    canvas.height = side;
+    context2.fillStyle = "#fff";
+    context2.fillRect(0, 0, side, side);
+    context2.fillStyle = "#000";
+    for (let row = 0; row < count; row++) {
+      for (let col = 0; col < count; col++) {
+        if (code.isDark(row, col)) {
+          context2.fillRect(
+            (col + quietZone) * pixelsPerModule,
+            (row + quietZone) * pixelsPerModule,
+            pixelsPerModule,
+            pixelsPerModule
+          );
+        }
+      }
+    }
+    return true;
+  }
+
+  // protected/queue/phone-sound.mjs
+  var PushoverSounds = Object.freeze({
+    "": "Use Pushover app default",
+    pushover: "Pushover",
+    bike: "Bike",
+    bugle: "Bugle",
+    cashregister: "Cash Register",
+    classical: "Classical",
+    cosmic: "Cosmic",
+    falling: "Falling",
+    gamelan: "Gamelan",
+    incoming: "Incoming",
+    intermission: "Intermission",
+    magic: "Magic",
+    mechanical: "Mechanical",
+    pianobar: "Piano Bar",
+    siren: "Siren",
+    spacealarm: "Space Alarm",
+    tugboat: "Tug Boat",
+    alien: "Alien Alarm (long)",
+    climb: "Climb (long)",
+    persistent: "Persistent (long)",
+    echo: "Pushover Echo (long)",
+    updown: "Up Down (long)",
+    vibrate: "Vibrate only",
+    none: "Silent"
+  });
+  var secretKey = "queue-alert-pushover-private-v1";
+  var validKey = (value) => typeof value === "string" && /^[A-Za-z0-9]{30}$/.test(value);
+  var validSound = (value) => typeof value === "string" && (!value || /^[A-Za-z0-9_-]{1,80}$/.test(value) && !["__proto__", "constructor", "prototype"].includes(value));
+  function normalize(value) {
+    const v = value && typeof value === "object" ? value : {};
+    return { token: validKey(v.token) ? v.token : "", user: validKey(v.user) ? v.user : "", device: typeof v.device === "string" && /^[A-Za-z0-9_-]{0,25}$/.test(v.device) ? v.device : "", sound: validSound(v.sound) ? v.sound : "incoming", remember: v.remember === true };
+  }
+  function loadPushoverConfig({ sessionStore = globalThis.sessionStorage, localStore = globalThis.localStorage } = {}) {
+    for (const store of [sessionStore, localStore]) try {
+      const raw = store?.getItem(secretKey);
+      if (raw) return normalize(JSON.parse(raw));
+    } catch (_) {
+    }
+    return normalize(null);
+  }
+  function savePushoverConfig(config, { sessionStore = globalThis.sessionStorage, localStore = globalThis.localStorage } = {}) {
+    const normalized = normalize(config), raw = JSON.stringify(normalized);
+    if (normalized.remember) {
+      localStore?.setItem(secretKey, raw);
+      sessionStore?.removeItem(secretKey);
+    } else {
+      sessionStore?.setItem(secretKey, raw);
+      localStore?.removeItem(secretKey);
+    }
+    return normalized;
+  }
+  function clearPushoverConfig({ sessionStore = globalThis.sessionStorage, localStore = globalThis.localStorage } = {}) {
+    sessionStore?.removeItem(secretKey);
+    localStore?.removeItem(secretKey);
+    return normalize(null);
+  }
+  function validatePushoverConfig(config, { soundsOnly = false } = {}) {
+    if (!validKey(config?.token)) return "Enter your 30-character Pushover application token.";
+    if (!soundsOnly && !validKey(config?.user)) return "Enter your 30-character Pushover user key.";
+    if (typeof config?.device !== "string" || !/^[A-Za-z0-9_-]{0,25}$/.test(config.device)) return "Use the device name from Pushover, or leave it blank.";
+    if (!validSound(config?.sound)) return "Choose a valid Pushover sound.";
+    return "";
+  }
+  async function requestPushover(endpoint2, payload, { fetchImpl = globalThis.fetch, timeoutMs = 7500 } = {}) {
+    if (endpoint2 !== "/app/queue/pushover") throw Object.assign(new Error("Custom iPhone sounds are available inside signed-in Controller Home."), { code: "rejected" });
+    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetchImpl(endpoint2, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), credentials: "same-origin", cache: "no-store", referrerPolicy: "no-referrer", redirect: "error", signal: controller.signal });
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw Object.assign(new Error("Phone delivery could not be confirmed. Check your phone before retrying."), { code: "uncertain" });
+      }
+      if (!response.ok || !result?.ok) {
+        const code = ["rejected", "uncertain", "rate-limited"].includes(result?.code) ? result.code : response.status === 401 || response.status === 403 ? "rejected" : "uncertain";
+        const message = code === "rejected" ? "Check your signed-in Home access, Pushover keys and sound selection." : code === "rate-limited" ? "Pushover reached a sending limit. Monitoring continues." : "Phone delivery could not be confirmed. Check your phone before retrying.";
+        throw Object.assign(new Error(message), { code, retryable: false });
+      }
+      if (payload.operation === "sounds") {
+        const sounds = /* @__PURE__ */ Object.create(null);
+        for (const [id, label] of Object.entries(result.sounds || {}).slice(0, 250)) if (validSound(id) && id && typeof label === "string") sounds[id] = label.slice(0, 120);
+        return { sounds };
+      }
+      if (result.accepted !== true) throw Object.assign(new Error("Phone delivery could not be confirmed. Check your phone."), { code: "uncertain" });
+      return { accepted: true, receiptId: typeof result.receiptId === "string" ? result.receiptId : null };
+    } catch (error) {
+      if (["rejected", "uncertain", "rate-limited"].includes(error?.code)) throw error;
+      throw Object.assign(new Error("Phone delivery could not be confirmed. Check your phone before retrying."), { code: "uncertain", retryable: false });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // protected/queue/chime.mjs
+  var cycleSeconds = 1.65;
+  var previewSeconds = 0.81;
+  var callSeconds = 15;
+  var rampSeconds = 0.014;
+  var maximumGain = 0.85;
+  var context;
+  var ringBuffer;
+  var active;
+  var selectedSound = "clear";
+  function audioHealth() {
+    return context?.state || "not-initialized";
+  }
+  async function prepareChime() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) throw new Error("This browser cannot play the desk ringer.");
+    context ??= new Audio();
+    await context.resume();
+    if (context.state !== "running") {
+      throw new Error("Allow sound in this browser, then preview the desk ringer.");
+    }
+    ringBuffer ??= createRingBuffer(context);
+  }
+  function createRingBuffer(audio, sound = selectedSound) {
+    const rate = audio.sampleRate;
+    const buffer = audio.createBuffer(1, Math.ceil(rate * cycleSeconds), rate);
+    const samples = buffer.getChannelData(0);
+    const factor = sound === "soft" ? 0.64 : sound === "bright" ? 1.28 : 1;
+    const bursts = [
+      { start: 0.015, duration: 0.28, lower: 730, upper: 1020 },
+      { start: 0.385, duration: 0.36, lower: 840, upper: 1150 }
+    ];
+    for (const { start: start2, duration, lower, upper } of bursts) {
+      const offset = Math.round(start2 * rate);
+      for (let i = 0; i < Math.floor(duration * rate); i++) {
+        const t = i / rate;
+        const envelope = Math.min(1, t / 0.012, (duration - t) / 0.045);
+        const phase = 2 * Math.PI * t;
+        const tone = 0.57 * Math.sin(lower * factor * phase) + 0.32 * Math.sin(upper * factor * phase) + 0.11 * Math.sin(lower * 2 * factor * phase);
+        samples[offset + i] = tone * envelope;
+      }
+    }
+    return buffer;
+  }
+  function ring(volumePercent, repeat) {
+    if (!context || context.state !== "running" || !ringBuffer) return false;
+    stopChime();
+    const requested = Number(volumePercent);
+    const percent = Number.isFinite(requested) ? Math.max(0, Math.min(100, requested)) : 85;
+    if (percent === 0) return true;
+    const peak = maximumGain * (percent / 100);
+    const start2 = context.currentTime;
+    const duration = repeat ? callSeconds : previewSeconds;
+    const source2 = context.createBufferSource();
+    const output = context.createGain();
+    source2.buffer = ringBuffer;
+    source2.loop = repeat;
+    source2.connect(output);
+    output.connect(context.destination);
+    output.gain.setValueAtTime(0, start2);
+    output.gain.linearRampToValueAtTime(peak, start2 + rampSeconds);
+    output.gain.setValueAtTime(peak, start2 + duration - rampSeconds);
+    output.gain.linearRampToValueAtTime(0, start2 + duration);
+    const playback = { source: source2, output, start: start2, peak, end: start2 + duration };
+    source2.onended = () => {
+      source2.disconnect();
+      output.disconnect();
+      if (active === playback) active = null;
+    };
+    active = playback;
+    source2.start(start2);
+    source2.stop(playback.end);
+    return true;
+  }
+  function chooseSound(sound) {
+    if (["clear", "soft", "bright"].includes(sound) && sound !== selectedSound) {
+      selectedSound = sound;
+      if (context) ringBuffer = createRingBuffer(context);
+    }
+  }
+  function startCallRing(volumePercent = 85, sound = "clear") {
+    chooseSound(sound);
+    return ring(volumePercent, true);
+  }
+  function previewChime(volumePercent = 85, sound = "clear") {
+    chooseSound(sound);
+    return ring(volumePercent, false);
+  }
+  function stopChime() {
+    if (!active) return;
+    const { source: source2, output, start: start2, peak, end } = active;
+    active = null;
+    const now = context.currentTime;
+    if (now >= end) return;
+    const fadeEnd = Math.min(now + rampSeconds, end);
+    const level = peak * Math.max(0, Math.min(1, (now - start2) / rampSeconds, (end - now) / rampSeconds));
+    output.gain.cancelScheduledValues(now);
+    output.gain.setValueAtTime(level, now);
+    output.gain.linearRampToValueAtTime(0, fadeEnd);
+    source2.stop(fadeEnd);
+  }
+
+  // protected/queue/app.mjs
+  var $ = (id) => document.getElementById(id);
+  var settingsKey = "queue-alert-settings-v4";
+  var topicKey = "queue-alert-topic-v1";
+  var cropKey = "queue-alert-current-area-v4";
+  var topicPattern2 = /^[A-Za-z0-9_-]{16,64}$/;
+  var source = $("source");
+  var sampleCanvas = document.createElement("canvas");
+  var pixels = sampleCanvas.getContext("2d", { willReadFrequently: true });
+  var session = new ActivitySession();
+  var owner = new MonitorOwner({ name: "queue-alert-monitor-v2:" + String(globalThis.VXQueueAccount || "standalone") });
+  var stream = null;
+  var connecting = false;
+  var sourceTransition = false;
+  var captureEpoch = 0;
+  var starting = false;
+  var startEpoch = 0;
+  var areaEpoch = -1;
+  var activeDimensions = null;
+  var startProblem = "";
+  var wakeLock = null;
+  var wakePending = false;
+  var wakeState = "Released";
+  var ringEventId = null;
+  var ringEndsAt = 0;
+  var lastTick = performance.now();
+  var lastFrameCount = null;
+  var lastFrameAt = 0;
+  var frameCallbackId = null;
+  var presentedFrame = 0;
+  var consumedFrame = 0;
+  var processed = 0;
+  var longestGap = 0;
+  var startedAt = null;
+  var phoneVerified = false;
+  var testedTopic = null;
+  var phoneTestId = null;
+  var testTimer = null;
+  var deliveryStatus = "None detected";
+  var lastDeliverySequence = 0;
+  var captureProblem = "";
+  var diagnosticEntries = [];
+  var deliveryContextEpoch = 0;
+  var phoneConfigRevision = 0;
+  var soundLoadEpoch = 0;
+  var pushoverEndpoint = globalThis.VXQueuePushoverEndpoint === "/app/queue/pushover" ? globalThis.VXQueuePushoverEndpoint : "";
+  var pushoverConfig = loadPushoverConfig();
+  var pushoverSoundCatalog = { ...PushoverSounds };
+  var privatePhoneRoutes = /* @__PURE__ */ new Map();
+  var deliveryContexts = /* @__PURE__ */ new WeakMap();
+  var settings = { pc: true, phone: true, volume: 85, sound: "clear", speak: false, phrase: "Queue activity. Please check Zoom.", wake: true, sensitivity: "high", phoneTitle: "Queue Alert \xB7 Check Zoom", phoneMessage: "The selected queue area changed. Please check Zoom.", phoneRoute: "unknown", phoneProvider: "ntfy", theme: "dark" };
+  try {
+    const saved = JSON.parse(localStorage.getItem(settingsKey) || "null");
+    if (saved && typeof saved === "object") Object.assign(settings, saved);
+    else {
+      const old = JSON.parse(localStorage.getItem("queue-alert-ringer-v3") || "null");
+      if (old && typeof old === "object") {
+        if (typeof old.enabled === "boolean") settings.pc = old.enabled;
+        const volume = old.volume ?? old.level;
+        if (Number.isFinite(volume)) settings.volume = Math.max(0, Math.min(100, volume));
+      }
+    }
+  } catch {
+  }
+  function storeSettings() {
+    try {
+      localStorage.setItem(settingsKey, JSON.stringify(settings));
+    } catch {
+    }
+  }
+  function log(message, extra = {}) {
+    const entry = { at: (/* @__PURE__ */ new Date()).toISOString(), message, ...extra };
+    diagnosticEntries.push(entry);
+    if (diagnosticEntries.length > 250) diagnosticEntries.shift();
+    const li = document.createElement("li"), time = document.createElement("time"), copy = document.createElement("span");
+    time.textContent = (/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    copy.textContent = message;
+    li.append(time, copy);
+    $("log").prepend(li);
+    while ($("log").children.length > 40) $("log").lastChild.remove();
+  }
+  function notifyParent(type, detail = {}) {
+    if (window.parent !== window) window.parent.postMessage({ type, ...detail }, location.origin === "null" ? "*" : location.origin);
+  }
+  function safeState() {
+    const frameAge = stream && lastFrameAt ? Date.now() - lastFrameAt : null;
+    return { ...session.state(), health: session.armed && document.hidden && session.health === "watching" ? "background-limited" : session.health, capture: !!stream, sourceLive: !!stream?.getVideoTracks()[0] && stream.getVideoTracks()[0].readyState === "live", frameAge, wake: wakeState, pc: settings.pc, phone: settings.phone, audio: audioHealth(), phoneVerified, delivery: deliveryStatus };
+  }
+  function announce() {
+    const state = safeState();
+    window.dispatchEvent(new CustomEvent("queue-status", { detail: state }));
+    notifyParent("vinoryx-queue-status", { state: state.health, detail: state });
+  }
+  function topic() {
+    return $("topic").value.trim();
+  }
+  function phoneProviderLabel(event) {
+    return (event?.phoneProvider || settings.phoneProvider) === "pushover" ? "Pushover" : "ntfy";
+  }
+  function phoneContextCurrent(event) {
+    return (event.phoneRevision === void 0 || event.phoneRevision === phoneConfigRevision) && (!event.phoneProvider || event.phoneProvider === settings.phoneProvider) && (event.phoneProvider === "pushover" || event.topic === topic());
+  }
+  function preparePhoneEvent(event) {
+    const prepared = { ...event, phoneProvider: settings.phoneProvider === "pushover" ? "pushover" : "ntfy", phoneRevision: phoneConfigRevision };
+    if (prepared.phoneProvider === "pushover") {
+      prepared.topic = "";
+      privatePhoneRoutes.set(prepared.id, { ...pushoverConfig });
+      while (privatePhoneRoutes.size > 200) privatePhoneRoutes.delete(privatePhoneRoutes.keys().next().value);
+    } else prepared.topic = topic();
+    return prepared;
+  }
+  function resetPhoneVerification(message) {
+    deliveryContextEpoch++;
+    phoneConfigRevision++;
+    soundLoadEpoch++;
+    phoneVerified = false;
+    testedTopic = null;
+    phoneTestId = null;
+    dispatcher.mutePending("phone");
+    privatePhoneRoutes.clear();
+    if (testTimer) {
+      clearInterval(testTimer);
+      testTimer = null;
+      $("delayedPhone").textContent = "Test in 10 seconds";
+    }
+    $("phoneConfirmed").checked = false;
+    $("phoneConfirmed").disabled = true;
+    $("phoneState").textContent = message;
+    $("loadPhoneSounds").disabled = false;
+  }
+  function inputPushoverConfig() {
+    return { token: $("pushoverToken").value.trim(), user: $("pushoverUser").value.trim(), device: $("pushoverDevice").value.trim(), sound: $("phoneSound").value, remember: $("rememberPushover").checked };
+  }
+  function fillPhoneSounds(chosen = pushoverConfig.sound) {
+    const select = $("phoneSound");
+    select.replaceChildren();
+    const values = { ...PushoverSounds, ...pushoverSoundCatalog };
+    if (chosen && !Object.hasOwn(values, chosen)) values[chosen] = "Saved custom sound \xB7 " + chosen;
+    for (const [value, label] of Object.entries(values)) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label;
+      select.append(option);
+    }
+    select.value = chosen;
+  }
+  function updatePhoneProvider() {
+    const custom = settings.phoneProvider === "pushover";
+    $("phoneProvider").value = custom ? "pushover" : "ntfy";
+    $("pushoverSetup").hidden = !custom && !!pushoverEndpoint;
+    $("pairDetails").hidden = custom;
+    $("pushoverProviderOption").disabled = !pushoverEndpoint;
+    $("pushoverUnavailable").hidden = !!pushoverEndpoint;
+    $("pushoverFields").hidden = !pushoverEndpoint;
+    $("phoneProviderHelp").textContent = custom ? "Pushover sends this alert with your selected iPhone sound. Service acceptance is separate from hearing it on your locked phone." : "Your existing ntfy pairing is kept. A custom iPhone tone requires the optional Pushover route.";
+  }
+  function savePhoneSetup() {
+    const value = inputPushoverConfig(), problem = validatePushoverConfig(value);
+    if (problem) {
+      $("phoneSetupStatus").textContent = problem;
+      return false;
+    }
+    try {
+      pushoverConfig = savePushoverConfig(value);
+      resetPhoneVerification("Sound setup changed \xB7 test phone");
+      $("phoneSetupStatus").textContent = "Phone setup saved" + (value.remember ? " on this private browser." : " for this browser session.") + " Send a locked-phone test.";
+      return true;
+    } catch {
+      $("phoneSetupStatus").textContent = "Browser storage is unavailable. The setup was not saved.";
+      return false;
+    }
+  }
+  async function loadPhoneSounds() {
+    const value = inputPushoverConfig(), problem = validatePushoverConfig(value, { soundsOnly: true });
+    if (problem) {
+      $("phoneSetupStatus").textContent = problem;
+      return;
+    }
+    const ticket = ++soundLoadEpoch;
+    $("loadPhoneSounds").disabled = true;
+    $("phoneSetupStatus").textContent = "Loading the sounds in your Pushover account\u2026";
+    try {
+      const result = await requestPushover(pushoverEndpoint, { operation: "sounds", token: value.token });
+      if (ticket !== soundLoadEpoch || value.token !== $("pushoverToken").value.trim()) return;
+      pushoverSoundCatalog = { ...PushoverSounds, ...result.sounds };
+      fillPhoneSounds(value.sound);
+      $("phoneSetupStatus").textContent = "Sounds loaded. Choose your tone, then Save phone setup.";
+    } catch (error) {
+      if (ticket === soundLoadEpoch) $("phoneSetupStatus").textContent = error.message;
+    } finally {
+      if (ticket === soundLoadEpoch) $("loadPhoneSounds").disabled = false;
+    }
+  }
+  function loadTopic() {
+    let value;
+    try {
+      value = localStorage.getItem(topicKey);
+    } catch {
+    }
+    if (topicPattern2.test(value || "")) return value;
+    value = "queue-" + Array.from(crypto.getRandomValues(new Uint8Array(18)), (b) => b.toString(16).padStart(2, "0")).join("");
+    try {
+      localStorage.setItem(topicKey, value);
+    } catch {
+    }
+    return value;
+  }
+  function updatePairing() {
+    const valid = topicPattern2.test(topic());
+    if (valid) $("subscribe").href = "https://ntfy.sh/" + topic();
+    else $("subscribe").removeAttribute("href");
+    if (valid && $("pairDetails").open) {
+      try {
+        renderPairingCode($("pairCode"), topic());
+      } catch {
+        $("testResult").textContent = "Use the topic field for manual pairing.";
+      }
+    }
+  }
+  function describeArea(area) {
+    return area ? `${Math.round(area.width)} \xD7 ${Math.round(area.height)} px \xB7 X ${Math.round(area.x)}, Y ${Math.round(area.y)}` : "No active area";
+  }
+  function updateCrop() {
+    $("currentArea").textContent = describeArea(picker.current) + (picker.current && areaEpoch !== captureEpoch ? " \xB7 confirm for this source" : "");
+    $("proposedArea").textContent = picker.proposed ? describeArea(picker.proposed) : "No pending edit";
+    $("applyArea").disabled = !validCrop(picker.proposed, picker.width, picker.height) || !stream;
+    $("cancelArea").disabled = !picker.proposed;
+    $("resetArea").disabled = !stream;
+    const a = picker.proposed || picker.current;
+    for (const [id, key] of [["cropX", "x"], ["cropY", "y"], ["cropWidth", "width"], ["cropHeight", "height"]]) if (document.activeElement !== $(id)) $(id).value = a ? Math.round(a[key]) : "";
+    updateStatus();
+  }
+  var picker = new CropEditor({ canvas: $("preview"), viewport: $("previewViewport"), onChange: updateCrop, onApply(area, { remember }) {
+    activeDimensions = { width: source.videoWidth, height: source.videoHeight };
+    areaEpoch = captureEpoch;
+    captureProblem = "";
+    session.discardReference();
+    if (remember) try {
+      localStorage.setItem(cropKey, JSON.stringify({ area, width: picker.width, height: picker.height }));
+    } catch {
+    }
+  } });
+  function captureReady() {
+    const track = stream?.getVideoTracks()[0];
+    return !sourceTransition && !!track && track.readyState === "live" && !track.muted && !source.paused && source.readyState >= 2 && source.videoWidth > 0 && source.videoHeight > 0;
+  }
+  function validActiveArea() {
+    return areaEpoch === captureEpoch && activeDimensions?.width === source.videoWidth && activeDimensions?.height === source.videoHeight && validCrop(picker.current, source.videoWidth, source.videoHeight);
+  }
+  function readSample() {
+    if (!captureReady() || !validActiveArea()) return null;
+    const a = picker.current;
+    const width = Math.max(4, Math.round(a.width)), height = Math.max(4, Math.round(a.height));
+    if (sampleCanvas.width !== width || sampleCanvas.height !== height) {
+      sampleCanvas.width = width;
+      sampleCanvas.height = height;
+    }
+    pixels.drawImage(source, a.x, a.y, a.width, a.height, 0, 0, width, height);
+    return { data: pixels.getImageData(0, 0, width, height).data, width };
+  }
+  function setSourceArea(width, height, area) {
+    picker.configure(width, height);
+    picker.propose(area || { x: 0, y: 0, width, height });
+    picker.apply({ remember: false });
+  }
+  function updateStatus() {
+    if (!picker) return;
+    const st = safeState();
+    let title, detail;
+    if (st.armed) {
+      if (!owner.owned) {
+        title = "Armed \xB7 monitoring owner unavailable";
+        detail = "Another window may own monitoring. Restore this window or pause the other monitor.";
+        session.setHealth("needs-owner");
+      } else if (!stream) {
+        title = "Armed \xB7 reconnect capture";
+        detail = "Monitoring intent is on. Choose the screen again to recover.";
+        session.setHealth("needs-source");
+      } else if (!validActiveArea()) {
+        title = "Armed \xB7 waiting for screen";
+        detail = "Watching resumes when the shared window has a readable size.";
+        session.setHealth("recovering");
+      } else if (!captureReady() || captureProblem) {
+        title = "Armed \xB7 capture needs attention";
+        detail = captureProblem || "The source is temporarily unavailable. Recovery is automatic when valid frames resume.";
+        session.setHealth("recovering");
+      } else if (session.settling) {
+        title = "Preparing to watch";
+        detail = "Waiting for the shared queue to settle. Alerts start automatically when it is ready.";
+      } else if (document.hidden) {
+        title = "Armed \xB7 background limited";
+        detail = "Return to the controller or compact monitor. Browser suspension can interrupt detection.";
+      } else {
+        title = "Watching";
+        detail = ringEventId ? "Queue activity detected. Acknowledge the sound when ready." : "Watching the shared queue for screen changes.";
+      }
+    } else {
+      title = startProblem ? "Cannot start" : session.health === "paused" ? "Paused" : "Stopped";
+      detail = startProblem || (stream ? "Choose Resume watching to continue." : "Start watching and share your queue window.");
+    }
+    $("statusText").textContent = title;
+    $("statusDetail").textContent = detail;
+    $("statusDot").className = "status-dot " + (title === "Watching" ? "live" : st.armed ? "warn" : "");
+    $("arm").textContent = st.armed ? stream ? "Pause watching" : "Reconnect screen" : stream ? "Resume watching" : "Start watching";
+    $("arm").disabled = starting || connecting;
+    $("stop").disabled = !stream && !st.armed && !connecting;
+    $("connect").textContent = "Change shared window";
+    $("connect").hidden = !stream;
+    $("connect").disabled = starting || connecting;
+    $("empty").hidden = !!stream;
+    $("modeBadge").textContent = st.armed ? session.settling ? "Preparing" : "Armed" : stream ? "Screen connected" : "Not connected";
+    $("eventCount").textContent = String(session.sequence);
+    $("compactEvents").textContent = session.sequence + " changes";
+    $("compactCapture").textContent = stream ? "Capture connected" : "No capture";
+    $("captureHealth").textContent = captureProblem || (!stream ? "Not connected" : captureReady() ? "Live source" : "Temporarily unavailable");
+    $("audioState").textContent = settings.pc ? audioHealth() === "running" ? "Ready" : audioHealth() === "suspended" ? "Needs sound test" : "Start or test to enable" : "Muted by you";
+    $("wakeState").textContent = wakeState;
+    $("deliveryState").textContent = deliveryStatus;
+    document.title = (st.armed ? "Armed \xB7 " : "") + "Queue Alert";
+    $("diagnostics").textContent = `Processed ${processed.toLocaleString()} samples. Longest execution gap ${(longestGap / 1e3).toFixed(2)} s. Current capture ${source.videoWidth || 0} \xD7 ${source.videoHeight || 0}. Session ${startedAt ? Math.floor((Date.now() - startedAt) / 6e4) : 0} min. Phone receipt is manually confirmed; no screen pixels are logged.`;
+    announce();
+  }
+  function speechPhrase() {
+    try {
+      if (!settings.speak || !settings.phrase.trim() || !window.speechSynthesis) return;
+      const voice = new SpeechSynthesisUtterance(settings.phrase.slice(0, 160));
+      voice.volume = Math.max(0, Math.min(1, settings.volume / 100));
+      speechSynthesis.speak(voice);
+    } catch {
+      log("Optional spoken phrase unavailable; the PC tone and watcher continue.");
+    }
+  }
+  function acknowledge() {
+    stopChime();
+    if (settings.speak) window.speechSynthesis?.cancel();
+    ringEventId = null;
+    ringEndsAt = 0;
+    $("ringFeedback").textContent = "Current sound acknowledged. Monitoring and future alerts continue.";
+    updateStatus();
+  }
+  var dispatcher = new AlertDispatcher({
+    pc(event) {
+      if (!settings.pc) return true;
+      if (audioHealth() !== "running") throw Object.assign(new Error("PC audio needs a click on Test PC sound."), { retryable: true });
+      if (ringEventId && Date.now() < ringEndsAt) {
+        ringEventId = event.id;
+        return { accepted: true };
+      }
+      if (!startCallRing(settings.volume, settings.sound)) return false;
+      ringEventId = event.id;
+      ringEndsAt = Date.now() + 15e3;
+      speechPhrase();
+      return { accepted: true };
+    },
+    async phone(event) {
+      if (!navigator.onLine) throw Object.assign(new Error("Offline. A fresh alert can retry when the connection returns."), { retryable: true });
+      if (event.phoneProvider === "pushover") {
+        const config = privatePhoneRoutes.get(event.id);
+        const problem = validatePushoverConfig(config);
+        if (problem) throw Object.assign(new Error(problem), { code: "rejected" });
+        return requestPushover(pushoverEndpoint, { operation: "notify", ...config, remember: void 0, kind: event.test ? "test" : "call", testCode: event.testCode, eventId: event.id, title: event.title, message: event.message });
+      }
+      return sendNotification(event.topic, event.test ? "test" : "call", { testCode: event.testCode, eventId: event.id, title: event.title, message: event.message });
+    },
+    changed(record) {
+      const { event } = record;
+      let context2 = deliveryContexts.get(record);
+      if (!context2) {
+        context2 = { session: startEpoch, phone: deliveryContextEpoch, attempt: record.attempts.phone };
+        deliveryContexts.set(record, context2);
+      }
+      if (record.phone === "sending" && record.attempts.phone > context2.attempt && !record.cancelled && !record.cancelledOutputs?.includes("phone") && context2.session === startEpoch && phoneContextCurrent(event)) {
+        context2.phone = deliveryContextEpoch;
+        context2.attempt = record.attempts.phone;
+      }
+      const currentContext = !record.cancelled && context2.session === startEpoch && context2.phone === deliveryContextEpoch && phoneContextCurrent(event);
+      if (event.test) {
+        if (!currentContext || event.id !== phoneTestId) return;
+        if (record.phone === "accepted") {
+          $("testResult").textContent = `Test ${event.testCode} accepted by ${phoneProviderLabel(event)}. Look for that number on your locked phone.`;
+          testedTopic = event.phoneProvider === "pushover" ? "pushover:" + event.phoneRevision : event.topic;
+          $("phoneConfirmed").disabled = false;
+        } else if (["failed", "unconfirmed", "expired"].includes(record.phone)) $("testResult").textContent = `Test ${event.testCode}: ${record.phoneError || record.phone}. Real monitoring continues.`;
+        return;
+      }
+      const pc = record.pc === "accepted" ? "PC dispatched" : `PC ${record.pc}`, phone = record.phone === "accepted" ? "phone accepted by " + phoneProviderLabel(event) : `phone ${record.phone}`;
+      const currentEvent = currentContext && event.sequence >= lastDeliverySequence;
+      if (currentEvent) {
+        lastDeliverySequence = event.sequence;
+        deliveryStatus = `#${event.sequence} \xB7 ${pc} \xB7 ${phone}`;
+      }
+      if (!record.logged && ["accepted", "failed", "unconfirmed", "muted", "expired"].includes(record.phone) && ["accepted", "failed", "muted", "expired"].includes(record.pc)) {
+        record.logged = true;
+        log(`Activity #${event.sequence}: ${pc}; ${phone}.`, { id: event.id, pc: record.pc, phone: record.phone, pcMs: record.pcMs, phoneMs: record.phoneMs });
+      }
+      if (currentEvent && !record.cancelledOutputs?.includes("phone")) {
+        if (record.phone === "unconfirmed") $("phoneState").textContent = "Last delivery unconfirmed";
+        else if (record.phone === "accepted" && $("phoneState").textContent === "Last delivery unconfirmed") $("phoneState").textContent = phoneVerified ? "Locked-phone test confirmed" : "Last delivery accepted by " + phoneProviderLabel(event);
+      }
+      updateStatus();
+    }
+  });
+  async function releaseWake() {
+    const lock = wakeLock;
+    wakeLock = null;
+    if (lock && !lock.released) {
+      try {
+        await lock.release();
+      } catch {
+      }
+    }
+    if (!wakeLock) wakeState = "Released";
+    updateStatus();
+  }
+  async function ensureWake() {
+    if (!session.armed || !owner.owned || !settings.wake || document.hidden) {
+      if (wakeLock) await releaseWake();
+      return;
+    }
+    if (wakeLock && !wakeLock.released || wakePending) return;
+    if (!navigator.wakeLock?.request) {
+      wakeState = "Unavailable";
+      updateStatus();
+      return;
+    }
+    wakePending = true;
+    try {
+      const lock = await navigator.wakeLock.request("screen");
+      if (!session.armed || !settings.wake || document.hidden) {
+        await lock.release();
+        return;
+      }
+      wakeLock = lock;
+      wakeState = "Active";
+      lock.addEventListener("release", () => {
+        if (wakeLock === lock) {
+          wakeLock = null;
+          wakeState = "Released";
+          updateStatus();
+        }
+      });
+    } catch {
+      wakeState = "Unavailable";
+    } finally {
+      wakePending = false;
+      updateStatus();
+    }
+  }
+  function cancelFrameClock() {
+    if (frameCallbackId !== null && source.cancelVideoFrameCallback) source.cancelVideoFrameCallback(frameCallbackId);
+    frameCallbackId = null;
+  }
+  function watchFrameClock(epoch = captureEpoch) {
+    if (!source.requestVideoFrameCallback) return;
+    frameCallbackId = source.requestVideoFrameCallback(() => {
+      if (epoch !== captureEpoch || !stream) return;
+      presentedFrame++;
+      watchFrameClock(epoch);
+    });
+  }
+  function endSource(reason) {
+    cancelFrameClock();
+    const old = stream;
+    stream = null;
+    captureEpoch++;
+    areaEpoch = -1;
+    source.srcObject = null;
+    for (const track of old?.getTracks() || []) track.stop();
+    captureProblem = reason;
+    session.discardReference();
+    session.setHealth("needs-source");
+    log(reason);
+    updateStatus();
+  }
+  function captureErrorMessage(error, embedded = window.parent !== window) {
+    const name = error?.name;
+    if (name === "NotAllowedError") return "No new screen was shared. The picker was cancelled, permission was denied, or browser/work policy blocked sharing." + (embedded ? " If the picker never opens, use the separate monitor window and choose its source directly." : " Click Start watching again and select Share.");
+    if (name === "InvalidStateError") return "Start or reconnect the watcher while this page is focused." + (embedded ? " If needed, open the separate monitor window and try there." : " Keep this page active until you select Share.");
+    if (name === "NotReadableError") return "The browser could not read the selected source. An operating-system or application restriction may be involved. Choose another supported window or check the permitted screen-sharing setup.";
+    if (name === "NotFoundError") return "No shareable screen or window was found. Open the queue window and choose the source again.";
+    if (name === "AbortError") return "Screen sharing could not be completed. Choose the source again when ready.";
+    if (name === "SecurityError") return "Screen capture is disabled by this browser or work policy. Use a screen-sharing arrangement permitted by your workplace.";
+    if (name === "TypeError") return "This browser did not accept the screen-sharing setup. Try this page in a current desktop Chrome or Edge window.";
+    if (error?.message === "empty") return "The selected source did not provide a readable video frame. Choose another screen or window.";
+    return "The selected source could not be opened. Choose the source again when ready.";
+  }
+  function showCaptureProblem(message) {
+    const node = $("captureProblem");
+    if (node) {
+      node.textContent = message;
+      node.hidden = !message;
+    }
+    if (!stream && !session.armed) {
+      startProblem = message;
+      updateStatus();
+    }
+  }
+  async function connect() {
+    if (connecting) return false;
+    const policy = document.permissionsPolicy || document.featurePolicy;
+    let blocked = false;
+    try {
+      blocked = typeof policy?.allowsFeature === "function" && !policy.allowsFeature("display-capture");
+    } catch {
+    }
+    if (blocked) {
+      const message = "Screen capture is blocked by this page\u2019s permissions policy." + (window.parent !== window ? " Open the separate Queue monitor window and choose its source there. Workplace policies still apply." : " Use a supported browser arrangement permitted by your workplace.");
+      showCaptureProblem(message);
+      log(message);
+      return false;
+    }
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      const message = "Screen capture is unavailable in this browser. Open the page in current desktop Chrome or Edge; workplace policies still apply.";
+      showCaptureProblem(message);
+      log(message);
+      return false;
+    }
+    connecting = true;
+    showCaptureProblem("");
+    updateStatus();
+    let chosen = null, staged = null;
+    const beforeEpoch = captureEpoch;
+    try {
+      chosen = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "window", cursor: "never", frameRate: { ideal: 10, max: 15 } }, audio: false, selfBrowserSurface: "exclude" });
+      if (beforeEpoch !== captureEpoch) {
+        chosen.getTracks().forEach((t) => t.stop());
+        return false;
+      }
+      staged = document.createElement("video");
+      staged.muted = true;
+      staged.playsInline = true;
+      staged.srcObject = chosen;
+      await staged.play();
+      if (beforeEpoch !== captureEpoch) {
+        chosen.getTracks().forEach((t) => t.stop());
+        return false;
+      }
+      if (!staged.videoWidth || !staged.videoHeight) throw new Error("empty");
+      const old = stream;
+      sourceTransition = true;
+      source.srcObject = chosen;
+      try {
+        await source.play();
+      } catch (error) {
+        source.srcObject = old;
+        if (old) try {
+          await source.play();
+        } catch {
+        }
+        throw error;
+      }
+      if (beforeEpoch !== captureEpoch) {
+        chosen.getTracks().forEach((t) => t.stop());
+        if (!stream) source.srcObject = null;
+        return false;
+      }
+      cancelFrameClock();
+      stream = chosen;
+      captureEpoch++;
+      areaEpoch = -1;
+      activeDimensions = null;
+      captureProblem = "";
+      startProblem = "";
+      staged.srcObject = null;
+      for (const track2 of old?.getTracks() || []) track2.stop();
+      const track = chosen.getVideoTracks()[0];
+      track.addEventListener("ended", () => {
+        if (stream === chosen) endSource("Capture ended. Choose the screen again; monitoring remains armed.");
+      });
+      track.addEventListener("mute", () => {
+        if (stream === chosen) {
+          captureProblem = "Capture interrupted by the source.";
+          session.discardReference();
+          session.setHealth("recovering");
+          updateStatus();
+        }
+      });
+      track.addEventListener("unmute", () => {
+        if (stream === chosen) {
+          captureProblem = "";
+          void ensureWake();
+          updateStatus();
+        }
+      });
+      setSourceArea(source.videoWidth, source.videoHeight);
+      lastFrameCount = null;
+      presentedFrame = consumedFrame = 0;
+      lastFrameAt = Date.now();
+      watchFrameClock();
+      let saved;
+      try {
+        saved = JSON.parse(localStorage.getItem(cropKey) || "null");
+      } catch {
+      }
+      $("reuseArea").hidden = !(saved?.width === picker.width && saved?.height === picker.height && validCrop(saved.area, picker.width, picker.height));
+      log("Connected to the shared window. Watching uses its full area unless you choose a smaller region.");
+      return true;
+    } catch (error) {
+      if (chosen && chosen !== stream) chosen.getTracks().forEach((t) => t.stop());
+      if (beforeEpoch !== captureEpoch) return false;
+      const message = captureErrorMessage(error) + (stream && stream.getVideoTracks()[0]?.readyState === "live" ? " Your existing source and area remain selected." : "");
+      showCaptureProblem(message);
+      log(message);
+      return false;
+    } finally {
+      sourceTransition = false;
+      if (staged) staged.srcObject = null;
+      connecting = false;
+      updateStatus();
+    }
+  }
+  async function start() {
+    if (starting || connecting) return;
+    if (session.armed && !stream) {
+      await connect();
+      return;
+    }
+    if (session.armed) {
+      session.pause();
+      acknowledge();
+      dispatcher.cancelPending();
+      owner.release();
+      void releaseWake();
+      log("Paused by you. Capture retained.");
+      updateStatus();
+      return;
+    }
+    const audio = settings.pc ? prepareChime().then(() => true).catch(() => false) : Promise.resolve(false);
+    const ticket = ++startEpoch;
+    starting = true;
+    startProblem = "";
+    updateStatus();
+    try {
+      if (!stream && !await connect()) return;
+      if (ticket !== startEpoch) return;
+      const acquired = await owner.acquire();
+      if (ticket !== startEpoch) {
+        owner.release();
+        return;
+      }
+      if (!acquired) {
+        startProblem = "Another VINORYX monitor owns capture. Pause it before starting this one.";
+        return;
+      }
+      session.discardReference();
+      session.arm();
+      lastFrameCount = null;
+      startedAt = Date.now();
+      lastTick = performance.now();
+      const audioReady = await audio;
+      if (ticket !== startEpoch || !session.armed) return;
+      if (settings.pc && !audioReady) log("Watching continues. PC audio needs Test PC sound; phone output is independent.");
+      log("Preparing to watch the shared queue.");
+      void ensureWake();
+    } catch (error) {
+      startProblem = error.message;
+      owner.release();
+    } finally {
+      if (ticket === startEpoch) starting = false;
+      updateStatus();
+    }
+  }
+  function stop() {
+    startEpoch++;
+    privatePhoneRoutes.clear();
+    if (testTimer) {
+      clearInterval(testTimer);
+      testTimer = null;
+      $("delayedPhone").textContent = "Test in 10 seconds";
+    }
+    starting = false;
+    startProblem = "";
+    session.stop();
+    dispatcher.cancelPending();
+    owner.release();
+    cancelFrameClock();
+    acknowledge();
+    void releaseWake();
+    const old = stream;
+    stream = null;
+    captureEpoch++;
+    areaEpoch = -1;
+    for (const track of old?.getTracks() || []) track.stop();
+    source.srcObject = null;
+    picker.clear();
+    captureProblem = "";
+    log("Capture stopped by you.");
+    updateStatus();
+    notifyParent("vinoryx-queue-stopped");
+  }
+  function readFrameCount() {
+    const decoded = source.getVideoPlaybackQuality?.().totalVideoFrames;
+    return Number.isFinite(decoded) ? decoded : source.requestVideoFrameCallback ? presentedFrame : source.currentTime;
+  }
+  function tick() {
+    const perf = performance.now(), now = Date.now(), gap = perf - lastTick;
+    lastTick = perf;
+    longestGap = Math.max(longestGap, gap);
+    if (ringEventId && now >= ringEndsAt) {
+      ringEventId = null;
+      ringEndsAt = 0;
+    }
+    dispatcher.flush();
+    if (!stream) return;
+    const track = stream.getVideoTracks()[0];
+    if (!track || track.readyState !== "live") {
+      endSource("Capture ended. Reconnect the source.");
+      return;
+    }
+    if (!captureReady()) {
+      if (!sourceTransition) session.discardReference();
+      session.setHealth("recovering");
+      return;
+    }
+    if (source.videoWidth !== picker.width || source.videoHeight !== picker.height) {
+      const width = source.videoWidth, height = source.videoHeight, old = picker.current;
+      if (width < 4 || height < 4) return;
+      let area2;
+      if (old && picker.width && picker.height) {
+        const x = Math.min(width - 4, Math.round(old.x * width / picker.width));
+        const y = Math.min(height - 4, Math.round(old.y * height / picker.height));
+        area2 = { x, y, width: Math.min(width - x, Math.max(4, Math.round(old.width * width / picker.width))), height: Math.min(height - y, Math.max(4, Math.round(old.height * height / picker.height))) };
+      }
+      setSourceArea(width, height, area2);
+      return;
+    }
+    const frameCount = readFrameCount();
+    const fresh = frameCount !== lastFrameCount || presentedFrame !== consumedFrame;
+    if (fresh) {
+      lastFrameCount = frameCount;
+      consumedFrame = presentedFrame;
+      lastFrameAt = now;
+    }
+    if (gap > 3500 && session.armed) log(`Browser execution resumed after ${(gap / 1e3).toFixed(1)} s. Activity during the gap is unknown.`, { gapMs: Math.round(gap) });
+    if (now - lastFrameAt > 1e4) {
+      captureProblem = "No new capture frame confirmed. Check the source preview.";
+      session.setHealth("recovering");
+      return;
+    }
+    if (captureProblem) captureProblem = "";
+    if ($("areaEditor").open && !document.body.classList.contains("compact")) picker.draw(source);
+    if (!session.armed || !owner.owned || !validActiveArea()) return;
+    if (!fresh) return;
+    const frame = readSample();
+    if (!frame) return;
+    const wasSettling = session.settling, area = picker.current;
+    if (wasSettling && area.width === source.videoWidth && area.height === source.videoHeight && isBlankSurface(frame.data)) {
+      session.discardReference();
+      return;
+    }
+    processed++;
+    $("lastFrame").textContent = new Date(now).toLocaleTimeString();
+    const event = session.sample(frame.data, frame.width, now, perf);
+    $("change").textContent = session.lastDifference ? session.lastDifference.changed.toLocaleString() + " px" : "\u2014";
+    if (wasSettling && !session.settling) {
+      log("Queue is ready. Watching for a change.");
+      updateStatus();
+    }
+    if (event) {
+      window.dispatchEvent(new CustomEvent("vinoryx-queue-event", { detail: { id: event.id, detectedAt: event.detectedAt, test: false } }));
+      notifyParent("vinoryx-queue-event", { detail: { id: event.id, detectedAt: event.detectedAt, test: false } });
+      dispatcher.publish(preparePhoneEvent({ ...event, title: settings.phoneTitle, message: settings.phoneMessage }), { pc: settings.pc && settings.volume > 0, phone: settings.phone });
+    }
+  }
+  let lastFrameErrorLogAt = 0;
+  setInterval(() => {
+    try {
+      tick();
+    } catch (error) {
+      captureProblem = "Frame processing needs attention. Reconnect or reapply the area.";
+      session.setHealth("recovering");
+      const now = Date.now();
+      if (now - lastFrameErrorLogAt >= 5000) {
+        lastFrameErrorLogAt = now;
+        const errorName = typeof error?.name === "string" && /^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(error.name) ? error.name : "Error";
+        log(`Frame processing failed (${errorName}); watcher is recovering.`);
+      }
+      updateStatus();
+    }
+  }, 100);
+  setInterval(() => {
+    updateStatus();
+    if (session.armed) void ensureWake();
+  }, 1e3);
+  $("topic").value = loadTopic();
+  $("chime").checked = !!settings.pc;
+  $("phoneEnabled").checked = !!settings.phone;
+  $("ringLevel").value = settings.volume;
+  $("ringLevelValue").textContent = settings.volume + "%";
+  $("sound").value = settings.sound;
+  $("speak").checked = !!settings.speak;
+  $("spokenPhrase").value = settings.phrase;
+  $("wakeEnabled").checked = !!settings.wake;
+  $("sensitivity").value = settings.sensitivity;
+  session.sensitivity = settings.sensitivity;
+  $("phoneTitle").value = settings.phoneTitle;
+  $("phoneMessage").value = settings.phoneMessage;
+  $("phoneRoute").value = settings.phoneRoute;
+  settings.phoneProvider = settings.phoneProvider === "pushover" && pushoverEndpoint ? "pushover" : "ntfy";
+  $("pushoverToken").value = pushoverConfig.token;
+  $("pushoverUser").value = pushoverConfig.user;
+  $("pushoverDevice").value = pushoverConfig.device;
+  $("rememberPushover").checked = pushoverConfig.remember;
+  fillPhoneSounds();
+  updatePhoneProvider();
+  function theme(value) {
+    settings.theme = value === "light" ? "light" : "dark";
+    document.body.dataset.theme = settings.theme;
+    $("themeToggle").textContent = settings.theme === "dark" ? "Light" : "Dark";
+    storeSettings();
+  }
+  theme(settings.theme);
+  $("themeToggle").addEventListener("click", () => theme(settings.theme === "dark" ? "light" : "dark"));
+  $("connect").addEventListener("click", () => void connect());
+  $("arm").addEventListener("click", () => void start());
+  $("stop").addEventListener("click", stop);
+  $("applyArea").addEventListener("click", () => {
+    picker.apply();
+  });
+  $("cancelArea").addEventListener("click", () => picker.cancel());
+  $("resetArea").addEventListener("click", () => picker.reset());
+  $("reuseArea").addEventListener("click", () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(cropKey));
+      if (saved.width === picker.width && saved.height === picker.height) picker.propose(saved.area);
+    } catch {
+    }
+  });
+  for (const id of ["cropX", "cropY", "cropWidth", "cropHeight"]) $(id).addEventListener("input", () => picker.propose({ x: Number($("cropX").value), y: Number($("cropY").value), width: Number($("cropWidth").value), height: Number($("cropHeight").value) }));
+  $("fit").addEventListener("click", () => {
+    picker.setZoom(1, "fit");
+    $("zoom").value = 1;
+    $("zoomValue").textContent = "Fit";
+  });
+  $("actual").addEventListener("click", () => {
+    picker.setZoom(1, "actual");
+    $("zoom").value = 1;
+    $("zoomValue").textContent = "100%";
+  });
+  $("zoom").addEventListener("input", () => {
+    picker.setZoom($("zoom").value);
+    $("zoomValue").textContent = $("zoom").value + "\xD7";
+  });
+  $("pan").addEventListener("click", () => {
+    picker.pan = !picker.pan;
+    $("pan").setAttribute("aria-pressed", String(picker.pan));
+  });
+  $("areaEditor").addEventListener("toggle", () => {
+    const panel = document.querySelector(".source-panel");
+    if ($("areaEditor").open) {
+      picker.resize();
+      if (captureReady()) picker.draw(source);
+    } else if (panel.classList.contains("expanded")) $("expand").click();
+  });
+  $("expand").addEventListener("click", () => {
+    const panel = document.querySelector(".source-panel"), expanded = panel.classList.toggle("expanded");
+    $("expand").textContent = expanded ? "Reduce preview" : "Expand preview";
+    notifyParent("vinoryx-queue-expand", { expanded });
+    requestAnimationFrame(() => picker.resize());
+  });
+  new ResizeObserver(() => picker.resize()).observe($("previewViewport"));
+  function compact(value) {
+    document.body.classList.toggle("compact", !!value);
+    notifyParent("vinoryx-queue-compact", { compact: !!value });
+    updateStatus();
+  }
+  $("compactToggle").addEventListener("click", () => compact(true));
+  $("restore").addEventListener("click", () => compact(false));
+  $("silenceChime").addEventListener("click", acknowledge);
+  $("compactSilence").addEventListener("click", acknowledge);
+  $("testChime").addEventListener("click", async () => {
+    try {
+      await prepareChime();
+      if (!ringEventId) previewChime(settings.volume, settings.sound);
+      $("ringFeedback").textContent = ringEventId ? "A real alert is ringing; its sound takes priority over this test." : "PC sound test played. Confirm it on your speakers or headset.";
+      dispatcher.flush();
+    } catch (error) {
+      $("ringFeedback").textContent = error.message;
+    }
+    updateStatus();
+  });
+  for (const [id, key] of [["chime", "pc"], ["phoneEnabled", "phone"], ["speak", "speak"], ["wakeEnabled", "wake"]]) $(id).addEventListener("change", () => {
+    settings[key] = $(id).checked;
+    storeSettings();
+    if (["pc", "phone"].includes(key) && !settings[key]) dispatcher.mutePending(key);
+    if (id === "chime" && !settings.pc) acknowledge();
+    if (id === "wakeEnabled") settings.wake ? void ensureWake() : void releaseWake();
+    updateStatus();
+  });
+  for (const [id, key] of [["sound", "sound"], ["spokenPhrase", "phrase"], ["phoneTitle", "phoneTitle"], ["phoneMessage", "phoneMessage"], ["phoneRoute", "phoneRoute"], ["sensitivity", "sensitivity"]]) $(id).addEventListener("change", () => {
+    settings[key] = $(id).value;
+    session.sensitivity = settings.sensitivity;
+    if (id === "phoneRoute") resetPhoneVerification("Route changed \xB7 test phone");
+    storeSettings();
+  });
+  $("ringLevel").addEventListener("input", () => {
+    settings.volume = Number($("ringLevel").value);
+    $("ringLevelValue").textContent = settings.volume + "%";
+    storeSettings();
+    if (settings.volume === 0) acknowledge();
+  });
+  $("topic").addEventListener("change", () => {
+    resetPhoneVerification("Pairing changed \xB7 test phone");
+    if (topicPattern2.test(topic())) try {
+      localStorage.setItem(topicKey, topic());
+    } catch {
+    }
+    updatePairing();
+  });
+  $("pairDetails").addEventListener("toggle", updatePairing);
+  $("showTopic").addEventListener("click", () => {
+    const show = $("topic").type === "password";
+    $("topic").type = show ? "text" : "password";
+    $("showTopic").textContent = show ? "Hide" : "Show";
+  });
+  $("copyTopic").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(topic());
+      $("testResult").textContent = "Topic copied. Keep it private.";
+    } catch {
+      $("topic").type = "text";
+      $("topic").select();
+      $("testResult").textContent = "Press Ctrl+C to copy the selected topic.";
+    }
+  });
+  function testPhone() {
+    if (settings.phoneProvider === "pushover") {
+      const problem = !pushoverEndpoint ? "Open signed-in Controller Home to set up your custom iPhone sound." : validatePushoverConfig(pushoverConfig);
+      if (problem) {
+        $("testResult").textContent = problem;
+        return;
+      }
+    } else if (!topicPattern2.test(topic())) {
+      $("testResult").textContent = "Enter a valid existing topic before testing.";
+      return;
+    }
+    const code = String(crypto.getRandomValues(new Uint16Array(1))[0] % 1e4).padStart(4, "0");
+    const event = preparePhoneEvent({ id: "test-" + crypto.randomUUID(), test: true, testCode: code, detectedAt: Date.now() });
+    phoneTestId = event.id;
+    phoneVerified = false;
+    testedTopic = null;
+    $("phoneConfirmed").checked = false;
+    $("phoneConfirmed").disabled = true;
+    $("testResult").textContent = "Sending test " + code + ". Real monitoring continues.";
+    $("phoneState").textContent = "Check current test";
+    dispatcher.publish(event, { pc: false, phone: true });
+    log("Phone test requested. It is not counted as detected activity.");
+  }
+  $("phoneProvider").addEventListener("change", () => {
+    settings.phoneProvider = $("phoneProvider").value === "pushover" && pushoverEndpoint ? "pushover" : "ntfy";
+    resetPhoneVerification("Phone delivery changed \xB7 test phone");
+    storeSettings();
+    updatePhoneProvider();
+  });
+  $("savePushover").addEventListener("click", savePhoneSetup);
+  $("loadPhoneSounds").addEventListener("click", () => void loadPhoneSounds());
+  for (const id of ["pushoverToken", "pushoverUser", "pushoverDevice"]) $(id).addEventListener("input", () => {
+    soundLoadEpoch++;
+    $("loadPhoneSounds").disabled = false;
+    $("phoneSetupStatus").textContent = "Save phone setup to apply these changes.";
+  });
+  $("phoneSound").addEventListener("change", () => {
+    const value = inputPushoverConfig();
+    if (!validatePushoverConfig(value)) savePhoneSetup();
+    else $("phoneSetupStatus").textContent = "Enter your keys, then Save phone setup.";
+  });
+  $("rememberPushover").addEventListener("change", () => {
+    $("phoneSetupStatus").textContent = "Save phone setup to apply this storage choice.";
+  });
+  $("forgetPushover").addEventListener("click", () => {
+    try {
+      pushoverConfig = clearPushoverConfig();
+      $("pushoverToken").value = "";
+      $("pushoverUser").value = "";
+      $("pushoverDevice").value = "";
+      $("rememberPushover").checked = false;
+      pushoverSoundCatalog = { ...PushoverSounds };
+      fillPhoneSounds();
+      resetPhoneVerification("Pushover keys removed");
+      $("phoneSetupStatus").textContent = "Keys removed from this browser. Existing ntfy pairing is unchanged.";
+    } catch {
+      $("phoneSetupStatus").textContent = "Could not clear browser storage. Check browser settings.";
+    }
+  });
+  $("testPhone").addEventListener("click", testPhone);
+  $("delayedPhone").addEventListener("click", () => {
+    if (testTimer) {
+      clearInterval(testTimer);
+      testTimer = null;
+      $("delayedPhone").textContent = "Test in 10 seconds";
+      return;
+    }
+    const until = Date.now() + 1e4;
+    testTimer = setInterval(() => {
+      const remain = Math.ceil((until - Date.now()) / 1e3);
+      $("delayedPhone").textContent = "Cancel test (" + remain + " s)";
+      if (remain <= 0) {
+        clearInterval(testTimer);
+        testTimer = null;
+        $("delayedPhone").textContent = "Test in 10 seconds";
+        testPhone();
+      }
+    }, 200);
+  });
+  $("phoneConfirmed").addEventListener("change", () => {
+    phoneVerified = $("phoneConfirmed").checked && testedTopic === (settings.phoneProvider === "pushover" ? "pushover:" + phoneConfigRevision : topic()) && !!phoneTestId;
+    $("phoneState").textContent = phoneVerified ? "Locked-phone test confirmed" : "Not yet confirmed";
+    log(phoneVerified ? "You confirmed seeing and hearing the current test on your locked phone." : "Phone test confirmation cleared.");
+    updateStatus();
+  });
+  $("clearLog").addEventListener("click", () => {
+    $("log").replaceChildren();
+  });
+  $("downloadLog").addEventListener("click", () => {
+    const data = { queueBuild: globalThis.VXQueueBuild || "standalone", state: safeState(), processed, longestGapMs: Math.round(longestGap), startedAt, entries: diagnosticEntries };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "vinoryx-queue-diagnostics.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1e3);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      void releaseWake();
+      if (session.armed) log("Page moved to the background. Armed intent retained; browser scheduling may be limited.");
+    } else {
+      void ensureWake();
+      dispatcher.flush();
+    }
+    updateStatus();
+  });
+  window.addEventListener("online", () => {
+    deliveryContextEpoch++;
+    log("Connection restored. Only still-fresh failed alerts can retry.");
+    dispatcher.flush();
+  });
+  window.addEventListener("offline", () => {
+    deliveryContextEpoch++;
+    log("Offline. Local capture and PC alerts remain independent of phone delivery.");
+    updateStatus();
+  });
+  window.addEventListener("pagehide", () => {
+    owner.release();
+    session.setHealth("needs-owner");
+    void releaseWake();
+  });
+  window.addEventListener("pageshow", async () => {
+    if (!session.armed || owner.owned) return;
+    const ticket = startEpoch;
+    const acquired = await owner.acquire();
+    if (ticket !== startEpoch || !session.armed) {
+      owner.release();
+      return;
+    }
+    if (acquired) {
+      session.discardReference();
+      void ensureWake();
+    }
+    updateStatus();
+  });
+  window.addEventListener("message", (event) => {
+    const workspace = window.parent !== window && (event.source === window.parent || event.source === window.parent.parent);
+    if (!workspace || location.origin !== "null" && event.origin !== location.origin) return;
+    const data = event.data;
+    if (data?.type === "vinoryx-queue-stop") stop();
+    if (data?.type === "vinoryx-queue-compact") compact(data.compact);
+    if (data?.type === "vinoryx-queue-theme") theme(data.theme);
+    if (data?.type === "vinoryx-queue-acknowledge") acknowledge();
+  });
+  window.VXQueueControl = Object.freeze({ stop, state: safeState, acknowledge, compact, theme });
+  updatePairing();
+  updateCrop();
+  updateStatus();
+})();
+</script></body></html>

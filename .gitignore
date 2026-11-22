@@ -1,0 +1,60 @@
+# VINORYX: Never publish unreviewed/private user source or production data.
+/private_inbox/
+/private_backups/
+/backups/
+/archives/
+/handoff/
+/restore_tests/
+/local_notes_private/
+/.copilot/
+/.agent/
+/.agent-memory/
+/.codex/
+/.claude/
+/.cursor/
+/.antigravity/
+
+# Secrets / credentials / tokens / certs
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+*.crt
+*credentials*.json
+*service-account*.json
+*token*.json
+
+# Private/live customer or employee data
+customer_data/
+live_data/
+real_deals/
+contacts_private/
+screenshots_private/
+phone_pairings/
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.dump
+*.bak
+*.log
+*.har
+
+# Outputs and build caches
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+.tmp/
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Personal archive/backups should never be versioned
+/archives/
+*.bundle
+*backup*.zip
