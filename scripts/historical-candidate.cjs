@@ -135,9 +135,29 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
     const headerWords = lines.filter(line =>
       Math.abs(line.y - table.headerY) < Math.max(14, Math.min(42, height * .035))
     ).flatMap(line => line.words);
-    const priceHeadings = headerWords.filter(word =>
+    const monetaryHeadings = headerWords.filter(word =>
       /^(?:sell(?:ing)?|price|amount|cost)$/i.test(word.text.replace(/[^a-z]/gi, '')) &&
       word.x > table.nameHeadingLeft);
+    const sells = monetaryHeadings.filter(word => /^sell(?:ing)?$/i.test(word.text.replace(/[^a-z]/gi, '')));
+    const prices = monetaryHeadings.filter(word => /^price$/i.test(word.text.replace(/[^a-z]/gi, '')));
+    const pairs = sells.flatMap(sell => prices.filter(price => {
+      const glyph = Math.max(sell.y1 - sell.y0, price.y1 - price.y0);
+      return price.x0 >= sell.x0 - glyph && price.x0 - sell.x1 <= glyph * 3 &&
+        Math.abs(price.y - sell.y) <= glyph * 1.5;
+    }).map(price => [sell, price]));
+    const firstHeading = [...monetaryHeadings].sort((a, b) => a.x0 - b.x0)[0];
+    if (pairs.length !== 1 || !pairs[0].includes(firstHeading)) {
+      const amountStarts = lines.filter(line => line.y >= table.firstY && line.y < table.bottomY)
+        .flatMap(line => line.words).filter(word =>
+          word.x0 > table.nameHeadingLeft + width * .095 &&
+          /^(?:\\$\\s*)?\\d[\\d,]*(?:\\.\\d{2})$/.test(word.text)).map(word => word.x0);
+      const unknownLeft = Math.min(table.priceLeft, ...amountStarts);
+      table.nameRight = Math.min(table.nameRight, unknownLeft - 3);
+      table.vxUnknownSellLeft = unknownLeft;
+      table.priceLeft = null;
+      return table;
+    }
+    const priceHeadings = pairs[0];
     const daily = headerWords.filter(word =>
       /^daily$/i.test(word.text.replace(/[^a-z]/gi, '')) &&
       priceHeadings.some(price => word.x0 > price.x1)
