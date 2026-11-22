@@ -83,6 +83,11 @@ test('local historical OCR imports a fictional quote without mixing adjacent fie
     assert.match(await warning.textContent(), /\$81\.22.*\$81\.21.*\$0\.01/);
     assert.match(await warning.textContent(), /No amounts changed/);
     assert.equal(await page.locator('#vxHistoricalQuoteReview').count(), 0, 'warning must remain Manager-only');
+    await page.evaluate(() => { state.form.make = 'Ram'; state.form.year = '2026'; v52RenderManagerAudit(); });
+    await manager.locator('#vxHistoricalRamReview').waitFor({ state: 'visible' });
+    assert.equal(await warning.isVisible(), true, 'warranty review must not hide quote review');
+    await page.evaluate(() => { state.form.make = 'Toyota'; state.form.year = '2023'; v52RenderManagerAudit(); });
+    assert.equal(await manager.locator('#vxHistoricalRamReview').isHidden(), true);
     await page.evaluate(() => {
       v34Deal.products.find(p => p.category === 'tire').monthly = 50.19;
       v52RenderManagerAudit();
