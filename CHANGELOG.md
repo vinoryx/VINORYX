@@ -6,7 +6,7 @@
 - Added rate-limited frame-processing error-class diagnostics to help investigate silent Queue Alert failures; runtime notification behavior is not yet verified.
 - Added source synchronization, privacy-scan, backup, workspace-verification and static lifecycle-test tooling.
 - Kept the original exports, live application and production data unchanged. The R5 export still lacks `/iphone-app.js` and `/manager-review.js`.
-- The recovery branch's first reviewed private-repository commit/push is pending; this recovery baseline is not asserted as latest production source.
+- Pushed as `recovery/r5.10.30-rc.7` at `54b721c221ca353779456851f6572e340ec60582`; this recovery baseline is not asserted as latest production source.
 
 ## 2026-11-22 — Local Copilot workspace bootstrap (documentation only)
 

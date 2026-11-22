@@ -6,8 +6,8 @@
 - Original R5 reference bundle, standalone R5 HTML export, V59.8 package, V59.7 backup, and the supplied handoff archive have local preservation copies under `archives/`.
 - The R5 HTML SHA-256 matches `docs/SOURCE_INTEGRITY.json`.
 - The V59.8 and V59.7 HTML SHA-256 values match the supplied `SHA256SUMS.json`.
-- The private GitHub repository `vinoryx/VINORYX` contains only GitHub's generic initial README commit on `main`; no application files were uploaded.
-- Local Git is initialized on `recovery/r5.10.30-rc.7`; only the isolated, explicitly labeled recovery copy and reviewed development tools are candidates for the first upload. The existing remote history will be preserved and the first recovery commit/push is pending.
+- The private GitHub repository `vinoryx/VINORYX` retains its generic initial README commit on `main`. Reviewed recovery branch `recovery/r5.10.30-rc.7` is pushed at `54b721c221ca353779456851f6572e340ec60582`; remote SHA matches local HEAD.
+- The first upload contains the isolated, explicitly labeled recovery copy and reviewed development tools only. The original default branch and production remain unchanged.
 - The R5 working HTML and generated Queue Alert development build hashes match `docs/SOURCE_INTEGRITY.json`; all three owner-preview URL references in the development copy point to `example.invalid`. Original archived exports remain unchanged.
 - A 100-ms Queue Alert sampler continues independently of notification dispatch in the inspected static code. The only code change so far is rate-limited frame-processing error-class logging; the stop-after-notification report remains unverified at runtime.
 - Production and owner-preview URLs returned HTTP 401 to unauthenticated read-only requests.
