@@ -8,3 +8,9 @@
 6. **UX**: one product lane Manager, one lane per menu package, light/dark, readable TV customer slides, paired arrow rollout and camera-safe zone.
 7. **Website/admin**: staff satin/carbon/blue; approved Group 1 customer view; real fictional-data tour; owner invite/role management, version selector.
 8. **Release management**: reproducible test and private candidate, owner approval, production smoke test, independently recoverable backups.
+
+On the historical offline export only, synthetic Queue continuity and the
+missing-OCR failure path now have browser regression checks; neither resolves
+the native v49 Queue or OCR issues. See `QUEUE_OCR_REGRESSION.md`. Obtain the
+authorized complete source and original OCR fixture before changing either
+engine, then repeat the tests against that verified build.

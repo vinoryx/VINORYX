@@ -9,7 +9,7 @@
 | ChatGPT Site v49 | Commit `0c60c24d0c31c2ddde57b4d601d0e02639496a2a`, private candidate in 2026-11-22 handoff | **NOT RECOVERED** |
 | ChatGPT Site v48 | Commit `63a2dad884d00bd0ca07aea0c12a11f7211864e4`, shared release in handoff | **NOT RECOVERED** |
 
-Known R5.10.30-rc.7 external dependencies: `/iphone-app.js?v=20261122-install-2`, `/manager-review.js`, `/iphone-app.css?v=20261120-iphone-1`, `/manifest.webmanifest` and `/icons/vinoryx-180.png`. Need auth, storage, integration configuration, and original Git history separately.
+Known R5.10.30-rc.7 external dependencies: `/iphone-app.js?v=20261122-install-2`, `/manager-review.js`, `/iphone-app.css?v=20261120-iphone-1`, `/manifest.webmanifest`, `/icons/vinoryx-180.png`, and the separately loaded `/ocr/tesseract-5.1.1/` library, worker, core and language assets (plus `/ocr/vin-fast-v1` language data). The supplied R5 ZIP contains only the HTML; the offline server returns 404 for the OCR library. Need auth, storage, integration configuration, and original Git history separately.
 
 The previously reported 655 v49 passing tests are from earlier saved release notes; not rerun in this recovery session. The 14,866,915-byte 3440×1440 PNG sequential OCR timeout remains an open defect.
 

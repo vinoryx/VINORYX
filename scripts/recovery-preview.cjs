@@ -8,7 +8,9 @@ const crypto = require('node:crypto');
 
 const root = path.resolve(__dirname, '..');
 const source = path.join(root, '.vinoryx-private-recovery', 'VINORYX_R5.10.30-rc.7_connected.html');
+const conceptSource = path.join(root, '.vinoryx-private-recovery', 'VINORYX_OWNER_CONCEPT_PREVIEW.html');
 const expectedHash = '9a2a09c1abb844476f2673585ece8480fa5b54d943b323948c580fcd6d0f83db';
+const expectedConceptHash = 'adb3c7975432155707b9f1c056b2ce214ec0f8871bcd5dd9385e73f60fc5e346';
 const port = 4173;
 const csp = [
   "default-src 'none'", "script-src 'self' 'unsafe-inline' blob:",
@@ -75,6 +77,27 @@ function start() {
     if (!['GET', 'HEAD'].includes(request.method)) {
       response.writeHead(405, { ...headers, Allow: 'GET, HEAD' });
       return response.end();
+    }
+    if (pathname === '/concept') {
+      let bytes;
+      try {
+        bytes = fs.readFileSync(conceptSource);
+      } catch (error) {
+        if (error.code !== 'ENOENT') {
+          console.error('Unable to read the private concept preview:', error.code);
+          response.writeHead(500, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
+          return response.end('Concept preview could not be read.\n');
+        }
+        response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
+        return response.end('Owner-supplied concept preview is not available locally.\n');
+      }
+      if (crypto.createHash('sha256').update(bytes).digest('hex') !== expectedConceptHash) {
+        console.error('Owner concept preview failed its recorded SHA-256 check.');
+        response.writeHead(500, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
+        return response.end('Concept preview checksum mismatch.\n');
+      }
+      response.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8' });
+      return response.end(request.method === 'HEAD' ? undefined : bytes);
     }
     if (!['/', '/app'].includes(pathname)) {
       response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });

@@ -1,0 +1,19 @@
+# Owner evidence: historical offline candidate
+
+Evidence recorded 2026-11-22. **This is not a v49 release or a production
+candidate.** The current branch contains preview and test tooling, not a
+modified application. Check its current commit with `git log -1`.
+
+| Item | Evidence / status |
+|---|---|
+| Native v49 | BLOCKED: recorded `0c60c24d0c31c2ddde57b4d601d0e02639496a2a` is not in this Git repository's available objects. Obtain the complete owner-authorized export and verify it. |
+| Native v48 | BLOCKED: recorded `63a2dad884d00bd0ca07aea0c12a11f7211864e4` is not available locally. v47/v48/v49 changes cannot be reconciled without source. |
+| Live build | UNVERIFIED: no authenticated production inspection or deployment in this work. |
+| Historical source | PASS: original R5.10.30-rc.7 HTML SHA-256 `9a2a09c1abb844476f2673585ece8480fa5b54d943b323948c580fcd6d0f83db`; ZIP `2f3d845a722f2efafb1272fed9c53fb1ef6de261eebc58864318a71aa169607a`. Not identified as v49. |
+| Historical preview | PASS: localhost, private Codespaces port, restrictive network policy and fictional data. `/app` serves the historical HTML with preview-only isolation; `/concept` serves the exact owner review concept. Neither is production. |
+| Browser checks | PASS: 8 tests; FAIL/TODO: historical fictional-customer recall assertion. These are isolated headless Chromium checks, not complete application acceptance. |
+| Queue/OCR | See `QUEUE_OCR_REGRESSION.md`; simulated capture and missing-engine error only. Real OCR and device notification acceptance remain blocked or untested. |
+| Sensitive data | Original exports and concept stay in ignored private local storage. Browser tests use fictional data. Automated scans are heuristic and cannot certify privacy. The local backup is unencrypted and must be downloaded and protected independently. |
+
+Production, actual customer data and owner-approved presentation content were
+not changed. External application dependencies and backend remain unavailable.
