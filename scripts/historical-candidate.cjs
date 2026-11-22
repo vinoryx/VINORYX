@@ -298,6 +298,90 @@ function prepareCandidate(html) {
   const replacement = matches[0][1] + Buffer.from(patched).toString('base64') + matches[0][3];
   let result = html.slice(0, matches[0].index) + replacement + html.slice(matches[0].index + matches[0][0].length);
   result = replaceOnce(result,
+    `async function v20GetWorker(){
+ if(v20OcrWorker)return v20OcrWorker;
+ if(!v20OcrPromise){
+  v20OcrPromise=(async()=>{
+   v20Status('Loading the screenshot text reader (first use only)…');
+   await v20LoadLibrary();
+   const ocrRoot=new URL('/ocr/tesseract-5.1.1/',document.baseURI).href;
+   const worker=await Tesseract.createWorker('eng',1,{
+     workerPath:ocrRoot+'worker.min.js',corePath:ocrRoot,langPath:ocrRoot,workerBlobURL:false,logger:(m)=>{
+    if(m.status==='recognizing text'&&m.progress!==undefined)v20Status('Reading screenshot… '+Math.round(m.progress*100)+'%');
+   }});
+   await worker.setParameters({tessedit_pageseg_mode:'6', preserve_interword_spaces:'1'});
+   v20OcrWorker=worker;return worker;
+  })().catch(e=>{v20OcrPromise=null;throw e;});
+ }
+ return v20OcrPromise;
+}`,
+    `async function v20GetWorker(){
+ if(v20OcrWorker)return v20OcrWorker;
+ if(!v20OcrPromise){
+  const attempt={worker:null,timedOut:false,retired:false};
+  const retire=()=>{
+   if(!attempt.worker||attempt.retired)return;
+   attempt.retired=true;
+   try{Promise.resolve(attempt.worker.terminate()).catch(error=>console.warn('Could not terminate OCR initialization worker.',error));}
+   catch(error){console.warn('Could not terminate OCR initialization worker.',error);}
+  };
+  const timeoutError=()=>Error('Screenshot text reader initialization timed out. The current deal was kept; try the screenshot again.');
+  const load=(async()=>{
+   v20Status('Loading the screenshot text reader (first use only)…');
+   await v20LoadLibrary();
+   if(attempt.timedOut)throw timeoutError();
+   const ocrRoot=new URL('/ocr/tesseract-5.1.1/',document.baseURI).href;
+   attempt.worker=await Tesseract.createWorker('eng',1,{
+     workerPath:ocrRoot+'worker.min.js',corePath:ocrRoot,langPath:ocrRoot,workerBlobURL:false,logger:(m)=>{
+    if(m.status==='recognizing text'&&m.progress!==undefined)v20Status('Reading screenshot… '+Math.round(m.progress*100)+'%');
+   }});
+   if(attempt.timedOut){retire();throw timeoutError();}
+   await attempt.worker.setParameters({tessedit_pageseg_mode:'6', preserve_interword_spaces:'1'});
+   if(attempt.timedOut){retire();throw timeoutError();}
+   v20OcrWorker=attempt.worker;return attempt.worker;
+  })();
+  let timer;
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{attempt.timedOut=true;retire();reject(timeoutError());},90000);});
+  const promise=Promise.race([load,timeout]).catch(error=>{retire();if(v20OcrPromise===promise)v20OcrPromise=null;throw error;}).finally(()=>clearTimeout(timer));
+  v20OcrPromise=promise;
+ }
+ return v20OcrPromise;
+}`,
+    'OCR worker initialization recovery');
+  result = replaceOnce(result,
+    'async function v20ImageForOCR(file){\n if(file.size>48*1024*1024)',
+    `async function vxDecodeScreenshot(file){
+ let timedOut=false,timer;
+ const error=()=>Object.assign(Error('Screenshot image decoding timed out. The current deal was kept; try the screenshot again.'),{vxImageTimeout:true});
+ const decoded=Promise.resolve().then(()=>createImageBitmap(file)).then(bitmap=>{
+  if(timedOut){bitmap.close();throw error();}
+  return bitmap;
+ });
+ const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{timedOut=true;reject(error());},90000);});
+ try{return await Promise.race([decoded,timeout]);}finally{clearTimeout(timer);}
+}
+async function v20ImageForOCR(file){
+ if(file.size>48*1024*1024)`,
+    'OCR bounded image decode');
+  result = replaceOnce(result, 'const img=await createImageBitmap(file);',
+    'const img=await vxDecodeScreenshot(file);', 'OCR image preparation decode');
+  result = replaceOnce(result,
+    "try{\n  bitmap=await createImageBitmap(file);\n  if(vxImportEpoch!==globalThis.VXDealSession?.epoch)return;",
+    "try{\n  bitmap=await vxDecodeScreenshot(file);\n  if(vxImportEpoch!==globalThis.VXDealSession?.epoch)return;",
+    'OCR dispatch image decode');
+  result = replaceOnce(result,
+    "}catch(e){if(vxImportEpoch!==globalThis.VXDealSession?.epoch)return;console.warn('V59 image dimensions unavailable',e);}",
+    "}catch(e){if(vxImportEpoch!==globalThis.VXDealSession?.epoch)return;if(e?.vxImageTimeout){VXDealSession.failed(null,e);return;}console.warn('V59 image dimensions unavailable',e);}",
+    'OCR dispatch decode timeout');
+  result = replaceOnce(result,
+    "bitmap=await createImageBitmap(record.file);if(!current())return '';",
+    "bitmap=await vxDecodeScreenshot(record.file);if(!current())return '';",
+    'OCR VIN image decode');
+  result = replaceOnce(result,
+    "}catch(_){return '';}\n  finally{\n    try{bitmap?.close();}catch(_){}",
+    "}catch(error){if(error?.vxImageTimeout)throw error;console.warn('VIN reread unavailable.',error);return '';}\n  finally{\n    try{bitmap?.close();}catch(_){}",
+    'OCR VIN decode timeout');
+  result = replaceOnce(result,
     "const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);",
     "const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.vxSourceSize={width:img.width,height:img.height};",
     'OCR source dimensions');
@@ -325,7 +409,7 @@ function prepareCandidate(html) {
     'OCR price retry boundary');
   result = replaceOnce(result,
     "const replacements=new Map();\n try{\n  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});",
-    "const replacements=new Map();let vxNativeBitmap=null;\n try{\n  if(canvas.vxNativeFile)vxNativeBitmap=await createImageBitmap(canvas.vxNativeFile);\n  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});",
+    "const replacements=new Map();let vxNativeBitmap=null;\n try{\n  if(canvas.vxNativeFile)vxNativeBitmap=await vxDecodeScreenshot(canvas.vxNativeFile);\n  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});",
     'OCR native price image');
   result = replaceOnce(result,
     "const ctx=crop.getContext('2d',{willReadFrequently:true});ctx.drawImage(canvas,left,top,right-left,bottom-top,0,0,crop.width,crop.height);",
@@ -333,7 +417,7 @@ function prepareCandidate(html) {
     'OCR native price reread');
   result = replaceOnce(result,
     "}catch(_){/* Leave unreadable amounts unknown; never substitute another row. */}\n finally{try{await worker.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''});}catch(_){}}",
-    "}catch(error){console.warn('Price-cell reread unavailable; amounts remain unverified.',error);}\n finally{vxNativeBitmap?.close();try{await worker.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''});}catch(error){console.warn('Could not restore OCR settings after price reread.',error);}}",
+    "}catch(error){if(error?.vxImageTimeout)throw error;console.warn('Price-cell reread unavailable; amounts remain unverified.',error);}\n finally{vxNativeBitmap?.close();try{await worker.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''});}catch(error){console.warn('Could not restore OCR settings after price reread.',error);}}",
     'OCR native price image cleanup');
   result = replaceOnce(result,
     'const built=v59ReadProducts(canvas,lines,table),warnings=[...built.warnings],facts=read.facts||{},fields=read.fields||{};',

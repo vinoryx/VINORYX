@@ -840,7 +840,7 @@ for (const stalledMethod of ['recognize', 'setParameters']) test(`a stalled OCR 
       v20OcrPromise = Promise.resolve(stalled);
       const originalTimeout = window.setTimeout;
       window.setTimeout = (callback, delay, ...args) =>
-        originalTimeout(callback, delay === 90000 ? 30 : delay, ...args);
+        originalTimeout(callback, delay === 90000 && !new Error().stack.includes('vxDecodeScreenshot') ? 30 : delay, ...args);
       try {
         const outcome = await Promise.race([
           read('stalled.png').then(() => 'recovered'),
@@ -864,6 +864,121 @@ for (const stalledMethod of ['recognize', 'setParameters']) test(`a stalled OCR 
     assert.equal(result.terminated, true);
     assert.deepEqual(result.afterFailure, { base: 620.71, total: 701.93,
       customer: 'Fictional Customer', status: 'Screenshot not applied: Screenshot text recognition timed out. The current deal was kept; try the screenshot again.' });
+    assert.deepEqual(result.afterNext, { base: 620.71, total: 701.93,
+      customer: 'Fictional Customer', sameDeal: true });
+  } finally {
+    await browser.close();
+  }
+});
+
+for (const stage of ['createWorker', 'initial parameters']) test(`a stalled OCR ${stage} initialization recovers without stale workers`, { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await screenshot(page);
+    const result = await page.evaluate(async ({ data, stage }) => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      const read = name => v34SmartImport(new File([bytes], name, { type: 'image/png' }));
+      await read('first.png');
+      const originalWorker = await v20GetWorker();
+      await originalWorker.terminate();
+      v20OcrWorker = null;
+      v20OcrPromise = null;
+      const originalCreate = Tesseract.createWorker, originalTimeout = window.setTimeout;
+      let finishStalled, terminated = 0;
+      const hang = () => new Promise(resolve => { finishStalled = resolve; });
+      const fake = { setParameters: stage === 'initial parameters' ? hang : async () => {},
+        terminate: async () => { terminated++; } };
+      Tesseract.createWorker = stage === 'createWorker' ? hang : async () => fake;
+      window.setTimeout = (callback, delay, ...args) =>
+        originalTimeout(callback, delay === 90000 && !new Error().stack.includes('vxDecodeScreenshot') ? 30 : delay, ...args);
+      try {
+        const outcome = await Promise.race([
+          read('stalled-init.png').then(() => 'recovered'),
+          new Promise(resolve => originalTimeout(() => resolve('hung'), 1500)),
+        ]);
+        if (outcome === 'hung') return { outcome };
+        const afterFailure = { base: v34Deal.facts.basePayment, total: v34Deal.facts.payment,
+          customer: v34Deal.facts.customer,
+          status: v38Manager?.document?.getElementById('vxDealSessionStatus')?.textContent };
+        window.setTimeout = originalTimeout;
+        Tesseract.createWorker = originalCreate;
+        await read('next.png');
+        const replacement = await v20GetWorker();
+        finishStalled(stage === 'createWorker' ? fake : undefined);
+        await new Promise(resolve => originalTimeout(resolve, 50));
+        return { outcome, afterFailure, terminated, replacementRetained: await v20GetWorker() === replacement,
+          afterNext: { base: v34Deal.facts.basePayment, total: v34Deal.facts.payment,
+            customer: v34Deal.facts.customer, sameDeal: v59QC.last?.sameDeal } };
+      } finally {
+        Tesseract.createWorker = originalCreate;
+        window.setTimeout = originalTimeout;
+      }
+    }, { data, stage });
+    assert.equal(result.outcome, 'recovered');
+    assert.equal(result.terminated, 1);
+    assert.equal(result.replacementRetained, true);
+    assert.deepEqual(result.afterFailure, { base: 620.71, total: 701.93,
+      customer: 'Fictional Customer', status: 'Screenshot not applied: Screenshot text reader initialization timed out. The current deal was kept; try the screenshot again.' });
+    assert.deepEqual(result.afterNext, { base: 620.71, total: 701.93,
+      customer: 'Fictional Customer', sameDeal: true });
+  } finally {
+    await browser.close();
+  }
+});
+
+for (const decode of [1, 2, 3]) test(`stalled screenshot decode ${decode} preserves the deal and releases a late bitmap`, { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const first = await screenshot(page);
+    const second = await dailyScreenshot(page, { continuation: 1 });
+    const result = await page.evaluate(async ({ first, second, decode }) => {
+      const file = (data, name) => new File([Uint8Array.from(atob(data), char => char.charCodeAt(0))], name, { type: 'image/png' });
+      await v34SmartImport(file(first, 'first.png'));
+      const create = window.createImageBitmap, timeout = window.setTimeout;
+      let calls = 0, finishStalled;
+      window.createImageBitmap = function (...args) {
+        if (++calls === decode) return new Promise(resolve => { finishStalled = resolve; });
+        return create.apply(this, args);
+      };
+      window.setTimeout = (callback, delay, ...args) =>
+        timeout(callback, delay === 90000 && calls === decode - 1 && new Error().stack.includes('vxDecodeScreenshot') ? 30 : delay, ...args);
+      try {
+        const outcome = await Promise.race([
+          v34SmartImport(file(second, 'stalled-image.png')).then(() => 'recovered'),
+          new Promise(resolve => timeout(() => resolve('hung'), 15000)),
+        ]);
+        if (outcome === 'hung') return { outcome, calls };
+        const afterFailure = { base: v34Deal.facts.basePayment, total: v34Deal.facts.payment,
+          customer: v34Deal.facts.customer,
+          status: v38Manager?.document?.getElementById('vxDealSessionStatus')?.textContent };
+        window.createImageBitmap = create;
+        window.setTimeout = timeout;
+        await v34SmartImport(file(first, 'next.png'));
+        const lateBitmap = await create(file(second, 'late.png'));
+        finishStalled(lateBitmap);
+        await new Promise(resolve => timeout(resolve, 50));
+        return { outcome, afterFailure, lateSize: [lateBitmap.width, lateBitmap.height],
+          afterNext: { base: v34Deal.facts.basePayment, total: v34Deal.facts.payment,
+            customer: v34Deal.facts.customer, sameDeal: v59QC.last?.sameDeal } };
+      } finally {
+        window.createImageBitmap = create;
+        window.setTimeout = timeout;
+      }
+    }, { first, second, decode });
+    assert.equal(result.outcome, 'recovered');
+    assert.deepEqual(result.afterFailure, { base: 620.71, total: 701.93,
+      customer: 'Fictional Customer', status: 'Screenshot not applied: Screenshot image decoding timed out. The current deal was kept; try the screenshot again.' });
+    assert.deepEqual(result.lateSize, [0, 0]);
     assert.deepEqual(result.afterNext, { base: 620.71, total: 701.93,
       customer: 'Fictional Customer', sameDeal: true });
   } finally {
