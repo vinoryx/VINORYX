@@ -8,7 +8,7 @@
 | Shared Site v48 | `63a2dad884d00bd0ca07aea0c12a11f7211864e4` | Historical handoff record |
 | v49 test suite | 655 passed, 0 failed, 0 skipped (reported) | Must reproduce on recovered exact build |
 | v49 known unresolved issue | 14,866,915-byte 3440x1440 PNG 10th sequential import stalled | Must reproduce |
-| R5.10.30-rc.7 | Preserved older/different HTML export, 7,039,556 bytes | **Not v49 source**, references `/iphone-app.js`, `/manager-review.js` not in ZIP |
+| R5.10.30-rc.7 | Older/different HTML export, 7,039,556 bytes, preserved locally in ignored recovery directory | **Not verified as v49 source**; references `/iphone-app.js`, `/manager-review.js` not in ZIP |
 | Site v42 | Historical review/export artifact | Not v49 |
 
 ## Recovery procedure
