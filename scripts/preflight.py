@@ -19,6 +19,8 @@ PATTERNS={
 }
 SENSITIVE_EXT={'.pfx','.p12','.pem','.key','.sqlite','.sqlite3','.db'}
 MAX_BYTES=6*1024*1024
+MAX_PRIVATE_SCAN_BYTES=64*1024*1024
+BINARY_EXT={'.zip','.tar','.7z','.gz','.png','.jpg','.jpeg','.webp','.gif','.mp4','.pdf','.exe','.dll'}
 
 def git_files(mode):
     cmd=['git','diff','--cached','--name-only','-z','--diff-filter=ACMRT'] if mode=='staged' else ['git','ls-files','-z']
@@ -55,9 +57,15 @@ for f in candidates:
         size=int(result.stdout)
     else:
         size=f.stat().st_size
-    if size>MAX_BYTES:issues.append((rel,f'large file > {MAX_BYTES} bytes; owner review'));continue
-    if f.suffix.lower() in {'.zip','.tar','.7z','.gz','.png','.jpg','.jpeg','.webp','.gif','.mp4','.pdf','.exe','.dll'}:
-        if a.staged or a.repo: issues.append((rel,'binary/archive file; review before Git'))
+    if size>MAX_BYTES:
+        issues.append((rel,f'large file > {MAX_BYTES} bytes; owner review'))
+    if f.suffix.lower() in BINARY_EXT:
+        issues.append((rel,'binary/archive file not scanned; manual review required'))
+        continue
+    if size>MAX_BYTES and not a.path:
+        continue
+    if size>MAX_PRIVATE_SCAN_BYTES:
+        issues.append((rel,f'file > {MAX_PRIVATE_SCAN_BYTES} bytes not scanned; manual review required'))
         continue
     if a.staged:
         result=subprocess.run(['git','cat-file','blob',blob],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.PIPE)

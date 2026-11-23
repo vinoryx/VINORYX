@@ -19,6 +19,11 @@
 5. Import only reviewed source into an `import/site-v49-verified` branch. Keep exact-original archive outside Git; add a clean initial source checkpoint after checks. Do not change production.
 6. If export cannot be completed, mark **SOURCE NOT RECOVERED**. Work independently on safe tools/docs; avoid claiming v49 was reconstructed from old copies.
 
+Private-path preflight scans configured credential patterns in text files up to
+64 MiB. Files over 6 MiB remain flagged for manual review even if scanned;
+larger files and archives are not scanned by this check. It is not a PII or
+security audit, and archive members require separate review.
+
 ## Links from the owner's historical development handoff (may require sign-in)
 - Existing site: `https://vinoryx.super-ibex-0147.chatgpt.site/app`
 - Owner preview: `https://vinoryx-owner-preview.super-ibex-0147.chatgpt.site/app`
