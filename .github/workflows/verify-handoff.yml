@@ -47,6 +47,8 @@ jobs:
         run: python3 -m unittest discover -s tests
       - name: Test private preview port guard
         run: node --test tests/private-port.test.cjs
+      - name: Test missing scenic asset fallback
+        run: node --test tests/missing-scenery.test.cjs
       - name: Test backend authentication and fail-closed behavior
         env:
           VINORYX_TEST_DATABASE_URL: postgresql://vinoryx_test:synthetic-only-test-password@localhost:5432/vinoryx_test
