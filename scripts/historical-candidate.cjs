@@ -195,6 +195,27 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
     }
     return result;
   };
+  const readFinanceRows = globalThis.vxReadFinanceRows;
+  if (typeof readFinanceRows !== 'function') throw new Error('Historical finance row reader unavailable');
+  globalThis.vxReadFinanceRows = function (rows, ...args) {
+    const separated = [];
+    for (const row of rows) {
+      if (!row.words?.length) { separated.push(row); continue; }
+      let start = 0;
+      for (let i = 1; i + 1 < row.words.length; i++) {
+        const previous = row.words[i - 1], current = row.words[i], next = row.words[i + 1];
+        const glyph = Math.max(current.y1 - current.y0, previous.y1 - previous.y0);
+        if (!/^cash$/i.test(current.text) || !/^down[:|]?$/i.test(next.text) ||
+            current.x0 - previous.x1 < glyph * 2) continue;
+        const words = row.words.slice(start, i);
+        if (words.length) separated.push({ ...row, words, text: words.map(word => word.text).join(' ') });
+        start = i;
+      }
+      const words = row.words.slice(start);
+      if (words.length) separated.push({ ...row, words, text: words.map(word => word.text).join(' ') });
+    }
+    return readFinanceRows.call(this, separated, ...args);
+  };
   const extract = globalThis.v58ExtractDeal;
   if (typeof extract !== 'function') throw new Error('Historical OCR extraction hook unavailable');
   const holdScenarioPayments = read => {

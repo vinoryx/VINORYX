@@ -308,6 +308,34 @@ test('Payment Options with a visible quote request review rather than guess', { 
   }
 });
 
+test('only a distinct Cash Down column separates a neighboring payment', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const result = await page.evaluate(() => {
+      function reading(cashX, prefix = false) {
+        const values = [
+          ...(prefix ? [['Optional', 0, 40]] : []),
+          ['Total', prefix ? 42 : 0, prefix ? 70 : 28],
+          ['Payment', prefix ? 72 : 30, prefix ? 115 : 73],
+          ['$941.78', prefix ? 117 : 75, prefix ? 160 : 118],
+          ['Cash', cashX, cashX + 25], ['Down', cashX + 27, cashX + 57],
+          ['$12,000.00', cashX + 60, cashX + 115],
+        ];
+        const words = values.map(([text, x0, x1]) => ({ text, x0, x1, y0: 0, y1: 10 }));
+        return vxReadFinanceRows([{ words, text: words.map(word => word.text).join(' ') }]).payment || [];
+      }
+      return { separate: reading(250), adjacent: reading(120), optional: reading(250, true) };
+    });
+    assert.deepEqual(result.separate.map(item => item.value), [941.78]);
+    assert.deepEqual(result.adjacent, []);
+    assert.deepEqual(result.optional, []);
+  } finally {
+    await browser.close();
+  }
+});
+
 test('seven fictional product rows use Sell Price rather than Daily', { timeout: 90000 }, async () => {
   const browser = await chromium.launch({ headless: true });
   try {
@@ -511,6 +539,92 @@ test('Daily column guard across fictional screenshot sizes', { timeout: 180000 }
       assert.equal(result.total, 8954);
       await context.close();
     }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('one fictional quote and seven product rows across screenshot sizes', { timeout: 180000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const failures = [];
+    for (const layout of [
+      { width: 1920, height: 1152, x: 0, y: 0, scale: 1 },
+      { width: 1920, height: 1080, x: 120, y: 80, scale: .9 },
+      { width: 3440, height: 1440, x: 800, y: 100, scale: 1 },
+      { width: 3440, height: 1140, x: 500, y: 100, scale: .8, type: 'image/jpeg' },
+      { width: 2560, height: 1440, x: 400, y: 120, scale: 1 },
+      { width: 1600, height: 900, x: 80, y: 30, scale: .85 },
+      { width: 1366, height: 768, x: 30, y: 20, scale: .75 },
+    ]) {
+      const context = await browser.newContext();
+      await context.route('**/*', route =>
+        new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+      const page = await context.newPage();
+      await page.goto('http://127.0.0.1:4173/candidate');
+      const result = await page.evaluate(async layout => {
+        const canvas = document.createElement('canvas');
+        canvas.width = layout.width; canvas.height = layout.height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.translate(layout.x, layout.y); ctx.scale(layout.scale, layout.scale);
+        ctx.fillStyle = 'black'; ctx.font = '32px Arial';
+        const entries = [
+          ['Vehicle: 2026 Ram 1500', 120, 90], ['Term 72', 900, 90],
+          ['Base Payment $779.82', 120, 150], ['APR 8.99%', 900, 150],
+          ['Total Payment $941.78', 120, 210], ['Cash Down $12,000.00', 900, 210],
+          ['Products', 120, 300], ['Sell Price', 900, 300], ['Daily', 1180, 300],
+          ...[
+            ['Mopar Vehicle Protection', '$5,160.00', '$3.07'],
+            ['ResistAll Combo', '$2,690.00', '$1.70'],
+            ['JM&A Road Hazard Tire & Wheel', '$1,424.00', '$0.85'],
+            ['GAP', '$1,500.00', '$0.89'],
+            ['Mopar Scheduled Maintenance', '$2,370.00', '$1.41'],
+            ['DentZone Paintless Dent Repair', '$1,269.00', '$0.75'],
+            ['DOWC Keyfetch Auto+', '$751.00', '$0.45'],
+          ].flatMap(([name, price, daily], i) => [[name, 120, 370 + i * 65],
+            [price, 900, 370 + i * 65], [daily, 1180, 370 + i * 65]]),
+          ['Product Total', 120, 870], ['$8,954.00', 900, 870],
+        ];
+        for (const [text, x, y] of entries) ctx.fillText(text, x, y);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, layout.type || 'image/png', .85));
+        const start = performance.now();
+        const file = new File([blob], 'fictional-cross-device', { type: blob.type });
+        await v34SmartImport(file);
+        let diagnostic;
+        if (v34Deal.facts.payment == null) {
+          const working = await v20ImageForOCR(file);
+          const worker = await v20GetWorker();
+          await worker.setParameters({ tessedit_pageseg_mode: '11', tessedit_char_whitelist: '' });
+          diagnostic = v58GroupLines(v58OcrWords(await worker.recognize(working))).map(line => line.text);
+        }
+        return { ms: Math.round(performance.now() - start),
+          facts: Object.fromEntries(['year', 'make', 'model', 'term', 'apr', 'cashDown',
+            'basePayment', 'payment', 'productTotal'].map(key => [key, v34Deal.facts[key] ?? null])),
+          rows: v34Deal.products.filter(p => p.source === 'Darwin screenshot')
+            .map(p => [p.name, p.price, p.v59PriceUncertain, p.v59DarwinStatus, p.v52NameConfidence]),
+          image: v59QC.last?.image,
+          evidence: v34Deal.facts.vxFinanceEvidence, conflicts: v34Deal.facts.vxFinanceConflicts, diagnostic,
+          warnings: v34Deal.warnings };
+      }, layout);
+      console.log('Combined fictional cross-device quote:', JSON.stringify({ ...layout, ...result }));
+      try {
+        assert.deepEqual(result.facts, { year: '2026', make: 'Ram', model: '1500', term: 72, apr: 8.99,
+          cashDown: 12000, basePayment: 779.82, payment: 941.78, productTotal: 8954 });
+        for (const [pattern, price] of [
+          [/mopar vehicle/i, 5160], [/resistall/i, 2690], [/road hazard/i, 1424],
+          [/^gap$/i, 1500], [/scheduled maintenance/i, 2370], [/dentzone/i, 1269], [/keyfetch/i, 751],
+        ]) {
+          const row = result.rows.find(p => pattern.test(p[0]));
+          assert.equal(row?.[1], price, String(pattern));
+          assert.equal(row?.[3], 'unverified', String(pattern));
+        }
+      } catch (error) {
+        failures.push(`${layout.width}x${layout.height}: ${error.message}`);
+      }
+      await context.close();
+    }
+    assert.deepEqual(failures, []);
   } finally {
     await browser.close();
   }
