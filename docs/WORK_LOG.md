@@ -1,5 +1,18 @@
 # VINORYX continuous work log
 
+## 2026-11-23 | GitHub-hosted verification
+- Commit `bb0278ac84626380d9370beff1d7186d6b06766e` on `feature/vercel-staging-readiness` added verification runs for development-branch pushes.
+- GitHub Actions `VINORYX low-cost verification` passed on GitHub runners for both the push run [45185893313](https://github.com/vinoryx/VINORYX/actions/runs/45185893313) and PR run [45185900967](https://github.com/vinoryx/VINORYX/actions/runs/45185900967).
+- The runner checked handoff structure, Python unit tests, repository preflight, and JavaScript syntax. This is not a VINORYX application build; the tracked repo still lacks the application source and build command. No deployment occurred.
+
+## 2026-11-23 | Vercel staging readiness assessment
+- Branch `feature/vercel-staging-readiness`; readiness/CI commit `4d4abb83d3724dde1630dc156b96ac7ba099943f`.
+- Added [VERCEL_STAGING_READINESS.md](./VERCEL_STAGING_READINESS.md) with the tracked-source dependency inventory, Vercel staging restrictions, owner actions, and release gates. The repository has no tracked application entry point/build command, linked Vercel project, authentication service, or server API; the ignored R5.10.30-rc.7 export is incomplete and is not v49. No Vercel config or placeholder app was created.
+- Broadened the existing GitHub verification workflow to all PR base branches and added JavaScript syntax checks, addressing why stacked PR #10 previously had no workflow checks. This is repository/tooling verification, not an application build or browser regression run.
+- Checks: Python unit tests **6/6 PASS**; repository preflight **67 files inspected, no configured patterns matched**; staged preflight **2 files inspected, no configured patterns matched**; five JavaScript syntax checks and `git diff --check` **PASS**. `scripts/check_structure.py` reports seven tracked prompt files missing because they are already deleted in the local worktree; those unrelated deletions were not staged. A clean GitHub checkout retains those files.
+- No Vercel CLI/project or owner Vercel credentials are available here. No staging URL or external build is claimed. The owner must authorize the existing private GitHub repository in Vercel, supply the complete source/dependency/backend contracts, and choose deployment protection for non-repository testers. Production remains unchanged.
+- Next: obtain the complete owner-authorized source and dependencies, link a protected Vercel staging project, then prove a clean GitHub-runner build and end-to-end synthetic-data acceptance before considering a release.
+
 ## 2026-11-23 | Historical Manager capture-status summary
 - Branch `verify/phase10-manager-ocr`; implementation commit `517baf66ab748806a7ae6fee21805454cf7baf58`. The candidate remains the incomplete `R5.10.30-rc.7` export, not native Site v49.
 - Reproduced the Manager review gap after a fictional Darwin-style file import: values and warnings appeared separately, without one glanceable summary of captured sections and unresolved identity, vehicle, product-selection and store checks.
