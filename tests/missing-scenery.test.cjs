@@ -29,3 +29,24 @@ test('scenic fallback refuses unsupported source layouts rather than silently re
   assert.throws(() => neutralizeMissingScenery('No mountain image here'), /expected exactly one missing customer scenic image/);
   assert.throws(() => neutralizeMissingScenery(mountain), /expected exactly one missing customer menu scenic image/);
 });
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { findApprovedScenicAsset } = require('../scripts/private-scene-asset.cjs');
+
+test('private scenery accepts only an owner-provided regular WebP file with a recognized header', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vinoryx-scenery-'));
+  const dir = path.join(root, '.vinoryx-private-recovery', 'presentation');
+  const scenic = path.join(dir, 'mountain-stage-r51025.webp');
+  try {
+    assert.equal(findApprovedScenicAsset(root), null);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(scenic, 'not a valid WebP file');
+    assert.equal(findApprovedScenicAsset(root), null);
+    fs.writeFileSync(scenic, 'RIFF0000WEBPVP8 0123456789');
+    assert.equal(findApprovedScenicAsset(root), scenic);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
