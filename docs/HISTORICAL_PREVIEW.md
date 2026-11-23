@@ -9,11 +9,19 @@ Content-Security-Policy blocks network connections and forms. The original
 file is never edited. These safeguards are not a security certification; use
 fictional data, avoid external links and never use this preview for real deals.
 
-Run the VS Code task **VINORYX historical offline preview**, or run
-`node scripts/recovery-preview.cjs`. In Codespaces, forward port 4173 **private**
-and open its private forwarded `/app` address. Stop the task when finished.
+For a Codespaces preview, run `npm run dev:private` and open the private
+forwarded `/candidate` address. This command requires an authenticated `gh`
+CLI and checks port 4173's Codespaces visibility on every request; it responds
+with an error if privacy cannot be verified. Codespaces authentication and
+this check are not VINORYX application authentication, and changes to port
+visibility can take time to propagate. Confirm the port remains private.
 The preview may disappear when the Codespace stops. Local browser storage in
 this preview is not a backup.
+
+The VS Code task **VINORYX historical offline preview** and
+`node scripts/recovery-preview.cjs` remain available for local offline
+testing; they do not enable the Codespaces visibility check. Do not expose
+them through an unverified port.
 
 `/candidate` generates a separate in-memory R5.10.30-rc.7 variant: a
 hash-verified embedded Queue frame-read retry, Manager-only typography and

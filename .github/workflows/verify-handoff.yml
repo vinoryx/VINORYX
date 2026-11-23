@@ -19,12 +19,38 @@ jobs:
   basic:
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: vinoryx_test
+          POSTGRES_USER: vinoryx_test
+          POSTGRES_PASSWORD: synthetic-only-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vinoryx_test -d vinoryx_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install pinned Node dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify handoff files are present
         run: python3 scripts/check_structure.py
       - name: Test preflight behavior
         run: python3 -m unittest discover -s tests
+      - name: Test private preview port guard
+        run: node --test tests/private-port.test.cjs
+      - name: Test backend authentication and fail-closed behavior
+        env:
+          VINORYX_TEST_DATABASE_URL: postgresql://vinoryx_test:synthetic-only-test-password@localhost:5432/vinoryx_test
+        run: npm run test:deal-api
       - name: Check source files for known credential patterns (redacted output)
         run: python3 scripts/preflight.py --repo
       - name: Check JavaScript syntax
@@ -32,6 +58,12 @@ jobs:
           node --check scripts/historical-candidate.cjs
           node --check scripts/historical-static.cjs
           node --check scripts/recovery-preview.cjs
+          node --check server/auth.cjs
+          node --check server/deal-api.cjs
+          node --check server/runtime.cjs
+          node --check server/vercel-handler.cjs
+          node --check api/'[...path].js'
+          node --check tests/deal-api.test.cjs
           node --check tests/historical-ocr.browser.cjs
           node --check tests/historical-static.browser.cjs
           node --check tests/queue-frame-retry.browser.cjs

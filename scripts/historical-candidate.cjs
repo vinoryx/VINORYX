@@ -89,6 +89,34 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
     importReview.hidden = v34Deal.warnings.length === 0;
     importReview.textContent = v34Deal.warnings.join(' ');
     const facts = v34Deal.facts || {};
+    const structure = doc.getElementById('v38Struct');
+    let cashField = doc.getElementById('vxHistoricalCashAmount');
+    if (structure && !cashField) {
+      cashField = doc.createElement('label');
+      cashField.id = 'vxHistoricalCashAmount';
+      cashField.className = 'field';
+      cashField.innerHTML = 'Darwin cash amount<input type="number" min="0" step=".01" aria-label="Darwin cash amount"><small>Captured amount; not assumed to be vehicle-only or an out-the-door quote.</small>';
+      const input = cashField.querySelector('input');
+      input.addEventListener('change', () => {
+        const raw = input.value.trim();
+        if (raw && (!Number.isFinite(Number(raw)) || Number(raw) < 0)) {
+          input.setCustomValidity('Enter a nonnegative amount.');
+          input.reportValidity();
+          return;
+        }
+        input.setCustomValidity('');
+        const value = raw === '' ? null : Number(raw);
+        v34Deal.facts.cashAmount = value;
+        globalThis.VXDealSession?.mark?.('cashAmount', value);
+        globalThis.v49ScheduleSave?.();
+      });
+      structure.append(cashField);
+    }
+    if (cashField) {
+      cashField.hidden = String(state.form?.dealtype || '').toUpperCase() !== 'CASH';
+      const input = cashField.querySelector('input');
+      if (doc.activeElement !== input) input.value = facts.cashAmount ?? '';
+    }
     let optionsWarning = doc.getElementById('vxHistoricalPaymentOptionsReview');
     if (!optionsWarning) {
       optionsWarning = doc.createElement('aside');
@@ -96,9 +124,10 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       optionsWarning.setAttribute('role', 'status');
       reviewDetails.append(optionsWarning);
     }
-    optionsWarning.hidden = !facts.vxPaymentOptionsNeedReview;
-    optionsWarning.textContent = optionsWarning.hidden ? '' :
-      'Payment Options detected. Verify the active Finance panel payments; newly read payments were not imported.';
+    optionsWarning.hidden = !facts.vxPaymentOptionsNeedReview && !facts.vxFinanceActivePanel;
+    optionsWarning.textContent = facts.vxPaymentOptionsNeedReview ?
+      'Payment Options detected. Verify the active Finance panel payments; newly read payments were not imported.' :
+      optionsWarning.hidden ? '' : 'Payment Options detected. Verify the captured Finance panel payments; alternatives were not used.';
     const cents = value => typeof value === 'number' && Number.isFinite(value) && value >= 0
       ? Math.round(value * 100) : null;
     let productTotal = doc.getElementById('vxHistoricalProductTotalReview');
@@ -390,9 +419,24 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
   };
   const readProducts = globalThis.v59ReadProducts;
   if (typeof readProducts !== 'function') throw new Error('Historical OCR product reader unavailable');
-  globalThis.v59ReadProducts = function (...args) {
-    const result = readProducts.apply(this, args);
+  globalThis.v59ReadProducts = function (canvas, lines, table) {
+    const result = readProducts.apply(this, arguments);
+    const sellWords = row => row.words.filter(word => !word.wholeLine &&
+      word.x >= table.priceLeft && word.x1 <= table.priceRight);
+    const rows = table?.priceLeft != null ? lines.filter(row => row.y >= table.firstY && row.y < table.bottomY) : [];
     for (const product of result.products) {
+      const row = rows.find(item => item.y === product.v59SourceY);
+      const uncertain = row && sellWords(row).find(word =>
+        /^\\$\\d[\\d,]*$/.test(word.text) && /[1-9]/.test(word.text));
+      if (uncertain) {
+        product.vxUncertainSellPriceText = uncertain.text;
+        product.price = null;
+        product.vxCapturedSellPrice = null;
+        product.v59PriceUncertain = true;
+        product.v59NeedsReview = true;
+        product.decision = 'review';
+        result.warnings.push('Review ' + product.name.slice(0, 55) + ' (sell price punctuation unclear)');
+      }
       product.vxHistoricalCapturedMonthly = product.vxCapturedMonthly ?? product.monthly ?? null;
     }
     return result;
@@ -422,6 +466,7 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
   if (typeof extract !== 'function') throw new Error('Historical OCR extraction hook unavailable');
   const holdScenarioPayments = read => {
     if (!read?.facts) return;
+    delete read.facts.vxFinanceActivePanel;
     for (const key of ['basePayment', 'payment']) {
       delete read.facts[key];
       if (read.fields) delete read.fields[key];
@@ -429,9 +474,56 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
     }
     read.facts.vxPaymentOptionsNeedReview = true;
   };
+  const activeFinancePanel = (read, lines) => {
+    const evidence = read?.facts?.vxFinanceEvidence;
+    const bases = (evidence?.basePayment || []).filter(item =>
+      /^payment\\s*\\(\\s*base\\s*\\)$/i.test(item.label) && item.box?.length === 4);
+    if (bases.length !== 1 || (evidence.basePayment || []).length !== 1) return null;
+    const base = bases[0], height = base.box[3] - base.box[1];
+    if (!(height > 0)) return null;
+    const payments = (evidence.payment || []).filter(item =>
+      /^payment$/i.test(item.label) && item.box?.length === 4 &&
+      Math.abs(item.box[0] - base.box[0]) <= height &&
+      item.box[1] > base.box[3] && item.box[1] - base.box[3] <= height * 4);
+    if (payments.length !== 1) return null;
+    const headers = lines.flatMap(line => line.words || []).filter(word =>
+      /^finance$/i.test(word.text) && Math.abs(word.x0 - base.box[0]) <= height * 2 &&
+      word.y1 < base.box[1] && base.box[1] - word.y1 <= height * 16);
+    if (headers.length !== 1) return null;
+    const optionRows = lines.filter(line => /\\bpayment\\s+options?\\b/i.test(line.text));
+    if (!optionRows.length) return null;
+    for (const row of optionRows) {
+      const words = row.words || [];
+      const index = words.findIndex((word, i) => /^payment$/i.test(word.text) &&
+        /^options?$/i.test(words[i + 1]?.text || ''));
+      if (index < 0) return null;
+      const left = words[index].x0, right = words[index + 1].x1;
+      if (!(left > Math.max(base.box[2], payments[0].box[2]) + height ||
+            right < Math.min(base.box[0], payments[0].box[0]) - height)) return null;
+    }
+    return { basePayment: base.value, payment: payments[0].value };
+  };
+  const applyActiveFinancePanel = (facts, pair) => {
+    facts.basePayment = pair.basePayment;
+    facts.payment = pair.payment;
+    facts.vxFinanceActivePanel = pair;
+    if (facts.vxFinanceConflicts) {
+      facts.vxFinanceConflicts = facts.vxFinanceConflicts.filter(key => key !== 'basePayment' && key !== 'payment');
+      if (!facts.vxFinanceConflicts.length) delete facts.vxFinanceConflicts;
+    }
+  };
   globalThis.v58ExtractDeal = function (...args) {
     const result = extract.apply(this, args);
-    if (args[2].some(row => /\\bpayment\\s+options?\\b/i.test(row.text))) holdScenarioPayments(result);
+    if (args[2].some(row => /\\bpayment\\s+options?\\b/i.test(row.text))) {
+      const pair = activeFinancePanel(result, args[2]);
+      if (pair) {
+        applyActiveFinancePanel(result.facts, pair);
+        if (result.fields) {
+          result.fields.basePayment = pair.basePayment;
+          result.fields.payment = pair.payment;
+        }
+      } else holdScenarioPayments(result);
+    }
     const coBuyers = [];
     for (const row of args[2]) {
       const words = row.words;
@@ -477,9 +569,15 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
   const combineFinance = globalThis.vxCombineFinanceReads;
   if (typeof combineFinance !== 'function') throw new Error('Historical finance evidence combiner unavailable');
   globalThis.vxCombineFinanceReads = function (primary, additional) {
+    const pair = primary.vxFinanceActivePanel;
+    const otherPair = additional.vxFinanceActivePanel;
     const result = combineFinance.apply(this, arguments);
     if (primary.vxPaymentOptionsNeedReview || additional.vxPaymentOptionsNeedReview) {
       holdScenarioPayments({ facts: primary });
+    } else if (pair || otherPair) {
+      if (pair && otherPair && pair.basePayment === otherPair.basePayment && pair.payment === otherPair.payment) {
+        applyActiveFinancePanel(primary, pair);
+      } else holdScenarioPayments({ facts: primary });
     }
     return result;
   };
@@ -488,9 +586,229 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
   globalThis.v59ValidateSnapshot = function (facts, products, warnings) {
     if (facts.vxPaymentOptionsNeedReview) {
       warnings.push('Payment Options detected: verify the active Finance panel payments in Manager Controls.');
+    } else if (facts.vxFinanceActivePanel) {
+      warnings.push('Payment Options detected: verify the captured Finance panel payments; alternatives were not used.');
     }
     return validateSnapshot.apply(this, arguments);
   };
+  const determineDealType = globalThis.v46DetermineDealType;
+  if (typeof determineDealType !== 'function') throw new Error('Historical deal-type detector unavailable');
+  globalThis.v46DetermineDealType = function (facts) {
+    const manual = String(facts?.vxManualDealType || '').toUpperCase();
+    if (['CASH', 'FINANCE', 'LEASE'].includes(manual)) {
+      return { type: manual, reason: 'manager-selected deal type' };
+    }
+    const detected = determineDealType.call(this, facts);
+    const declared = String(facts?.declaredDealType || facts?.dealtype || facts?.dealType || facts?.transactionType || '').toUpperCase();
+    if (detected.type === 'LEASE' || detected.type === 'FINANCE' ||
+        declared === 'CASH' || facts?.vxFinanceConflicts?.length) return detected;
+    if (facts?.vxDealTypeEvidence === 'CASH') {
+      return { type: 'CASH', reason: 'explicit Cash transaction or panel heading' };
+    }
+    return detected.type === 'CASH'
+      ? { type: 'UNKNOWN', reason: 'deal type requires explicit evidence' }
+      : detected;
+  };
+  const extractDeal = globalThis.v58ExtractDeal;
+  if (typeof extractDeal !== 'function' || typeof globalThis.v58AnchoredValue !== 'function') {
+    throw new Error('Historical anchored deal-field reader unavailable');
+  }
+  globalThis.v58ExtractDeal = function (...args) {
+    const result = extractDeal.apply(this, args);
+    const facts = result.facts || (result.facts = {});
+    const lines = Array.isArray(args[2]) ? args[2] : [];
+    const table = args[3];
+    const beforeProducts = lines.filter(line => table == null || line.y < table.headerY);
+    const hasCashHeading = beforeProducts.some(line =>
+      /\\bCASH\\s+(?:TRANSACTION|PURCHASE|DEAL)\\b/i.test(line.text) ||
+      /^\\s*CASH(?:\\s*[:|])?\\s*$/i.test(line.text)
+    );
+    if (hasCashHeading) facts.vxDealTypeEvidence = 'CASH';
+    const cashAmount = globalThis.v58AnchoredValue(lines, /\\bCASH\\s+AMOUNT\\b/i, 'money');
+    if (cashAmount !== null && Number.isFinite(Number(cashAmount)) && Number(cashAmount) >= 0) {
+      facts.cashAmount = Number(cashAmount);
+    }
+    let dealNumber = null;
+    for (const line of lines) {
+      const match = String(line.text || '').match(
+        /\\bDEAL\\s+(?:NUMBER|NUM|NO\\.?|ID)\\b\\s*[:#|]?\\s*([A-Z0-9]+(?:\\s*-\\s*[A-Z0-9]+)*)/i
+      );
+      if (!match) continue;
+      const value = match[1].replace(/\\s+/g, '').toUpperCase();
+      if (value && !/^(?:DASHBOARD|STORE|CASH|FINANCE|LEASE)$/i.test(value)) {
+        dealNumber = value;
+        break;
+      }
+    }
+    if (dealNumber) facts.darwinDealNumber = dealNumber;
+    else if (/^(?:DASHBOARD|DEAL\\s+DASHBOARD)$/i.test(String(facts.darwinDealNumber || '').trim())) {
+      delete facts.darwinDealNumber;
+    }
+    return result;
+  };
+  const readProductsWithSourceColumn = globalThis.v59ReadProducts;
+  if (typeof readProductsWithSourceColumn !== 'function' ||
+      typeof globalThis.v59MoneyTokens !== 'function' ||
+      typeof globalThis.v58Median !== 'function') {
+    throw new Error('Historical product-price reader unavailable');
+  }
+  globalThis.v59ReadProducts = function (canvas, lines, table) {
+    const result = readProductsWithSourceColumn.apply(this, arguments);
+    if (!table || !Number.isFinite(table.priceLeft) || !Number.isFinite(table.priceRight)) return result;
+    const glyphs = lines.flatMap(line => line.words || [])
+      .map(word => word.y1 - word.y0).filter(value => Number.isFinite(value) && value > 0);
+    const glyph = globalThis.v58Median(glyphs) || 12;
+    const headerWords = lines.filter(line => Math.abs(line.y - table.headerY) < Math.max(14, glyph * 1.6))
+      .flatMap(line => line.words || []);
+    const sell = headerWords.find(word => /^sell(?:ing)?$/i.test(String(word.text || '').replace(/[^a-z]/gi, '')));
+    const price = sell && headerWords.find(word =>
+      /^price$/i.test(String(word.text || '').replace(/[^a-z]/gi, '')) &&
+      word.x0 >= sell.x0 && word.x0 - sell.x1 <= glyph * 4
+    );
+    if (!sell || !price) return result;
+    const originalPriceLeft = table.priceLeft;
+    const left = Math.max(table.tableStart || 0, table.priceLeft - Math.max(150, glyph * 10));
+    if (left < table.priceLeft) {
+      table.priceLeft = left;
+      table.nameRight = Math.min(table.nameRight, left - 3);
+      if (table.cells?.price) table.cells.price.left = Math.min(table.cells.price.left, left);
+    }
+    const rows = lines.filter(row => row.y >= table.firstY && row.y < table.bottomY);
+    for (const product of result.products) {
+      const row = rows.find(item => item.y === product.v59SourceY);
+      if (!row) continue;
+      const words = row.words.filter(word => !word.wholeLine &&
+        word.x0 >= table.priceLeft && word.x1 > originalPriceLeft && word.x1 <= table.priceRight);
+      if (product.vxUncertainSellPriceText || words.some(word =>
+        /^\\$\\d[\\d,]*$/.test(word.text) && /[1-9]/.test(word.text))) continue;
+      const tokens = globalThis.v59MoneyTokens(words);
+      if (tokens.length !== 1) continue;
+      const value = tokens[0];
+      if (product.price !== value) {
+        product.price = value;
+        product.vxCapturedSellPrice = value;
+        product.vxCapturedSellPriceSource = 'Darwin Sell Price column';
+      }
+      product.v59PriceUncertain = false;
+    }
+    return result;
+  };
+  const originalCashPricing = globalThis.v38Pricing;
+  if (typeof originalCashPricing !== 'function') throw new Error('Historical package pricing unavailable');
+  const cashProtectionPricing = tier => {
+    const products = (v38Packages[tier || v38TierActive] || []).map(v38Find)
+      .filter(product => product && !v38Ineligible(product));
+    const pricesKnown = products.every(product => product.price !== null && product.price !== undefined && String(product.price).trim() !== '' &&
+      Number.isFinite(Number(product.price)) && Number(product.price) >= 0);
+    const sum = pricesKnown ? products.reduce((total, product) => total + Number(product.price), 0) : null;
+    return {
+      label: 'Cash protection amount',
+      value: sum === null ? 'Price to verify' : v38Money(sum),
+      info: 'Selected cash-protection sell prices only; taxes and fees require a verified quote.',
+      sum,
+    };
+  };
+  globalThis.v38Pricing = function (tier, ...args) {
+    if (String(state.form?.dealtype || '').toUpperCase() === 'CASH') return cashProtectionPricing(tier);
+    return originalCashPricing.call(this, tier, ...args);
+  };
+  const originalSetStructure = globalThis.v38SetStructure;
+  if (typeof originalSetStructure !== 'function') throw new Error('Historical Manager deal-type control unavailable');
+  globalThis.v38SetStructure = function (key, value, ...args) {
+    const result = originalSetStructure.call(this, key, value, ...args);
+    const manual = String(value || '').toUpperCase();
+    if (key === 'dealtype' && ['CASH', 'FINANCE', 'LEASE'].includes(manual)) {
+      v34Deal.facts = v34Deal.facts || {};
+      v34Deal.facts.vxManualDealType = manual;
+      state.form.dealtype = manual;
+      globalThis.VXDealSession?.mark?.('dealtype', manual);
+      if (typeof globalThis.v38Update === 'function') globalThis.v38Update();
+    }
+    return result;
+  };
+  const originalMenuRender = globalThis.v38RenderMenu;
+  if (typeof originalMenuRender !== 'function') throw new Error('Historical customer menu renderer unavailable');
+  const originalAutoBuild = globalThis.v38AutoBuild;
+  if (typeof originalAutoBuild !== 'function') throw new Error('Historical package builder unavailable');
+  globalThis.v38AutoBuild = function (keepSelected = false, ...args) {
+    const facts = v34Deal.facts || {};
+    if (facts.vxDealTypeEvidence === 'CASH' && facts.vxCashPackagesInitialized && !keepSelected) return;
+    return originalAutoBuild.call(this, keepSelected, ...args);
+  };
+  globalThis.v38RenderMenu = function (...args) {
+    const facts = v34Deal.facts || {};
+    let shouldSeedCashPackages = false;
+    if (/Darwin full-screen OCR/i.test(v34Deal.source || '')) {
+      const manual = String(facts.vxManualDealType || '').toUpperCase();
+      const detected = ['CASH', 'FINANCE', 'LEASE'].includes(manual)
+        ? { type: manual }
+        : globalThis.v46DetermineDealType(facts);
+      state.form.dealtype = detected.type;
+      shouldSeedCashPackages = facts.vxDealTypeEvidence === 'CASH' &&
+        !v59QC.last?.sameDeal && !facts.vxCashPackagesInitialized;
+    }
+    let result = originalMenuRender.apply(this, args);
+    if (shouldSeedCashPackages) {
+      const selected = v34Deal.products.filter(product =>
+        product.source === 'Darwin screenshot' &&
+        product.v59DarwinStatus === 'accepted' &&
+        !product.v38Blocked && !product.deleted &&
+        v38EligibleForDeal(product)
+      ).map(product => product.id);
+      for (const tier of V38_TIERS) v38Packages[tier] = [...selected];
+      facts.vxCashPackagesInitialized = true;
+      v38TierActive = 'premium';
+      v38ApplyActive();
+      result = originalMenuRender.apply(this, args);
+    }
+    if (String(state.form?.dealtype || '').toUpperCase() !== 'CASH') return result;
+    const menu = document.getElementById('v34Menu');
+    for (const tier of V38_TIERS) {
+      const card = menu?.querySelector('.v38-tier[data-v38-target="' + tier + '"]');
+      const panel = card?.querySelector('.v43-tier-payment');
+      if (!panel) continue;
+      const pricing = cashProtectionPricing(tier);
+      const label = panel.querySelector('.v43-payment-label');
+      const value = panel.querySelector('.v43-payment-value');
+      const qualifier = panel.querySelector('.v43-payment-qualifier');
+      if (label) label.textContent = pricing.label;
+      if (value) value.textContent = pricing.value;
+      if (qualifier) qualifier.textContent =
+        (tier === v38TierActive ? 'Selected package' : 'Click to compare') +
+        ' · product sell prices before taxes and fees';
+      panel.setAttribute('aria-label', 'Select ' + V38_TITLES[tier] + ' package; ' +
+        pricing.label + ': ' + pricing.value);
+    }
+    const quote = cashProtectionPricing(v38TierActive);
+    const mode = document.getElementById('v34PayMode');
+    const amount = document.getElementById('v34HeroPrice');
+    const subtitle = document.getElementById('v34HeroSub');
+    const note = document.getElementById('v34PricingNote');
+    if (mode) mode.textContent = quote.label;
+    if (amount) amount.textContent = quote.value;
+    if (subtitle) subtitle.textContent = 'Selected product sell prices before applicable taxes; no monthly payment applies.';
+    if (note) note.textContent = 'Cash purchase: only selected product sell prices are shown. Taxes, fees and out-the-door figures need a verified quote.';
+    return result;
+  };
+  const originalFullRead = globalThis.v34ReadFullScreenshot;
+  if (typeof originalFullRead !== 'function') throw new Error('Historical full-screen import handler unavailable');
+  const finalizeImportedDeal = async function (...args) {
+    const priorManualType = String(v34Deal.facts?.vxManualDealType || '').toUpperCase();
+    const result = await originalFullRead.apply(this, args);
+    if (v34Deal.source !== 'Darwin full-screen OCR · spatial V59') return result;
+    if (v59QC.last?.sameDeal && ['CASH', 'FINANCE', 'LEASE'].includes(priorManualType)) {
+      v34Deal.facts.vxManualDealType = priorManualType;
+    }
+    const detected = globalThis.v46DetermineDealType(v34Deal.facts || {});
+    state.form.dealtype = detected.type;
+    globalThis.v38RenderMenu();
+    if (typeof globalThis.v38RenderManager === 'function') globalThis.v38RenderManager();
+    if (v59QC.last) v59QC.last.vxCashImportReady = true;
+    apply();
+    return result;
+  };
+  globalThis.v34ReadFullScreenshot = finalizeImportedDeal;
+  globalThis.v59ReadFullScreenshot = finalizeImportedDeal;
   apply();
 })();
 </script>`;
@@ -657,6 +975,10 @@ async function v20ImageForOCR(file){
     'const right=Math.min(canvas.width,Math.ceil(Math.max(...known.map(w=>w.x1))+glyph));',
     'const right=Math.min(canvas.width,Math.floor(table.priceRight),Math.ceil(Math.max(...known.map(w=>w.x1))+glyph));',
     'OCR price retry boundary');
+  result = replaceOnce(result,
+    'const missing=body.filter(row=>v59MoneyTokens(sell(row)).length!==1&&',
+    "const missing=body.filter(row=>(v59MoneyTokens(sell(row)).length!==1||sell(row).some(w=>/^\\$\\d[\\d,]*$/.test(w.text)&&/[1-9]/.test(w.text)))&&",
+    'OCR ambiguous integer price retry');
   result = replaceOnce(result,
     "const replacements=new Map();\n try{\n  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});",
     "const replacements=new Map();let vxNativeBitmap=null;\n try{\n  if(canvas.vxNativeFile)vxNativeBitmap=await vxDecodeScreenshot(canvas.vxNativeFile);\n  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});",
@@ -901,6 +1223,30 @@ body.vx-presentation-proposal svg.vx-shared-header-art [data-vx-presentation-hea
     "      } else { figure.remove(); }\n    };\n    img.src = approved || item.src;",
     'failed model photo fallback');
   }
+  result = replaceOnce(result,
+    '  if(saved&&saved!==selected){',
+    "  if(saved&&saved!==selected&&(!/Darwin screenshot/i.test(String(selected.source||''))||v59QC.last?.sameDeal)){",
+    'OneCare same-deal option carry');
+  result = replaceOnce(result,
+    '  if(draft)carry(draft,selected);',
+    "  if(draft&&(!/Darwin screenshot/i.test(String(selected.source||''))||v59QC.last?.sameDeal))carry(draft,selected);",
+    'OneCare same-deal draft carry');
+  result = replaceOnce(result,
+    "    if (kind === 'onecare') { configuredCare(p); return p; }",
+    `    if (kind === 'onecare') {
+      if (/darwin/i.test(String(p.source || '')) && !p.vxOneCarePlaceholder) return p;
+      configuredCare(p); return p;
+    }`,
+    'Darwin OneCare price provenance');
+  result = replaceOnce(result,
+    "  const choice=initialize(selected);\n  selected.name='1Care';selected.category='other';",
+    `  const sourceOffer=/Darwin screenshot/i.test(String(selected.source||''));
+  const existingChoice=hasChoice(selected)&&selected.vxOneCareOffer.touched;
+  const sourceChoice={version:1,tiers:selected.v59DarwinStatus==='accepted'?[...V38_TIERS]:[],touched:false};
+  const choice=sourceOffer?(existingChoice?cloneChoice(selected):sourceChoice):initialize(selected);
+  if(sourceOffer)selected.vxOneCareOffer=choice;
+  else{selected.name='1Care';selected.category='other';}`,
+    'OneCare source selection');
   const end = result.lastIndexOf('</body>');
   if (end < 0) throw new Error('Historical candidate: missing document body end.');
   return result.slice(0, end) + managerPolish + '\n' + result.slice(end);
