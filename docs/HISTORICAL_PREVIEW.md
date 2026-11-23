@@ -29,11 +29,13 @@ details are collapsed. Unexpected customer standby messages are replaced with
 a neutral message and reported to staff; this does not verify every possible
 presentation error path. These changes apply only to this historical candidate.
 
-For the historical candidate only, the missing scenic photograph is replaced by
-inline silver mountains and a light satin footer; red customer accents and the
-existing slide and camera geometry remain. The original photograph is still
-missing, and the reported green blur was not reproduced in the local fictional
-opening slide. This is not an approved replacement for v49 artwork.
+The historical candidate preserves the original presentation artwork references
+by default. A separate, unapproved visual proposal substitutes inline silver
+mountains and a light satin footer, red accents, and a missing-photo label. It is
+enabled only by `prepareCandidate(html, { presentationProposal: true })` in
+isolated tests; the preview and static build do not enable it. The original
+photograph is still missing, and the reported green blur was not reproduced in
+the local fictional opening slide. No visual replacement is approved.
 
 The existing historical VIN identity flow is additionally gated by the same
 check-digit validation used by its screenshot reader. An invalid captured VIN
@@ -42,9 +44,14 @@ result. The existing decoder remains blocked by offline CSP; its success and
 failure tests use mocked responses, not a live service. The historical photo
 resolver refers to a missing `/app/vehicle-media` backend, and rights and
 privacy authorization for automatic image sources have not been established.
-The candidate retains exact-model local overrides and shows a neutral label when
-an image is unavailable. Do not send VINs to a service or publish historical
-photos without the required authorization and licensing review.
+The optional visual proposal retains exact-model local overrides and shows a
+neutral label when an image is unavailable. Do not send VINs to a service or
+publish historical photos without the required authorization and licensing
+review.
+
+Import warnings stored with a historical deal remain visible in the compact
+staff review summary after navigation and recall. They are not marked resolved
+by showing them; customer separation has only been checked on the tested paths.
 
 The HTML ZIP does not contain `/iphone-app.js`, `/manager-review.js`,
 `/iphone-app.css`, `/manifest.webmanifest`, or `/icons/vinoryx-180.png`.

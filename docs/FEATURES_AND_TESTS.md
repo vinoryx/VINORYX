@@ -13,6 +13,28 @@ session, so its contents, exact wording and source build could not be inspected
 or independently reproduced. The rows below cover those reported areas; they
 are not a claim that every element of the unseen screenshot has been inventoried.
 
+## Prioritized delivery checklist
+
+The owner authorized building forward from reviewed available source without
+waiting for Site v49. The local historical export is incomplete and contains
+unreviewed private information; it is not safe to publish or treat as verified
+parity. **Working** below means only the specifically stated local test, not
+production. Use fictional data such as `TEST-A`, `TEST-B`, and the amounts in
+the reproduction table; never use real deals for acceptance.
+
+| Priority | Component | Status / next evidence required |
+|---|---|---|
+| 0 | Server-side sign-in and deal privacy | **BLOCKED**: no tracked identity provider, sessions, authorization API or database. Choose an authorized provider, verify server-side denial by default and separate synthetic staging data; never rely on hidden UI. |
+| 0 | Owner Admin Hub and invitations | **BLOCKED**: no authoritative roles or membership backend. Provision the owner through the provider's secure console, then test owner-only invitation, approval, suspension and member isolation; do not modify live accounts. |
+| 0 | Safe website and deployment | **BLOCKED**: no privacy-reviewed tracked website or application build, Vercel CLI or project link. Independently verify preview protection, public routes and absence of private data before publishing; do not deploy the historical export. |
+| 1 | Manager and manual deal entry | **WORKING locally, limited**: fictional manual entry, product selection and presentation launch passed in the historical candidate; broader native and hosted behavior **UNTESTED**. |
+| 1 | Darwin OCR and failure recovery | **WORKING locally, limited**: earlier synthetic OCR passed; an unavailable OCR engine preserves the current fictional deal. Real Darwin accuracy, hardware clipboard, original stall and hosted assets **BLOCKED/UNTESTED**. |
+| 1 | Finance and products | **UNTESTED for release**: synthetic quote and Sell Price safeguards are not full finance, tax, SPP, coverage or product certification. Preserve captured values and review the penny discrepancy described below. |
+| 1 | Customer presentation and controls | **WORKING locally, limited**: fictional launch and next control passed; tested warnings were staff-only. Other slides, physical layouts, approved assets and all error paths remain **UNTESTED/BLOCKED**. |
+| 1 | Save, recall and deal switching | **WORKING locally, limited**: fictional browser-local save/recall, warning retention and deal switching passed. Server persistence, cross-account isolation and durable restore are **BLOCKED**. |
+| 2 | Queue Alert | **UNTESTED for release**: prior browser simulations passed; capture permissions, physical devices, PC/phone delivery and background continuity remain unverified. |
+| 2 | Security and backup | **BLOCKED**: no server-side access controls or protected synthetic database to test. Configured-pattern preflight is not a security audit; separately test backup restoration and access revocation before real data. |
+
 ## Reproduction and outstanding verification
 
 Use only a private local historical preview and fictional data. For native v49
@@ -36,7 +58,7 @@ recovered. Never enter real customer, staff, store or payment information.
 | Warranty, CPO, AS-IS and coverage | **BLOCKED v49; UNTESTED full terms** | For fictional new, used, CPO and AS-IS vehicles, verify authoritative VIN-specific coverage, exclusions, deductibles, term/mileage and paired arrows. Historical Ram defaults explicitly require staff verification. |
 | Customer deck, assets and layout | **BLOCKED**; historical mountain asset absent | Inspect approved Group 1 logos, mountain/vehicle artwork, timeline, reveal order and camera-safe area at 1920x1080 and 1366x768; physical TV and Zoom require device checks. |
 | Reported green-blurred customer background | **UNREPRODUCED / cause unconfirmed**; historical before image was white/silver, not green | Open a fictional 2023 Toyota Camry welcome slide in the historical candidate. The original scenic image is missing; that fact alone does not establish a cause for the reported green blur. Repeat on the actual affected build and display with an owner-supplied fictional fixture. |
-| Historical customer scenic fallback | **PASS, isolated headless Chromium**; **BLOCKED v49 / owner visual approval** | Compare the fictional before/after welcome screenshots. The historical candidate uses inline silver mountain silhouettes, white/satin gradients and red accents; verify other slides, reveal animations and the bottom-right camera-safe area on the actual source and devices. |
+| Historical customer scenic fallback | **PASS, isolated opt-in proposal only**; **BLOCKED owner visual approval / v49** | The default candidate retains the original artwork references. Compare the fictional before/after welcome screenshots for the separately opted-in silver mountains, white/satin gradients and red accents; verify other slides, reveal animations and the bottom-right camera-safe area before approval. |
 | VIN validation and model mismatch | **PASS mocked historical paths; BLOCKED live decoding / v49** | Feed captured 2003 Honda Civic with fictional-format VIN `1HGCM82633A004352`, mock a 2003 Honda Accord response and check Manager mismatch plus form, facts and customer view. A changed check digit must be rejected before lookup or applying raw captured details. No VIN is sent externally by these tests. |
 | VIN failure, manual correction and deal switch | **PASS mocked historical paths; BLOCKED live decoding / v49** | Make the mock decoder fail; retain the captured Civic and show staff that lookup is unconfirmed. Delay a response, start a new deal and decode another fictional VIN; the old result must not alter it. Save `Civic Coupe` while a decode is pending and verify the manual value survives. |
 | Vehicle photo and overrides | **PASS local fallback / exact-model override; BLOCKED authorized automatic imagery** | Use fictional 2023 Toyota Camry with no image and check the neutral unavailable label; add a generated local PNG, then change model to Corolla and verify the Camry image is not reused. A broken image must return to the fallback. The historical `/app/vehicle-media` backend, image license and privacy authorization are unavailable; do not send VINs or assume embedded images are licensed. |

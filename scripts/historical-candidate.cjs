@@ -79,6 +79,15 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       warning.setAttribute('role', 'status');
       reviewDetails.append(warning);
     }
+    let importReview = doc.getElementById('vxHistoricalImportReview');
+    if (!importReview) {
+      importReview = doc.createElement('aside');
+      importReview.id = 'vxHistoricalImportReview';
+      importReview.setAttribute('role', 'status');
+      reviewDetails.append(importReview);
+    }
+    importReview.hidden = v34Deal.warnings.length === 0;
+    importReview.textContent = v34Deal.warnings.join(' ');
     const facts = v34Deal.facts || {};
     let optionsWarning = doc.getElementById('vxHistoricalPaymentOptionsReview');
     if (!optionsWarning) {
@@ -242,7 +251,7 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       ' Verify VIN, model, powertrain, original ownership, purchase channel, in-service date and mileage with the manufacturer.' +
       ' The customer presentation may still show unverified defaults.';
     const pending = [
-      [optionsWarning, 'payment options'], [warning, 'payment difference'],
+      [importReview, 'import warnings'], [optionsWarning, 'payment options'], [warning, 'payment difference'],
       [productTotal, 'product total and selection'], [ramWarning, 'warranty'],
     ].filter(([item]) => !item.hidden).map(([, label]) => label);
     reviewDetails.hidden = pending.length === 0;
@@ -494,7 +503,7 @@ function replaceOnce(text, before, after, label) {
   return text.slice(0, first) + after + text.slice(first + before.length);
 }
 
-function prepareCandidate(html) {
+function prepareCandidate(html, { presentationProposal = false } = {}) {
   const pattern = /(\/\* Embedded Queue Alert build [^*]+\*\/[\s\S]*?const encoded=')([^']+)(')/g;
   const matches = [...html.matchAll(pattern)];
   if (matches.length !== 1) throw new Error('Historical candidate: expected one embedded Queue payload.');
@@ -703,35 +712,36 @@ async function v20ImageForOCR(file){
     "    const incoming = {...rawFields}, vin = vinText(incoming.vin || (globalThis.VXDealSession?.captureChoice === 'same' ? currentVIN() : ''));\n    const evidence = pendingCapture?.evidence?.vin === vin",
     "    const incoming = {...rawFields}, vin = vinText(incoming.vin || (globalThis.VXDealSession?.captureChoice === 'same' ? currentVIN() : ''));\n    if (vinText(incoming.vin) && !validVIN(vin)) throw new Error('Check the captured VIN and its check digit before applying the vehicle details.');\n    const evidence = pendingCapture?.evidence?.vin === vin",
     'captured VIN validation');
-  result = replaceOnce(result,
+  if (presentationProposal) {
+    result = replaceOnce(result,
     "    // One static, same-origin photograph is shared by every slide and the menu.\n    // The native silver base remains a fallback if the asset is unavailable.",
     "    // Use a self-contained silver landscape; the original scenic asset is unavailable.",
     'customer scenic description');
-  result = replaceOnce(result,
+    result = replaceOnce(result,
     "    surface.appendChild(element('image',{href:'/presentation/mountain-stage-r51025.webp',x:0,y:0,width:1600,height:900,preserveAspectRatio:'xMidYMid slice','data-vx-scenic-background':'mountain-stage'}));",
     `    const mountains=element('g',{'data-vx-scenic-background':'silver-mountains'});
     mountains.appendChild(element('path',{d:'M0 640L190 448L310 555L500 325L700 552L880 380L1080 576L1260 410L1600 650V900H0Z',fill:'#b9c5ce',opacity:.23}));
     mountains.appendChild(element('path',{d:'M0 700L220 555L400 670L600 482L790 672L1000 500L1190 676L1390 536L1600 685V900H0Z',fill:'#d5dde3',opacity:.36}));
     surface.appendChild(mountains);`,
     'customer scenic fallback');
-  result = replaceOnce(result,
+    result = replaceOnce(result,
     "    gradient(defs,'vx-scene-footer-shade',[[0,'#08121c',0],[1,'#08121c',.66]]);",
     "    gradient(defs,'vx-scene-footer-shade',[[0,'#f8fafc',0],[1,'#bdc9d2',.36]]);",
     'customer satin footer');
-  result = replaceOnce(result,
+    result = replaceOnce(result,
     "    gradient(defs,'vx-blue-edge',[[0,'#1785ff'],[.5,'#63d7ff'],[1,'#008dff']],{x1:0,y1:0,x2:1,y2:0});",
     "    gradient(defs,'vx-blue-edge',[[0,'#a81028'],[.5,'#ed3651'],[1,'#be1730']],{x1:0,y1:0,x2:1,y2:0});",
     'customer red accents');
-  result = replaceOnce(result,
+    result = replaceOnce(result,
     "  background:linear-gradient(180deg,#f8fafcf7,#f7f9fbf0 38%,#f4f7fae3 65%,#edf1f4cf),url('/presentation/mountain-stage-r51025.webp') center/cover no-repeat,#eff3f7!important;",
     "  background:linear-gradient(180deg,#fff,#f8fafb 55%,#e8eef2)!important;",
     'customer menu missing scenic asset');
-  result = replaceOnce(result,
+    result = replaceOnce(result,
     "    if (!approved && !item) return;\n    const figure = document.createElement('figure');",
     `    if (!approved && !item) { showUnavailable(frame); return; }
     const figure = document.createElement('figure');`,
     'missing model photo fallback');
-  result = replaceOnce(result,
+    result = replaceOnce(result,
     "  function show(frame, step, vehicle) {\n    const previous = frame.querySelector('.vx-model-photo');",
     `  function showUnavailable(frame) {
     const figure = document.createElement('figure');
@@ -746,10 +756,11 @@ async function v20ImageForOCR(file){
   function show(frame, step, vehicle) {
     const previous = frame.querySelector('.vx-model-photo');`,
     'model photo fallback renderer');
-  result = replaceOnce(result,
+    result = replaceOnce(result,
     "      } else {\n        figure.remove();\n      }\n    };\n    img.src = approved || item.src;",
     "      } else {\n        figure.remove();\n        if (frame.isConnected && liveState.steps?.[liveState.index] === step && modelKey(liveState.f) === key) showUnavailable(frame);\n      }\n    };\n    img.src = approved || item.src;",
     'failed model photo fallback');
+  }
   const end = result.lastIndexOf('</body>');
   if (end < 0) throw new Error('Historical candidate: missing document body end.');
   return result.slice(0, end) + managerPolish + '\n' + result.slice(end);

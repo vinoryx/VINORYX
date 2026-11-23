@@ -7,10 +7,10 @@ const { chromium } = require('playwright');
 const { prepareHtml, csp } = require('../scripts/recovery-preview.cjs');
 const { prepareCandidate } = require('../scripts/historical-candidate.cjs');
 
-async function openReference(browser, candidate = true) {
+async function openReference(browser, candidate = true, { presentationProposal = false } = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const baseline = prepareHtml();
-  const html = candidate ? prepareCandidate(baseline) : baseline;
+  const html = candidate ? prepareCandidate(baseline, { presentationProposal }) : baseline;
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://vinoryx.invalid' && url.pathname === '/candidate') {
@@ -27,10 +27,27 @@ async function openReference(browser, candidate = true) {
   return { context, page, manager };
 }
 
-test('historical customer cover uses scenic fallback and labels missing photo', async () => {
+test('default historical customer cover preserves the original scenic reference', async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     const { context, page, manager } = await openReference(browser);
+    await page.evaluate(() => v41SetContact('customer', 'Fictional Customer'));
+    const popupPromise = page.waitForEvent('popup');
+    await manager.getByRole('button', { name: 'Launch presentation', exact: true }).click();
+    const customer = await popupPromise;
+    await customer.waitForFunction(() => document.querySelector('[data-vx-scenic-background="mountain-stage"]'));
+    assert.equal(await customer.locator('[data-vx-scenic-background="silver-mountains"]').count(), 0);
+    assert.equal(await customer.locator('[data-vx-photo-unavailable]').count(), 0);
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+test('proposed historical customer cover uses scenic fallback and labels missing photo', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page, manager } = await openReference(browser, true, { presentationProposal: true });
     await page.evaluate(() => {
       v41SetContact('manager', 'Fictional Manager');
       v41SetContact('customer', 'Fictional Customer');
@@ -188,7 +205,7 @@ test('delayed decode cannot overwrite a different vehicle or a manual correction
 test('manual model photo remains scoped to exact vehicle identity', async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    const { context, page, manager } = await openReference(browser);
+    const { context, page, manager } = await openReference(browser, true, { presentationProposal: true });
     await page.evaluate(() => {
       v41SetContact('customer', 'Fictional Customer');
       VXVinIdentity.saveManual({ year: '2023', make: 'Toyota', model: 'Camry', trim: '' });
@@ -212,6 +229,115 @@ test('manual model photo remains scoped to exact vehicle identity', async () => 
     await page.waitForFunction(() => document.querySelector('#liveSlideFrame [data-vx-photo-unavailable]'));
     await customer.waitForSelector('[data-vx-photo-unavailable]');
     assert.equal(await customer.locator('.vx-model-photo img[src^="data:image/png"]').count(), 0);
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+test('fictional manual deal survives failed import, presentation, save and deal switch', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page, manager } = await openReference(browser);
+    const name = manager.getByRole('textbox', { name: 'Buyer / customer name' });
+    const number = manager.locator('#v49DealNumber');
+    const premium = manager.getByRole('checkbox', { name: 'Include Vehicle Service Contract / ESC in Premium' });
+    await manager.locator('#vxNewDeal').click();
+    await name.fill('Fictional Customer A');
+    for (const [field, value] of [['year', '2023'], ['make', 'Toyota'], ['model', 'Camry']]) {
+      await manager.locator(`[data-vx-vehicle-field="${field}"]`).fill(value);
+    }
+    await number.focus();
+    await page.waitForTimeout(300);
+    for (const [field, value] of [['term', '72'], ['apr', '5.75'], ['basePayment', '620.71']]) {
+      await manager.locator(`[data-v38-struct="${field}"]`).fill(value);
+    }
+    await premium.setChecked(true);
+    const popupPromise = page.waitForEvent('popup');
+    await manager.getByRole('button', { name: 'Launch presentation', exact: true }).click();
+    const customer = await popupPromise;
+    await customer.waitForFunction(() => document.body.textContent.includes('Fictional Customer A') && document.body.textContent.includes('Camry'));
+
+    const png = await manager.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 500; canvas.height = 200;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000'; ctx.font = '22px Arial'; ctx.fillText('Fictional Customer A', 15, 60);
+      return canvas.toDataURL('image/png').split(',')[1];
+    });
+    await manager.locator('#vxManagerScreenshotFile').setInputFiles({
+      name: 'fictional.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64'),
+    });
+    await manager.waitForFunction(() => document.querySelector('#v41ManagerMessage').textContent.includes('Screenshot not applied: The secure OCR engine could not load'));
+    assert.equal(await name.inputValue(), 'Fictional Customer A');
+    assert.equal(await manager.locator('[data-v38-struct="basePayment"]').inputValue(), '620.71');
+    assert.equal(await premium.isChecked(), true);
+    assert.doesNotMatch(await customer.locator('body').innerText(), /OCR engine|Screenshot not applied/i);
+    const slideBefore = await page.evaluate(() => liveState.index);
+    await manager.locator('#v39Next').scrollIntoViewIfNeeded();
+    await manager.locator('#v39Next').click();
+    assert.ok(await page.evaluate(() => liveState.index) > slideBefore);
+    await number.fill('TEST-A');
+    await manager.getByRole('button', { name: 'Save deal', exact: true }).click();
+    assert.match(await manager.locator('#v49DealStatus').textContent(), /Saved.*#TEST-A/);
+    await manager.locator('#vxNewDeal').click();
+    await customer.waitForFunction(() => !document.body.textContent.includes('Fictional Customer A'), null, { timeout: 10000 });
+    await name.fill('Fictional Customer B');
+    await number.fill('TEST-B');
+    await manager.getByRole('button', { name: 'Save deal', exact: true }).click();
+    await number.fill('TEST-A');
+    await manager.getByRole('button', { name: 'Recall #', exact: true }).click();
+    await manager.waitForFunction(() => document.querySelector('#v49DealStatus').textContent.includes('Recalled') && document.querySelector('#v49DealStatus').textContent.includes('#TEST-A'));
+    assert.equal(await name.inputValue(), 'Fictional Customer A');
+    assert.equal(await manager.locator('[data-vx-vehicle-field="model"]').inputValue(), 'Camry');
+    assert.equal(await manager.locator('[data-v38-struct="basePayment"]').inputValue(), '620.71');
+    assert.equal(await premium.isChecked(), true);
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+test('imported safety warnings remain available to staff without technical text in customer view', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page, manager } = await openReference(browser);
+    await page.evaluate(() => {
+      v41SetContact('customer', 'Fictional Customer');
+      v34Deal.warnings = ['Conflicting financial readings: payment. Check the source before quoting.',
+        'Unverified product names or prices require manager review.'];
+      v34Deal.facts.vxFinanceConflicts = ['payment'];
+      v34RenderMenu();
+      v52RenderManagerAudit();
+    });
+    const popupPromise = page.waitForEvent('popup');
+    await manager.getByRole('button', { name: 'Launch presentation', exact: true }).click();
+    const customer = await popupPromise;
+    await manager.locator('#v38ShowMenu').click();
+    await customer.waitForFunction(() => document.querySelector('#v34Menu:not([hidden])'));
+    assert.doesNotMatch(await customer.locator('body').innerText(), /Conflicting financial readings|Unverified product names or prices/i);
+    const review = manager.locator('#vxHistoricalReviewDetails');
+    assert.match(await review.locator('summary').innerText(), /import warnings/i);
+    await review.locator('summary').click();
+    assert.match(await review.innerText(), /Conflicting financial readings: payment/);
+    assert.match(await review.innerText(), /Unverified product names or prices/);
+    assert.deepEqual(await page.evaluate(() => v34Deal.facts.vxFinanceConflicts), ['payment']);
+    const number = manager.locator('#v49DealNumber');
+    await number.fill('TEST-WARNINGS');
+    await manager.getByRole('button', { name: 'Save deal', exact: true }).click();
+    assert.match(await manager.locator('#v49DealStatus').textContent(), /Saved.*#TEST-WARNINGS/);
+    await manager.locator('#vxNewDeal').click();
+    await manager.waitForFunction(() => !document.querySelector('#vxHistoricalImportReview') ||
+      document.querySelector('#vxHistoricalImportReview').hidden);
+    await number.fill('TEST-WARNINGS');
+    await manager.getByRole('button', { name: 'Recall #', exact: true }).click();
+    await manager.waitForFunction(() => document.querySelector('#v49DealStatus').textContent.includes('Recalled'));
+    await manager.waitForFunction(() => document.querySelector('#vxHistoricalImportReview') &&
+      !document.querySelector('#vxHistoricalImportReview').hidden);
+    assert.match(await review.locator('summary').innerText(), /import warnings/i);
+    assert.match(await review.locator('#vxHistoricalImportReview').textContent(), /Conflicting financial readings: payment/);
+    assert.deepEqual(await page.evaluate(() => v34Deal.facts.vxFinanceConflicts), ['payment']);
     await context.close();
   } finally {
     await browser.close();
