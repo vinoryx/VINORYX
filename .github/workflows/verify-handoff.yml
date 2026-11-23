@@ -1,6 +1,14 @@
 name: VINORYX low-cost verification
 on:
   pull_request:
+  push:
+    branches:
+      - "feature/**"
+      - "fix/**"
+      - "verify/**"
+      - "docs/**"
+      - "ux/**"
+      - "import/**"
   workflow_dispatch:
 permissions:
   contents: read
