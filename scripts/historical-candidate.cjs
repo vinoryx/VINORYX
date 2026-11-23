@@ -6,6 +6,30 @@ const queueHash = '032b580a1bda01a2e7ed0bca0ccf30c3015905e2ade1fb3ef7a649ed491f7
 
 const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
 (() => {
+  const validVin = value => /^[A-HJ-NPR-Z0-9]{17}$/i.test(String(value || '').trim());
+  const focusCaptureField = (doc, key) => {
+    if (key === 'store') {
+      const input = doc.getElementById('vxQuickStoreSearch');
+      if (!input) return false;
+      input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      input.focus({ preventScroll: true });
+      return true;
+    }
+    const field = { customer: 'customer', vehicle: 'vin', finance: 'basePayment' }[key];
+    if (field && globalThis.V59CleanupChecker?.focus(field)) return true;
+    if (key === 'products') {
+      const rows = (v34Deal.products || []).filter(product => /darwin/i.test(product.source || ''));
+      const product = rows.find(item => item.price === null || item.price === undefined || item.price === '') || rows[0];
+      if (!product) return false;
+      if (globalThis.V59CleanupChecker?.focus('price', { productId: product.id })) return true;
+      const escapedId = doc.defaultView.CSS.escape(String(product.id));
+      const input = doc.querySelector('[data-v38-id="' + escapedId + '"][data-v38-edit="price"]');
+      input?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      input?.focus({ preventScroll: true });
+      return !!input;
+    }
+    return false;
+  };
   const apply = () => {
     const doc = typeof v38Manager !== 'undefined' && v38Manager && !v38Manager.closed ? v38Manager.document : null;
     if (!doc?.head) return;
@@ -24,9 +48,13 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       #vxHistoricalCaptureStatus[hidden] { display: none !important; }
       #vxHistoricalCaptureStatus .vx-capture-title { color: #176da8; letter-spacing: .04em; }
       #vxHistoricalCaptureStatus .vx-capture-grid { display: flex; flex-wrap: wrap; gap: 5px 8px; }
-      #vxHistoricalCaptureStatus .vx-capture-item { display: inline-flex; gap: 5px; padding: 2px 6px; border: 1px solid #c5d0dc; border-radius: 4px; background: #fff; }
-      #vxHistoricalCaptureStatus [data-capture-state="captured"] .vx-capture-state { color: #176344; }
+      #vxHistoricalCaptureStatus .vx-capture-item { display: grid; grid-template-columns:auto auto; gap: 2px 6px; padding: 3px 7px; border: 1px solid #c5d0dc; border-radius: 4px; background: #fff; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+      #vxHistoricalCaptureStatus .vx-capture-item:hover,#vxHistoricalCaptureStatus .vx-capture-item:focus-visible { outline: 2px solid #1688d4; outline-offset: 1px; }
+      #vxHistoricalCaptureStatus .vx-capture-detail { grid-column: 1/-1; color: #40546a; font-size: 11px; font-weight: 500; }
+      #vxHistoricalCaptureStatus [data-capture-state="verified"] .vx-capture-state { color: #176344; }
+      #vxHistoricalCaptureStatus [data-capture-state="manual"] .vx-capture-state { color: #176da8; }
       #vxHistoricalCaptureStatus [data-capture-state="review"] .vx-capture-state { color: #805a0a; }
+      #vxHistoricalCaptureStatus [data-capture-state="missing"] .vx-capture-state { color: #8a3d35; }
     \`;
       doc.head.append(style);
     }
@@ -82,9 +110,16 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       title.textContent = 'VINORYX | DEAL CAPTURE - OCR; VERIFY BEFORE PRESENTING';
       const grid = doc.createElement('div');
       grid.className = 'vx-capture-grid';
-      grid.setAttribute('role', 'list');
       captureStatus.append(title, grid);
       header.prepend(captureStatus);
+    }
+    const grid = captureStatus.querySelector('.vx-capture-grid');
+    if (!grid.dataset.vxCaptureActionsBound) {
+      grid.dataset.vxCaptureActionsBound = '1';
+      grid.addEventListener('click', event => {
+        const action = event.target.closest('[data-capture-key]');
+        if (action) focusCaptureField(doc, action.dataset.captureKey);
+      });
     }
     const hasCaptureData = [
       facts.customer, facts.salesperson, facts.year, facts.make, facts.model, facts.trim, facts.vin,
@@ -93,33 +128,64 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
     ].some(hasValue) || captureRows.length > 0;
     captureStatus.hidden = !hasCaptureData;
     if (hasCaptureData) {
-      const vehicleCaptured = ['year', 'make', 'model', 'trim', 'vin'].every(key => hasValue(facts[key]));
-      const financeCaptured = hasValue(facts.term) && hasValue(facts.apr) &&
+      const form = state.form || {};
+      const buyer = String(form.customer || facts.customer || '').trim();
+      const vehicleValue = key => {
+        const input = doc.querySelector('#vxUnifiedVehicle [data-vx-vehicle-field="' + key + '"]');
+        return String(input ? input.value : form[key] ?? facts[key] ?? '').trim();
+      };
+      const vin = vehicleValue('vin');
+      const customerManual = hasValue(buyer) &&
+        String(form._vxManualFields?.customer || '').trim() === buyer;
+      const vehicleManual = validVin(vin) &&
+        String(form._vxManualFields?.vin || '').trim().toUpperCase() === vin.toUpperCase();
+      const vehicleAny = ['year', 'make', 'model', 'vin'].some(key => hasValue(form[key] ?? facts[key]));
+      const vehicleComplete = /^(?:19|20)\\d{2}$/.test(vehicleValue('year')) &&
+        hasValue(vehicleValue('make')) && hasValue(vehicleValue('model')) && validVin(vin);
+      const financeAny = ['term', 'apr', 'cashDown', 'basePayment', 'payment', 'amountFinanced', 'sellingPrice', 'productTotal']
+        .some(key => hasValue(facts[key]));
+      const financeComplete = hasValue(facts.term) && hasValue(facts.apr) &&
         captured('basePayment') !== null && captured('payment') !== null;
-      const storeCaptured = ['storeName', 'storeNumber', 'storeRegion'].every(key => hasValue(facts[key]));
+      const storeId = String(globalThis.v50GetStore?.() || '').trim();
+      const storeRow = storeId && globalThis.VXStoreDirectory?.rows?.find(row => String(row.id) === storeId);
+      const storeVerified = !!storeRow && hasValue(storeRow.region || storeRow.dmsRegion);
+      const storeCaptured = !!facts.vxCapturedStoreName || hasValue(facts.storeName) || hasValue(facts.storeNumber) || hasValue(facts.storeRegion);
+      const status = (available, manual, verified = false) => verified ? 'verified' :
+        manual ? 'manual' : available ? 'review' : 'missing';
+      const statusText = value => ({ verified: 'VERIFIED', manual: 'MANUALLY CONFIRMED',
+        review: 'REVIEW REQUIRED', missing: 'NOT CAPTURED' })[value];
+      const makeEntry = (key, label, stateName, detail) => [key, label, stateName, detail];
       const entries = [
-        ['customer', 'Customer', hasValue(facts.customer), !hasValue(facts.customer) ? 'Buyer name not captured' :
-          hasValue(facts.salesperson) ? 'Buyer captured; salesperson is separate' : 'Buyer captured; verify it is not the salesperson'],
-        ['vehicle', 'Vehicle', vehicleCaptured, vehicleCaptured ? 'Identifiers captured' : 'Verify year, make, model, trim and VIN'],
-        ['finance', 'Finance', financeCaptured, financeCaptured ? 'Quote fields captured; verify against Darwin' : 'Quote fields incomplete or ambiguous'],
-        ['products', 'Products', false, captureRows.length ? captureRows.length + ' rows; confirm selected products' : 'No product rows captured'],
-        ['store', 'Store', storeCaptured, storeCaptured ? 'Store identifiers captured; verify' : 'Store details not captured'],
+        makeEntry('customer', 'Customer', status(hasValue(buyer), customerManual),
+          !hasValue(buyer) ? 'Buyer name not captured' : customerManual
+            ? 'Buyer name manually corrected; salesperson remains a separate identity'
+            : hasValue(facts.salesperson) ? 'Buyer captured; salesperson remains separate' : 'Confirm buyer is not the salesperson'),
+        makeEntry('vehicle', 'Vehicle', status(vehicleAny, vehicleManual && vehicleComplete),
+          !vehicleAny ? 'Vehicle identity not captured' : vehicleComplete
+            ? 'VIN format and core identity present; verify they match the deal' : 'Enter a matching year, make, model and valid 17-character VIN'),
+        makeEntry('finance', 'Finance', status(financeAny, false),
+          financeComplete ? 'Quoted figures captured; verify against the active Darwin quote' : 'Quote is incomplete or ambiguous; estimates are not a substitute'),
+        makeEntry('products', 'Products', status(captureRows.length > 0, false),
+          captureRows.length ? captureRows.length + ' offers; check sell prices and confirm selections separately' : 'No product rows captured'),
+        makeEntry('store', 'Store', status(storeCaptured, false, storeVerified),
+          storeVerified ? 'Matched to the store directory and region' : storeCaptured
+            ? 'Captured store needs a verified directory match' : 'Dealership not captured; search by name or store number'),
       ];
-      const grid = captureStatus.querySelector('.vx-capture-grid');
-      grid.replaceChildren(...entries.map(([key, label, isCaptured, detail]) => {
-        const item = doc.createElement('div');
+      grid.replaceChildren(...entries.map(([key, label, stateName, detail]) => {
+        const item = doc.createElement('button');
+        item.type = 'button';
         item.className = 'vx-capture-item';
         item.dataset.captureKey = key;
-        item.dataset.captureState = isCaptured ? 'captured' : 'review';
-        item.setAttribute('role', 'listitem');
-        item.setAttribute('aria-label', label + ': ' + (isCaptured ? 'captured' : 'review required') + '. ' + detail);
+        item.dataset.captureState = stateName;
+        item.setAttribute('aria-label', label + ': ' + statusText(stateName) + '. ' + detail);
         const name = doc.createElement('span');
         name.textContent = label;
         const state = doc.createElement('span');
         state.className = 'vx-capture-state';
-        state.textContent = isCaptured ? 'CAPTURED' : 'REVIEW';
+        state.textContent = statusText(stateName);
         item.append(name, state);
         const note = doc.createElement('span');
+        note.className = 'vx-capture-detail';
         note.textContent = detail;
         item.append(note);
         return item;
@@ -153,6 +219,14 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       'Needs warranty verification: basic and powertrain coverage differ; historical Ram defaults may be wrong.' + extension +
       ' Verify VIN, model, powertrain, original ownership, purchase channel, in-service date and mileage with the manufacturer.' +
       ' The customer presentation may still show unverified defaults.';
+  };
+  const dealSession = globalThis.VXDealSession;
+  if (typeof dealSession?.mark !== 'function') throw new Error('Historical manual-field provenance handler unavailable');
+  const markDealField = dealSession.mark;
+  dealSession.mark = function (key, value) {
+    const result = markDealField.call(this, key, value);
+    if (key === 'customer' || key === 'vin') apply();
+    return result;
   };
   for (const name of ['v38OpenManager', 'v38RenderManager', 'v52RenderManagerAudit']) {
     const original = globalThis[name];

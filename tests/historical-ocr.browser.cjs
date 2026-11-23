@@ -693,7 +693,7 @@ test('historical and corrected Manager show the Daily-column regression', { time
   }
 });
 
-test('Manager file control imports the fictional Ram quote and product rows', { timeout: 90000 }, async () => {
+test('Manager import status focuses corrections and preserves the captured quote', { timeout: 120000 }, async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     let data;
@@ -730,11 +730,51 @@ test('Manager file control imports the fictional Ram quote and product rows', { 
       const manager = (await Promise.all(page.frames().map(async frame =>
         await frame.locator('#vxManagerScreenshotFile').count() ? frame : null))).find(Boolean);
       assert.ok(manager);
+      let queue;
+      if (label === 'after') {
+        queue = page.frames().find(frame => frame.name().includes('queue')) ||
+          (await Promise.all(page.frames().map(async frame =>
+            (await frame.title().catch(() => '')) === 'Queue Alert' ? frame : null))).find(Boolean);
+        assert.ok(queue, 'Queue Alert frame did not render during Manager corrections');
+        await queue.evaluate(() => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 320;
+          canvas.height = 240;
+          const context = canvas.getContext('2d');
+          let stage = 0;
+          const draw = () => {
+            context.fillStyle = '#303030';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            if (stage) {
+              context.fillStyle = stage === 1 ? '#ffffff' : '#f02020';
+              context.fillRect(80, 80, 8, 8);
+            }
+          };
+          draw();
+          const stream = canvas.captureStream(15);
+          const timer = setInterval(draw, 70);
+          Object.defineProperty(navigator.mediaDevices, 'getDisplayMedia', {
+            configurable: true,
+            value: async () => stream,
+          });
+          window.__queueCorrectionFixture = {
+            setStage(value) { stage = value; draw(); },
+            cleanup() { clearInterval(timer); stream.getTracks().forEach(track => track.stop()); },
+          };
+        });
+        await queue.locator('#arm').click();
+        await queue.waitForFunction(() => document.querySelector('#statusText').textContent === 'Watching');
+      }
       await manager.locator('#vxManagerScreenshotFile').setInputFiles({
         name: 'fictional-ram.png', mimeType: 'image/png', buffer: Buffer.from(data, 'base64'),
       });
       await page.waitForFunction(() => v34Deal.facts?.productTotal === 8954, null, { timeout: 60000 });
       await page.waitForFunction(() => !liveState.loading && !v44RefreshBusy, null, { timeout: 60000 });
+      if (queue) {
+        await queue.evaluate(() => window.__queueCorrectionFixture.setStage(1));
+        await queue.waitForFunction(() => Number(document.querySelector('#eventCount').textContent) >= 1);
+        assert.equal(await queue.locator('#statusText').textContent(), 'Watching');
+      }
       const facts = await page.evaluate(() => ({
         facts: Object.fromEntries(['customer', 'year', 'make', 'model', 'term', 'apr', 'cashDown',
           'basePayment', 'payment', 'productTotal'].map(key => [key, v34Deal.facts[key] ?? null])),
@@ -757,13 +797,13 @@ test('Manager file control imports the fictional Ram quote and product rows', { 
         const captureItems = await captureStatus.locator('[data-capture-key]').evaluateAll(items =>
           items.map(item => [item.dataset.captureKey, item.dataset.captureState, item.textContent]));
         assert.deepEqual(captureItems.map(([key, state]) => [key, state]), [
-          ['customer', 'captured'], ['vehicle', 'review'], ['finance', 'captured'],
-          ['products', 'review'], ['store', 'review'],
+          ['customer', 'review'], ['vehicle', 'review'], ['finance', 'review'],
+          ['products', 'review'], ['store', 'missing'],
         ]);
-        assert.match(captureItems.find(([key]) => key === 'customer')[2], /verify it is not the salesperson/i);
-        assert.match(captureItems.find(([key]) => key === 'vehicle')[2], /Verify year, make, model, trim and VIN/);
-        assert.match(captureItems.find(([key]) => key === 'products')[2], /4 rows; confirm selected products/);
-        assert.match(captureItems.find(([key]) => key === 'store')[2], /Store details not captured/);
+        assert.match(captureItems.find(([key]) => key === 'customer')[2], /Confirm buyer is not the salesperson/i);
+        assert.match(captureItems.find(([key]) => key === 'vehicle')[2], /valid 17-character VIN/);
+        assert.match(captureItems.find(([key]) => key === 'products')[2], /4 offers; check sell prices and confirm selections separately/);
+        assert.match(captureItems.find(([key]) => key === 'store')[2], /Dealership not captured/);
         assert.match(await captureStatus.getAttribute('aria-label'), /not verified/i);
         await manager.locator('#vxHistoricalProductTotalReview').waitFor({ state: 'visible' });
         assert.match(await manager.locator('#vxHistoricalProductTotalReview').innerText(),
@@ -800,12 +840,98 @@ test('Manager file control imports the fictional Ram quote and product rows', { 
         console.log('Manager candidate Premium selections (not Darwin inclusion):', JSON.stringify(
           await Promise.all(['Mopar Vehicle Protection', 'ResistAll Combo', 'JM&A Road Hazard Tire & Wheel', 'GAP']
             .map(async name => [name, await manager.getByRole('checkbox', { name: `Include ${name} in Premium` }).isChecked()]))));
+      }
+      if (label === 'after') {
+        const captureStatus = manager.locator('#vxHistoricalCaptureStatus');
+        const vehicleStatus = captureStatus.locator('[data-capture-key="vehicle"]');
+        await vehicleStatus.click();
+        const vin = manager.locator('#vxUnifiedVehicle [data-vx-vehicle-field="vin"]');
+        await manager.waitForFunction(() =>
+          document.activeElement?.matches('#vxUnifiedVehicle [data-vx-vehicle-field="vin"]'));
+        await vin.fill('NOT-A-VIN');
+        await vin.press('Tab');
+        await page.waitForTimeout(200);
+        assert.notEqual(await page.evaluate(() => v34Deal.facts.vin), 'NOT-A-VIN');
+        assert.equal(await vehicleStatus.getAttribute('data-capture-state'), 'review');
+
+        await captureStatus.locator('[data-capture-key="customer"]').click();
+        const buyer = manager.locator('[data-v41-contact="customer"]');
+        await manager.waitForFunction(() => document.activeElement?.matches('[data-v41-contact="customer"]'));
+        await buyer.fill('Fictional Corrected Buyer');
+        await buyer.press('Tab');
+        await manager.waitForFunction(() =>
+          document.querySelector('[data-v41-contact="customer"]')?.value === 'Fictional Corrected Buyer' &&
+          document.querySelector('#vxHistoricalCaptureStatus [data-capture-key="customer"]')?.dataset.captureState === 'manual');
+        assert.match(await captureStatus.locator('[data-capture-key="customer"]').innerText(), /MANUALLY CONFIRMED/);
+
+        await captureStatus.locator('[data-capture-key="vehicle"]').click();
+        await vin.fill('1HGCM82633A004352');
+        await vin.press('Tab');
+        await page.waitForFunction(() => v34Deal.facts.vin === '1HGCM82633A004352', null, { timeout: 10000 });
+        await page.waitForTimeout(250);
+        const vehicleCorrection = await manager.locator('[data-capture-key="vehicle"]').evaluate(item => ({
+          state: item.dataset.captureState,
+          detail: item.innerText,
+        }));
+        assert.equal(vehicleCorrection.state, 'manual', vehicleCorrection.detail);
+        assert.equal(await manager.locator('#vxUnifiedVehicle [data-vx-vehicle-field="year"]').inputValue(), '2026');
+        assert.equal(await manager.locator('#vxUnifiedVehicle [data-vx-vehicle-field="make"]').inputValue(), 'Ram');
+
+        await captureStatus.locator('[data-capture-key="store"]').click();
+        const storeSearch = manager.locator('#vxQuickStoreSearch');
+        await manager.waitForFunction(() => document.activeElement?.id === 'vxQuickStoreSearch');
+        await storeSearch.fill('Fictional Store 9001');
+        await storeSearch.press('Tab');
+        assert.equal(await captureStatus.locator('[data-capture-key="store"]').getAttribute('data-capture-state'), 'missing');
+
+        const originalQuote = await page.evaluate(() =>
+          [v34Deal.facts.basePayment, v34Deal.facts.payment, v34Deal.facts.apr, v34Deal.facts.term, v34Deal.facts.cashDown]);
+        const firstProduct = await page.evaluate(() => {
+          const row = v34Deal.products.find(product => product.source === 'Darwin screenshot');
+          return { id: row.id, name: row.name, price: row.price };
+        });
+        await captureStatus.locator('[data-capture-key="products"]').click();
+        const priceInput = manager.locator(`[data-v38-id="${firstProduct.id}"][data-v38-edit="price"]`);
+        await manager.waitForFunction(id =>
+          document.activeElement?.matches(`[data-v38-id="${CSS.escape(id)}"][data-v38-edit="price"]`),
+        firstProduct.id);
+        await priceInput.fill('5161.25');
+        await priceInput.press('Tab');
+        await page.waitForFunction(id => {
+          const row = v34Deal.products.find(product => product.id === id);
+          return row?.price === 5161.25 && row?.v52ManualPrice === true && row?.v52ImportedPrice === 5160;
+        }, firstProduct.id);
+        if (queue) {
+          await queue.evaluate(() => window.__queueCorrectionFixture.setStage(2));
+          await queue.waitForFunction(() => Number(document.querySelector('#eventCount').textContent) >= 2);
+          assert.equal(await queue.locator('#statusText').textContent(), 'Watching');
+        }
+        assert.deepEqual(await page.evaluate(() =>
+          [v34Deal.facts.basePayment, v34Deal.facts.payment, v34Deal.facts.apr, v34Deal.facts.term, v34Deal.facts.cashDown]),
+        originalQuote);
+        assert.equal(await page.evaluate(() => v34Deal.facts.productTotal), 8954);
+        if (process.env.VINORYX_SCREENSHOT_DIR) {
+          await manager.locator('body').screenshot({ path: path.join(process.env.VINORYX_SCREENSHOT_DIR, 'ram-corrected.png') });
+        }
+
+        await manager.getByRole('button', { name: 'Launch presentation', exact: true }).click();
+        await page.waitForFunction(() => {
+          const viewer = document.getElementById('liveViewer');
+          return viewer && !viewer.hidden && document.body.classList.contains('live-active') &&
+            viewer.textContent.includes('Fictional Corrected Buyer');
+        }, null, { timeout: 30000 });
+        assert.equal(await queue.locator('#statusText').textContent(), 'Watching');
+
         await page.evaluate(() => { v34Deal.facts.productTotal = 0; v52RenderManagerAudit(); });
         assert.match(await manager.locator('#vxHistoricalProductTotalReview').innerText(), /\$0\.00/);
         await page.evaluate(() => { delete v34Deal.facts.productTotal; v52RenderManagerAudit(); });
         assert.equal(await manager.locator('#vxHistoricalProductTotalReview').isHidden(), true);
         await manager.locator('#vxNewDeal').click();
         await manager.waitForFunction(() => document.querySelector('#vxHistoricalCaptureStatus')?.hidden === true);
+      }
+      if (queue) {
+        await queue.locator('#stop').click();
+        await queue.evaluate(() => window.__queueCorrectionFixture.cleanup());
       }
       await context.close();
     }
