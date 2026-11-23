@@ -158,6 +158,21 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       return table;
     }
     const priceHeadings = pairs[0];
+    const sellRight = Math.max(...priceHeadings.map(word => word.x1));
+    const nextHeading = headerWords.filter(word =>
+      /^(?:daily|monthly|mo|payment|biweekly|status|selected?|decision|term|months|mileage|miles|deductible)$/i
+        .test(word.text.replace(/[^a-z]/gi, '')) && word.x0 > sellRight
+    ).sort((a, b) => a.x0 - b.x0)[0];
+    const interveningHeading = nextHeading && headerWords.some(word =>
+      !priceHeadings.includes(word) && word.x0 > sellRight && word.x0 < nextHeading.x0 &&
+      /[a-z]/i.test(word.text));
+    if (interveningHeading) {
+      const sell = sells[0], sellLeft = table.cells?.price?.left ?? sell.x0 - (sell.y1 - sell.y0) * 1.2;
+      table.nameRight = Math.min(table.nameRight, sellLeft - 3);
+      table.vxUnknownSellLeft = sellLeft;
+      table.priceLeft = null;
+      return table;
+    }
     const daily = headerWords.filter(word =>
       /^daily$/i.test(word.text.replace(/[^a-z]/gi, '')) &&
       priceHeadings.some(price => word.x0 > price.x1)

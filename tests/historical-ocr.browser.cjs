@@ -427,6 +427,38 @@ for (const layout of ['missing Sell', 'Daily before Sell']) test(`${layout} head
   }
 });
 
+test('an unreadable Daily heading before Monthly cannot become a selling price', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const result = await page.evaluate(async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1920; canvas.height = 1152;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'black'; ctx.font = '32px Arial';
+      for (const [text, x, y] of [
+        ['Products', 120, 150], ['Sell Price', 900, 150], ['Daiiy', 1100, 150], ['Monthly', 1500, 150],
+        ['GAP', 120, 230], ['$0.89', 1100, 230], ['$31.03', 1500, 230],
+        ['Tire & Wheel', 120, 300], ['$1,424.00', 900, 300], ['$0.85', 1100, 300], ['$50.18', 1500, 300],
+      ]) ctx.fillText(text, x, y);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      await v34SmartImport(new File([blob], 'fictional-hidden-daily.png', { type: 'image/png' }));
+      return v34Deal.products.filter(p => p.source === 'Darwin screenshot')
+        .map(p => [p.name, p.price, p.v59PriceUncertain]);
+    });
+    console.log('Unrecognized Daily before Monthly:', JSON.stringify(result));
+    assert.ok(result.some(row => /^gap$/i.test(row[0])));
+    assert.ok(result.every(row => row[1] === null && row[2] === true));
+  } finally {
+    await browser.close();
+  }
+});
+
 test('same-deal fictional product continuation retains earlier rows and prices', { timeout: 90000 }, async () => {
   const browser = await chromium.launch({ headless: true });
   try {
