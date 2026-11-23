@@ -82,9 +82,74 @@ The fictional quote preserved base $620.71, total $701.93, product prices
 $927.61 and $1,500.00, total $2,427.61 and printed monthlies $31.03 and
 $50.18. The quoted difference is $81.22 versus $81.21 in printed rows: one
 cent requires review, not adjustment. The test identifies it; an automatic
-manager discrepancy indicator is not yet verified.
+Manager discrepancy indicator was not yet verified in Phase 8.
+
+### Phase 9: candidate Manager quote review
+
+The candidate retains a separate OCR-captured monthly value per product row.
+When both captured base and total payments each have one unambiguous reading,
+and every captured product row has a monthly amount, the Manager-only note
+compares their difference in integer cents. It does not assert which products
+were selected or whether rows, tax or SPP explain the difference. It instructs
+the Manager to check Darwin and does not change the quote. Missing or
+conflicting readings do not become zero. Historical saved deals without this
+new captured-row evidence do not get a fabricated comparison.
+
+PASS: fictional OCR case shows $81.22 versus $81.21 and $0.01; matched,
+missing and conflicting readings hide the comparison; manual edits do not
+replace captured row evidence. The note disappears on undo and new deal.
+Nine OCR browser tests passed, including twelve sequential synthetic
+3440x1440 imports: 3,537 ms initially and 2,523–2,985 ms thereafter in one
+run. Renderer JS heap samples were approximately 29,400,000 bytes; final CDP
+renderer JS heap was 49,347,612 bytes, excluding worker/WASM and total process
+memory. These tests do not establish original-fixture stall recovery.
 
 BLOCKED: complete v49 source, original regression image and the specialized VIN
 model. Real screenshot accuracy, duplicate protection, actual zoom and full
 presentation/financial/signing acceptance are not established. Do not infer a
 fix for the reported production stall from synthetic tests.
+
+### Phase 10: historical Manager verification
+
+The starting commit `0e6be2c44d1c41ca245bc6839911392d4f61bed7` passed
+all 36 existing OCR tests together. On the follow-up candidate, 37 OCR tests
+passed, including a real Manager file-control upload and a strict test that
+holds all prices when the next column is unrecognized. Two later Manager/undo
+assertions passed in focused tests; the subsequent full rerun was stopped when
+production readiness became the priority, and is not counted as a pass.
+Sixteen default-offline Manager, presentation and Queue tests passed. These tests run against the
+incomplete historical R5.10.30-rc.7 export, not native Site v49.
+
+One synthetic seven-layout matrix checked nine financial/vehicle facts and
+seven row prices at each of 1920x1152, 1920x1080, 3440x1440, 3440x1140
+JPEG, 2560x1440, 1600x900 and 1366x768: **112/112 expected values**, zero
+wrong accepted values and zero missing expected values for this constructed
+fixture. The images use scaled text and offsets; they do not prove behavior
+under actual browser zoom or varied real Darwin layouts. The matrix invokes the
+shared import function, while a separate 1920x1152 test uses Manager's file
+control and checks the rendered controls.
+
+The Manager test captured $779.82 base, $941.78 total, 72 months, 8.99% APR,
+$12,000 down, 2026 Ram 1500 and row prices $5,160, $2,690, $1,424 and
+$1,500. The separately displayed $8,954 total is not reconciled against
+offered rows. Their Darwin statuses are unverified, even though candidate
+Premium package checkboxes are preselected. The Manager-only total indicator
+explicitly calls for inclusion verification, hides for a missing total,
+displays $0 when present, and clears on undo or new deal. No quote is
+replaced by the separately labeled package estimate.
+
+An earlier follow-up run measured 4,463–6,216 ms per combined-fixture import
+including worker initialization. Twelve same-session synthetic ultrawide
+imports reused one worker: 3,299 ms initially and 2,511–2,985 ms thereafter.
+Renderer JS heap does not include worker/WASM or total memory. Tests cover a
+same-VIN continuation, repeated identical image content, manual correction
+retention, simulated paste and delayed-import deal switching. They do not
+establish safe different-deal screenshot replacement or isolation of an open
+customer presentation during an uncommitted import.
+
+Port 4173 was found public at the start of this verification and immediately
+restored to private before browser tests; exposure duration and access are
+unknown. The screenshot comparisons contain fictional data and remain private
+session artifacts. Real Darwin accuracy, the original large PNG regression,
+physical clipboard/devices, actual inclusion decisions and native v49 source
+remain unverified.

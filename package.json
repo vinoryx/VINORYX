@@ -3,6 +3,9 @@
   "private": true,
   "description": "Development-only tooling for the recovered VINORYX historical preview.",
   "scripts": {
+    "build:historical": "node scripts/historical-static.cjs build --ocr",
+    "dev:historical": "node scripts/recovery-preview.cjs --ocr",
+    "serve:historical": "node scripts/historical-static.cjs serve",
     "test:historical-ocr": "node --test tests/historical-ocr.browser.cjs"
   },
   "devDependencies": {

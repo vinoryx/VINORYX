@@ -13,7 +13,7 @@ const conceptSource = path.join(root, '.vinoryx-private-recovery', 'VINORYX_OWNE
 const expectedHash = '9a2a09c1abb844476f2673585ece8480fa5b54d943b323948c580fcd6d0f83db';
 const expectedConceptHash = 'adb3c7975432155707b9f1c056b2ce214ec0f8871bcd5dd9385e73f60fc5e346';
 const port = 4173;
-const localOcr = process.env.VINORYX_LOCAL_OCR === '1';
+const localOcr = process.env.VINORYX_LOCAL_OCR === '1' || process.argv.includes('--ocr');
 const csp = [
   "default-src 'none'", `script-src 'self' 'unsafe-inline' blob:${localOcr ? " 'wasm-unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
@@ -76,9 +76,25 @@ function prepareHtml() {
   return text.replace(base, '<base href="/">\n' + guard);
 }
 
+function prepareConcept() {
+  let bytes;
+  try {
+    bytes = fs.readFileSync(conceptSource);
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+  if (crypto.createHash('sha256').update(bytes).digest('hex') !== expectedConceptHash) {
+    throw new Error('Owner concept preview failed its recorded SHA-256 check.');
+  }
+  return bytes;
+}
+
 function start() {
   const html = prepareHtml();
-  const candidate = prepareCandidate(html);
+  const candidate = prepareCandidate(html, {
+    presentationProposal: process.env.VINORYX_PRESENTATION_PROPOSAL === '1',
+  });
   if (localOcr) {
     for (const asset of Object.values(ocrAssets)) {
       if (!fs.existsSync(path.join(root, asset))) throw new Error(`Local OCR asset missing: ${asset}. Run npm ci.`);
@@ -107,23 +123,22 @@ function start() {
     if (pathname === '/concept') {
       let bytes;
       try {
-        bytes = fs.readFileSync(conceptSource);
+        bytes = prepareConcept();
       } catch (error) {
-        if (error.code !== 'ENOENT') {
-          console.error('Unable to read the private concept preview:', error.code);
-          response.writeHead(500, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
-          return response.end('Concept preview could not be read.\n');
-        }
+        console.error('Unable to read the private concept preview:', error.message);
+        response.writeHead(500, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
+        return response.end('Concept preview could not be read or verified.\n');
+      }
+      if (!bytes) {
         response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
         return response.end('Owner-supplied concept preview is not available locally.\n');
       }
-      if (crypto.createHash('sha256').update(bytes).digest('hex') !== expectedConceptHash) {
-        console.error('Owner concept preview failed its recorded SHA-256 check.');
-        response.writeHead(500, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
-        return response.end('Concept preview checksum mismatch.\n');
-      }
       response.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8' });
       return response.end(request.method === 'HEAD' ? undefined : bytes);
+    }
+    if (pathname === '/presentation/mountain-stage-r51025.webp') {
+      response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
+      return response.end(request.method === 'HEAD' ? undefined : 'Original mountain asset unavailable in this historical development preview.\n');
     }
     if (!['/', '/app', '/candidate'].includes(pathname)) {
       response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
@@ -139,4 +154,4 @@ function start() {
 }
 
 if (require.main === module) start();
-module.exports = { prepareHtml, start, csp };
+module.exports = { prepareHtml, prepareConcept, start, csp, localOcr, ocrAssets };

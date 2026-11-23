@@ -54,6 +54,87 @@ test('historical Manager, OCR controls, package lanes and Queue controls render'
   assert.equal(await queue.getByRole('button', { name: 'Start watching' }).count(), 1);
 });
 
+test('missing original mountain asset remains explicitly unavailable', async () => {
+  const response = await context.request.get('http://127.0.0.1:4173/presentation/mountain-stage-r51025.webp');
+  assert.equal(response.status(), 404);
+  assert.match(await response.text(), /Original mountain asset unavailable/);
+});
+
+test('candidate flags Ram warranty for manual verification without changing terms', {
+  skip: process.env.VINORYX_PREVIEW_PATH !== '/candidate',
+}, async () => {
+  const cases = [
+    { year: '2026', model: '1500', vehiclecondition: 'NEW', ownershipstatus: 'ORIGINAL' },
+    { year: '2026', model: '1500', vehiclecondition: 'USED', ownershipstatus: 'SUBSEQUENT' },
+    { year: '2026', model: '2500 Diesel', vehiclecondition: 'USED', ownershipstatus: 'SUBSEQUENT' },
+    { year: '2026', model: '1500 BEV', vehiclecondition: 'NEW', ownershipstatus: 'ORIGINAL' },
+    { year: '2026', model: 'ProMaster Fleet', vehiclecondition: 'NEW', ownershipstatus: 'ORIGINAL' },
+    { year: '2025', model: '1500', vehiclecondition: 'NEW', ownershipstatus: 'ORIGINAL' },
+    { year: '2027', model: '1500', vehiclecondition: 'USED', ownershipstatus: 'CPO' },
+    { year: '2026', model: '1500', vehiclecondition: 'USED', ownershipstatus: 'SUBSEQUENT', inservice: '2010-01-01', odometer: '250000' },
+  ];
+  await page.evaluate(() => { window.__warrantyTestOriginal = { ...state.form }; });
+  try {
+    for (const vehicle of cases) {
+      const terms = await page.evaluate(vehicle => {
+        Object.assign(state.form, vehicle, { make: 'Ram', basicyears: '36', basicmiles: '36000', poweryears: '60', powermiles: '60000' });
+        v52RenderManagerAudit();
+        return [state.form.basicyears, state.form.basicmiles, state.form.poweryears, state.form.powermiles];
+      }, vehicle);
+      const warning = manager.locator('#vxHistoricalRamReview');
+      const details = manager.locator('#vxHistoricalReviewDetails');
+      if (!await details.evaluate(element => element.open)) await details.locator('summary').click();
+      await warning.waitFor({ state: 'visible' });
+      assert.match(await warning.textContent(), /Needs warranty verification/);
+      assert.match(await warning.textContent(), /customer presentation may still show unverified defaults/);
+      assert.equal((await warning.textContent()).includes('2026 original-owner retail'), vehicle.year === '2026');
+      assert.deepEqual(terms, ['36', '36000', '60', '60000']);
+    }
+    await page.evaluate(() => { state.form.make = 'Toyota'; v52RenderManagerAudit(); });
+    assert.equal(await manager.locator('#vxHistoricalRamReview').isHidden(), true);
+    assert.equal(await page.locator('#vxHistoricalRamReview').count(), 0);
+  } finally {
+    await page.evaluate(() => { state.form = window.__warrantyTestOriginal; delete window.__warrantyTestOriginal; v52RenderManagerAudit(); });
+  }
+});
+
+test('historical Ram review before and after use the same fictional inputs', {
+  skip: process.env.VINORYX_PREVIEW_PATH !== '/candidate',
+}, async () => {
+  for (const [route, label] of [['/app', 'before'], ['/candidate', 'after']]) {
+    const isolated = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    try {
+      await isolated.route('**/*', request =>
+        new URL(request.request().url()).origin === 'http://127.0.0.1:4173' ? request.continue() : request.abort());
+      const current = await isolated.newPage();
+      await current.goto('http://127.0.0.1:4173' + route);
+      await current.waitForFunction(() => typeof v52RenderManagerAudit === 'function' && typeof v38Manager !== 'undefined' && v38Manager?.document?.querySelector('#v38Summary'));
+      await current.evaluate(() => {
+        v41SetContact('manager', 'Fictional Manager');
+        v41SetContact('customer', 'Fictional Customer');
+        Object.assign(state.form, { make: 'Ram', year: '2026', model: '1500', vehiclecondition: 'NEW', ownershipstatus: 'ORIGINAL' });
+        v52RenderManagerAudit();
+      });
+      const frame = (await Promise.all(current.frames().map(async item =>
+        await item.locator('#vxManagerScreenshotFile').count() ? item : null))).find(Boolean);
+      assert.ok(frame);
+      const warning = frame.locator('#vxHistoricalRamReview');
+      if (label === 'before') assert.equal(await warning.count(), 0);
+      else {
+        await frame.locator('#vxHistoricalReviewDetails summary').click();
+        await warning.waitFor({ state: 'visible' });
+        const box = await warning.boundingBox();
+        assert.ok(box && box.y >= 0 && box.y + box.height <= 900);
+      }
+      if (process.env.VINORYX_SCREENSHOT_DIR) {
+        await current.screenshot({ path: path.join(process.env.VINORYX_SCREENSHOT_DIR, 'ram-' + label + '.png') });
+      }
+    } finally {
+      await isolated.close();
+    }
+  }
+});
+
 test('manual product package selection and finance fields accept fictional values', async () => {
   const premium = manager.getByRole('checkbox', { name: 'Include Vehicle Service Contract / ESC in Premium' });
   const initial = await premium.isChecked();
@@ -78,6 +159,102 @@ test('Group 1 customer presentation opens with the fictional customer', async ()
   assert.match(await popup.title(), /Customer Presentation.*R5\.10\.30-rc\.7/);
   assert.equal((await popup.locator('body').textContent()).includes('Congratulations'), true);
   await popup.close();
+});
+
+test('review stays actionable in Manager while the customer view and controller remain separate', {
+  skip: process.env.VINORYX_PREVIEW_PATH !== '/candidate',
+}, async () => {
+  const isolated = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    await isolated.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const current = await isolated.newPage();
+    await current.goto('http://127.0.0.1:4173/candidate');
+    await current.waitForFunction(() => typeof v38Manager !== 'undefined' && v38Manager?.document?.querySelector('#vxManagerScreenshotFile'));
+    const controls = (await Promise.all(current.frames().map(async frame =>
+      await frame.locator('#vxManagerScreenshotFile').count() ? frame : null))).find(Boolean);
+    assert.ok(controls);
+    await current.evaluate(() => {
+      v41SetContact('customer', 'Fictional Customer');
+      Object.assign(state.form, { year: '2026', make: 'Ram', model: '1500' });
+      Object.assign(v34Deal.facts, {
+        customer: 'Fictional Customer', year: '2026', make: 'Ram', model: '1500',
+        term: 72, apr: 5.75, basePayment: 620.71, payment: 701.93, productTotal: 2427.61,
+        vxPaymentOptionsNeedReview: true,
+        vxFinanceEvidence: {
+          basePayment: [{ origin: 'captured', value: 620.71 }],
+          payment: [{ origin: 'captured', value: 701.93 }],
+        },
+      });
+      const row = v34Deal.products[0];
+      Object.assign(row, { source: 'Darwin screenshot', price: 927.61, vxHistoricalCapturedMonthly: 81.21 });
+      v52RenderManagerAudit();
+    });
+    const capture = controls.locator('#vxHistoricalCaptureStatus');
+    await capture.waitFor({ state: 'visible' });
+    for (const key of ['customer', 'vehicle', 'finance', 'products']) {
+      assert.equal(await capture.locator(`[data-capture-key="${key}"]`).getAttribute('data-capture-state'), 'review');
+    }
+    assert.equal(await capture.locator('[data-capture-key="store"]').getAttribute('data-capture-state'), 'missing');
+    await current.evaluate(() => {
+      globalThis.VXStoreDirectory = { ...VXStoreDirectory, rows: [{ id: 'TEST-STORE', region: 'Fictional Region' }] };
+      globalThis.v50GetStore = () => 'TEST-STORE';
+      v52RenderManagerAudit();
+    });
+    assert.equal(await capture.locator('[data-capture-key="store"]').getAttribute('data-capture-state'), 'review');
+    assert.match(await capture.locator('[data-capture-key="store"]').getAttribute('aria-label'), /verify they match this deal/i);
+    assert.equal(await capture.locator('.vx-capture-detail').first().isVisible(), false);
+    await capture.getByRole('button', { name: 'Show capture details' }).click();
+    assert.equal(await capture.locator('.vx-capture-detail').first().isVisible(), true);
+
+    const details = controls.locator('#vxHistoricalReviewDetails');
+    const summary = details.locator('summary');
+    assert.match(await summary.innerText(), /payment options.*payment difference.*product total and selection.*warranty/i);
+    const summaryBox = await summary.boundingBox();
+    assert.ok(summaryBox && summaryBox.y >= 0 && summaryBox.y + summaryBox.height <= 900,
+      'collapsed review summary must be visible in the Manager viewport');
+    assert.equal(await controls.locator('#vxHistoricalQuoteReview').isVisible(), false);
+    await summary.click();
+    assert.match(await controls.locator('#vxHistoricalQuoteReview').innerText(), /\$81\.22.*\$81\.21.*\$0\.01/);
+    assert.match(await controls.locator('#vxHistoricalPaymentOptionsReview').innerText(), /not imported/);
+    assert.match(await controls.locator('#vxHistoricalProductTotalReview').innerText(), /\$2,427\.61.*do not establish purchase/);
+    await summary.click();
+    assert.match(await summary.innerText(), /payment difference/);
+    assert.deepEqual(await current.evaluate(() => [
+      v34Deal.facts.basePayment, v34Deal.facts.payment, v34Deal.facts.productTotal,
+      v34Deal.products[0].price,
+    ]), [620.71, 701.93, 2427.61, 927.61]);
+
+    await current.setViewportSize({ width: 1366, height: 768 });
+    const popupPromise = current.waitForEvent('popup');
+    await controls.getByRole('button', { name: 'Launch presentation', exact: true }).click();
+    const customer = await popupPromise;
+    await customer.waitForFunction(() => document.body?.textContent.includes('Fictional Customer'));
+    assert.equal(await customer.locator('#vxHistoricalCaptureStatus, #vxHistoricalReviewDetails, #v41ManagerMessage').count(), 0);
+    assert.doesNotMatch(await customer.locator('body').innerText(), /payment options detected|review captured quote|Needs warranty verification/i);
+
+    await current.evaluate(() => { v38Notice = 'TypeError: fictional internal warning'; v38RenderBoard(); });
+    await controls.locator('#v38ShowMenu').click();
+    await current.waitForFunction(() => document.querySelector('.v38-review-alert')?.textContent.includes('fictional internal warning'));
+    await customer.waitForFunction(() => document.querySelector('#v34Menu:not([hidden])'));
+    assert.equal(await customer.locator('.v38-review-alert').count(), 0);
+    assert.doesNotMatch(await customer.locator('body').innerText(), /fictional internal warning|TypeError/);
+    assert.match(await customer.locator('.v43-tier-payment').first().innerText(), /estimate|review|confirm/i);
+
+    await current.evaluate(() => VXCustomerWindow.showStandby('TypeError: fictional failure\\n at internal-recovery.js:10'));
+    await customer.waitForFunction(() => document.querySelector('#vxCustomerStandby:not([hidden])'));
+    assert.doesNotMatch(await customer.locator('body').innerText(), /TypeError|internal-recovery|fictional failure/);
+    assert.match(await controls.locator('#v41ManagerMessage').innerText(), /standby.*check presentation status/i);
+    await current.evaluate(() => VXCustomerWindow.sync());
+    const next = controls.locator('#v39Next');
+    await next.scrollIntoViewIfNeeded();
+    await next.click();
+    assert.equal(await next.isEnabled(), true);
+    assert.match(await summary.innerText(), /payment options.*payment difference/i);
+    await customer.close();
+  } finally {
+    await isolated.close();
+  }
 });
 
 test('preview blocks external windows in the Manager frame', async () => {
