@@ -1,5 +1,13 @@
 # VINORYX continuous work log
 
+## 2026-11-23 | Phase 13 private static build
+- Branch `feature/historical-static-build`; Manager-correction commit `1691eb53535bfa2fadee242cbc97d860fc89495f`; static-build commit `1e3b5cbefc46815c290fac0dfa418bba33102ca2`. The pre-existing staged prompt-to-skill changes and other work-log entries were preserved.
+- `npm run build:historical` creates a hash-verified R5.10.30-rc.7 baseline and candidate with pinned OCR assets in a new private recovery directory; `npm run serve:historical -- <directory>` serves it on loopback with existing network restrictions. This is a private historical artifact, not v49 or a deployable production application.
+- A separate clean `npm ci --ignore-scripts --no-audit --no-fund` and build passed using the owner-supplied local export. A build without that export correctly failed. The export exceeds preflight's 6 MiB review limit and the prior review found private staff information; neither the export nor generated HTML was committed.
+- Static build checks passed **1/1**. The OCR suite passed **37/37** against the generated static candidate. The final candidate/baseline HTML and OCR assets matched the OCR-tested build; the final focused Manager import/correction/presentation test passed **1/1**. The offline Manager/presentation/Queue suite passed **16/16** on the final static build. The first run failed the existing concept-route test (15 passed, 1 failed); the build now includes the hash-verified optional concept and the unweakened suite passes. Python unit tests passed **6/6**. Tests use fictional data and browser-generated Queue capture.
+- GitHub API reported `vinoryx/VINORYX` visibility **public**, contrary to the private-repository assumption. No push, pull request, Vercel deployment or production change was made. No Vercel staging URL exists. Auth, member isolation, persistent server-side deal storage, original mountain artwork, and other missing native modules remain unavailable and untested.
+- Next: owner must resolve repository visibility and authorize a privacy-reviewed source/dependency import and protected staging provider. Then build on a clean GitHub runner, configure real server-side identity/storage, and validate hosted and physical-device workflows before colleague access.
+
 ## 2026-11-23 | GitHub-hosted verification
 - Commit `bb0278ac84626380d9370beff1d7186d6b06766e` on `feature/vercel-staging-readiness` added verification runs for development-branch pushes.
 - GitHub Actions `VINORYX low-cost verification` passed on GitHub runners for both the push run [45185893313](https://github.com/vinoryx/VINORYX/actions/runs/45185893313) and PR run [45185900967](https://github.com/vinoryx/VINORYX/actions/runs/45185900967).
