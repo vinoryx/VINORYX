@@ -714,6 +714,33 @@ async function v20ImageForOCR(file){
     'captured VIN validation');
   if (presentationProposal) {
     result = replaceOnce(result,
+    "function v38RenderMenu(){\n if(!document.getElementById('v34Menu'))return;",
+    `function v38RenderMenu(){
+ if(!document.getElementById('v34Menu'))return;
+ if(!document.getElementById('vxPresentationProposalMenuStyle')){
+  const style=document.createElement('style');style.id='vxPresentationProposalMenuStyle';
+  style.textContent=\`
+  #v34Menu.v34-menu{background:#fff!important;color:#142b45!important}
+  #v34Menu.v34-menu .v34-menu-head{background:#fff!important;color:#142b45!important;border-bottom:1px solid #dce4ed!important}
+  #v34Menu.v34-menu .v34-menu-title,#v34Menu.v34-menu #v34MenuVehicle{color:#142b45!important}
+  #v34Menu.v34-menu .v38-package-grid{gap:12px!important}
+  #v34Menu.v34-menu .v38-tier{background:#fff!important;border:1px solid #dfe6ed!important;border-radius:12px!important;box-shadow:0 2px 8px #1d36510a!important}
+  #v34Menu.v34-menu .v38-tier:first-child{border:2px solid #49b9e8!important}
+  #v34Menu.v34-menu .v43-tier-payment{background:#f8fafc!important;border:1px solid #dce5ed!important;border-radius:10px!important}
+  #v34Menu.v34-menu .v34-menu-footer{background:#fff!important;border-top:1px solid #dce4ed!important}
+  \`;
+  document.head.appendChild(style);
+ }`,
+    'proposal customer package menu');
+    result = replaceOnce(result,
+    "(function vinoryxOpeningCover() {\n  'use strict';",
+    "(function vinoryxOpeningCover() {\n  'use strict';\n  document.body.classList.add('vx-presentation-proposal');",
+    'shared customer presentation proposal class');
+    result = replaceOnce(result,
+    "  function style() {\n    if (document.getElementById('vxOpeningCoverStyle')) return;",
+    "  function style() {\n    if (document.getElementById('vxOpeningCoverStyle')) return;",
+    'proposal presentation style guard');
+    result = replaceOnce(result,
     "    // One static, same-origin photograph is shared by every slide and the menu.\n    // The native silver base remains a fallback if the asset is unavailable.",
     "    // Use a self-contained silver landscape; the original scenic asset is unavailable.",
     'customer scenic description');
@@ -741,7 +768,39 @@ async function v20ImageForOCR(file){
 #liveSlideFrame.vx-opening-cover [data-vx-cover-field="congratulations"] {font-style:italic!important;letter-spacing:-1px}
 #liveSlideFrame.vx-opening-cover [data-vx-cover-field="vehicle"],#liveSlideFrame.vx-opening-cover [data-vx-cover-field="manager"] {font-weight:700!important}
 #liveSlideFrame.vx-opening-cover [data-vx-cover-field="manager-title"] {color:#526273!important}
-#liveSlideFrame.vx-opening-cover>.vx-model-photo:not(:has(img)) {display:none!important}`,
+#liveSlideFrame.vx-opening-cover>.vx-model-photo:not(:has(img)) {display:none!important}
+#v34Menu.v34-menu {
+ background:#fff!important;color:#142b45!important
+}
+#v34Menu.v34-menu .v34-menu-head {
+ background:#fff!important;color:#142b45!important;border-bottom:1px solid #dce4ed!important
+}
+#v34Menu.v34-menu .v34-menu-title,
+#v34Menu.v34-menu #v34MenuVehicle {
+ color:#142b45!important
+}
+#v34Menu.v34-menu .v38-package-grid {
+ gap:12px!important
+}
+#v34Menu.v34-menu .v38-tier {
+ background:#fff!important;border:1px solid #dfe6ed!important;border-radius:12px!important;
+ box-shadow:0 2px 8px #1d36510a!important
+}
+#v34Menu.v34-menu .v38-tier:first-child {
+ border:2px solid #49b9e8!important
+}
+#v34Menu.v34-menu .v43-tier-payment {
+ background:#f8fafc!important;border:1px solid #dce5ed!important;border-radius:10px!important
+}
+#v34Menu.v34-menu .v43-payment-value {
+ color:#142b45!important
+}
+#v34Menu.v34-menu .v34-menu-footer {
+ background:#fff!important;border-top:1px solid #dce4ed!important
+}
+body.vx-presentation-proposal svg.vx-shared-header-art [data-vx-presentation-header] rect[width="1600"][height="129"] {
+ fill:#fff!important
+}`,
     'approved opening identity layout');
     result = replaceOnce(result,
     "    text(svg,'manager-title',960,337,'Your Virtual Finance & Insurance Manager',20,575,{fill:palette.muted,'font-weight':600});",

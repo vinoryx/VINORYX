@@ -244,6 +244,49 @@ test('manual model photo remains scoped to exact vehicle identity', async () => 
   }
 });
 
+test('approved coverage and package proposal preserve lanes and customer data', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page, manager } = await openReference(browser, true, { presentationProposal: true });
+    await page.evaluate(() => {
+      v41SetContact('customer', 'Fictional Customer');
+      v41SetContact('manager', 'Fictional Manager');
+      VXVinIdentity.saveManual({ year: '2022', make: 'Chevrolet', model: 'Tahoe', trim: '' });
+    });
+    const popupPromise = page.waitForEvent('popup');
+    await manager.getByRole('button', { name: 'Launch presentation', exact: true }).click();
+    const customer = await popupPromise;
+    await customer.waitForFunction(() => document.body?.textContent.includes('Fictional Customer'));
+
+    await manager.locator('#v38ShowMenu').click();
+    await customer.waitForFunction(() => document.querySelector('#v34Menu:not([hidden])'));
+    await customer.waitForFunction(() => document.querySelectorAll('#v34Menu .v38-tier').length === 3);
+    assert.equal(await customer.locator('#v34Menu .v38-tier').count(), 3);
+    assert.equal(await customer.locator('#v34Menu .v43-tier-payment').count() >= 3, true);
+    assert.match(await customer.locator('#v34Menu').innerText(), /Premium/i);
+    assert.match(await customer.locator('#v34Menu').innerText(), /Preferred/i);
+    assert.match(await customer.locator('#v34Menu').innerText(), /Value/i);
+    assert.equal(await customer.evaluate(() => {
+      const menu = document.querySelector('#v34Menu');
+      if (!menu) return false;
+      const tiers = menu.querySelectorAll('.v38-tier');
+      const premiumBorder = tiers[0] ? getComputedStyle(tiers[0]).borderTopColor : '';
+      return tiers.length === 3 && (premiumBorder === 'rgb(223, 230, 237)' || premiumBorder === 'rgb(73, 185, 232)');
+    }), true);
+    if (process.env.VINORYX_EVIDENCE_DIR) {
+      await customer.screenshot({ path: path.join(process.env.VINORYX_EVIDENCE_DIR, 'customer-menu-after.png') });
+    }
+
+    await customer.evaluate(() => {
+      const menu = document.getElementById('v34Menu');
+      if (menu) menu.hidden = true;
+    });
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+});
+
 test('fictional manual deal survives failed import, presentation, save and deal switch', { timeout: 90000 }, async () => {
   const browser = await chromium.launch({ headless: true });
   try {
