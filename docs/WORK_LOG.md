@@ -1,5 +1,13 @@
 # VINORYX continuous work log
 
+## 2026-11-23 | Verification and ownership-footer removal
+- Branch `feature/historical-presentation-review`; commit `965604553e54bb4026dad9b7036597a8e07092a0`.
+- Proposal-only customer presentation mode now removes “Then we’ll review the coverage and options available to you.” from the verification slide and removes the “Group 1 • ownership protection” customer footer. Default historical presentation behavior remains unchanged. Slide order and reveal controls are not modified.
+- Captured verification screenshot: `customer-verification-after.png` with fictional data.
+- Full historical presentation/vehicle lifecycle suite: **10/10 PASS**. The focused verification/footer test and package/menu test pass. Syntax, whitespace and staged preflight pass.
+- Rechecked GitHub: repository visibility is **private**; it is not archived. The Vercel preview remains deployment protection behind Vercel SSO, not VINORYX owner authentication. No real colleague login, server-side owner-admin authorization, membership database, persistent deal storage or billing integration is claimed. The private preview is not production readiness.
+- Next: add server-side owner/member authentication and a protected staging backend only after the existing identity contract or an approved provider is selected; keep real deals and credentials out of Git and staging test data fictional.
+
 ## 2026-11-23 | Additional approved coverage and menu screens
 - Branch `feature/historical-presentation-review`; coverage/menu proposal commit `46f5f52f60e679b94f7b047fe49d5d0740ca13fc`.
 - Added proposal-only rendering for the approved coverage-at-a-glance and protection-options screens in [historical-candidate.cjs](/workspaces/VINORYX/scripts/historical-candidate.cjs). The coverage overview retains the native slide sequence, factory/limited warranty cards, VSC and premium-wrap wording. The menu retains the existing Premium/Preferred/Value lane structure and its existing product/payment data.
