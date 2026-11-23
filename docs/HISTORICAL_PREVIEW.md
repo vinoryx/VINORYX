@@ -48,6 +48,24 @@ and [tessdata license](https://github.com/tesseract-ocr/tessdata/blob/main/LICEN
 Browser tests need Playwright's matching Chromium and any OS libraries;
 `npx playwright install chromium` installs the browser when missing.
 
+### Private static build
+
+`npm run build:historical` verifies the original export hash, applies the
+existing candidate changes, and writes the baseline, candidate and pinned OCR
+assets to a new directory under `.vinoryx-private-recovery/`. It never modifies
+the original. Run `npm run serve:historical -- <printed-directory>` to serve
+that build on loopback port 4173 with the offline CSP and route restrictions.
+The directory is private local test output, **not an approved deployment**:
+the export requires privacy review and the missing backend and assets are not
+supplied. Do not commit or publish the build; use fictional data only.
+
+The build requires the owner-supplied export locally and cannot build from a
+clean GitHub checkout alone. `npm run dev:historical` starts the existing
+OCR-enabled in-memory preview instead. For offline-only regression tests,
+`node scripts/historical-static.cjs build` omits OCR assets and blocks
+connections. Each build creates a new private directory; remove only identified
+build directories when no longer needed.
+
 The optional `/concept` route serves the owner's supplied
 `VINORYX_OWNER_CONCEPT_PREVIEW.html` from the ignored private recovery
 directory, only if its SHA-256 matches the supplied review kit. It is a

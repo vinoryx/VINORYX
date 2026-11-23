@@ -30,7 +30,9 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check scripts/historical-candidate.cjs
+          node --check scripts/historical-static.cjs
           node --check scripts/recovery-preview.cjs
           node --check tests/historical-ocr.browser.cjs
+          node --check tests/historical-static.browser.cjs
           node --check tests/queue-frame-retry.browser.cjs
           node --check tests/recovery-preview.browser.cjs
