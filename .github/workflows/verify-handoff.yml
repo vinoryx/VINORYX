@@ -60,6 +60,7 @@ jobs:
           node --check scripts/historical-candidate.cjs
           node --check scripts/historical-static.cjs
           node --check scripts/recovery-preview.cjs
+          node --check scripts/private-scene-asset.cjs
           node --check server/auth.cjs
           node --check server/deal-api.cjs
           node --check server/runtime.cjs
