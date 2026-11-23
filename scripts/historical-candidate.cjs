@@ -730,35 +730,60 @@ async function v20ImageForOCR(file){
     'customer satin footer');
     result = replaceOnce(result,
     "    gradient(defs,'vx-blue-edge',[[0,'#1785ff'],[.5,'#63d7ff'],[1,'#008dff']],{x1:0,y1:0,x2:1,y2:0});",
-    "    gradient(defs,'vx-blue-edge',[[0,'#a81028'],[.5,'#ed3651'],[1,'#be1730']],{x1:0,y1:0,x2:1,y2:0});",
-    'customer red accents');
+    "    gradient(defs,'vx-blue-edge',[[0,'#1785ff'],[.5,'#63d7ff'],[1,'#008dff']],{x1:0,y1:0,x2:1,y2:0});",
+    'approved opening blue edge');
+    result = replaceOnce(result,
+    "#liveSlideFrame.vx-opening-cover > .vx-model-photo figcaption {position:absolute;left:0;bottom:30px;align-self:flex-start;font:400 clamp(9px,.8vw,13px)/1.25 Arial,Helvetica,sans-serif;color:#fff;background:#101b29b8;border:1px solid #ffffff24;border-radius:4px;padding:3px 6px;margin:0}",
+    `#liveSlideFrame.vx-opening-cover > .vx-model-photo figcaption {position:absolute;left:0;bottom:30px;align-self:flex-start;font:400 clamp(9px,.8vw,13px)/1.25 Arial,Helvetica,sans-serif;color:#fff;background:#101b29b8;border:1px solid #ffffff24;border-radius:4px;padding:3px 6px;margin:0}
+#liveSlideFrame.vx-opening-cover>#vxOemClean {left:50%!important;top:2.1%!important;width:13%!important;height:8.2%!important;display:flex;align-items:center;justify-content:center;padding:0!important;background:transparent!important;border:0!important}
+#liveSlideFrame.vx-opening-cover>#vxOemClean>img {width:100%!important;height:58%!important;max-height:none!important;object-fit:contain;background:#fff!important;border:1px solid #d8dfe6!important;border-radius:12px!important;padding:5px 10px!important;box-sizing:border-box;box-shadow:0 1px 3px #1d365126!important}
+#liveSlideFrame.vx-opening-cover>#vxOemClean>[data-vx-dealer-name] {top:calc(100% + 5px)!important;left:50%!important;width:230%!important;max-width:none!important;transform:translateX(-50%)!important;text-align:center;color:#526273!important;font:600 clamp(9px,.95vw,16px)/1.2 Arial,sans-serif!important}
+#liveSlideFrame.vx-opening-cover [data-vx-cover-field="congratulations"] {font-style:italic!important;letter-spacing:-1px}
+#liveSlideFrame.vx-opening-cover [data-vx-cover-field="vehicle"],#liveSlideFrame.vx-opening-cover [data-vx-cover-field="manager"] {font-weight:700!important}
+#liveSlideFrame.vx-opening-cover [data-vx-cover-field="manager-title"] {color:#526273!important}
+#liveSlideFrame.vx-opening-cover>.vx-model-photo:not(:has(img)) {display:none!important}`,
+    'approved opening identity layout');
+    result = replaceOnce(result,
+    "    text(svg,'manager-title',960,337,'Your Virtual Finance & Insurance Manager',20,575,{fill:palette.muted,'font-weight':600});",
+    "    text(svg,'manager-title',960,337,'Your Virtual Finance & Insurance Manager',20,575,{fill:palette.muted,'font-weight':600});",
+    'approved opening manager title position');
+    result = replaceOnce(result,
+    "    text(svg,'manager',960,382,value.manager,40,575,{'font-weight':700});",
+    "    text(svg,'manager',960,382,value.manager,40,575,{'font-weight':700});",
+    'approved opening manager name position');
+    result = replaceOnce(result,
+    "    svg.appendChild(element('rect',{x:960,y:399,width:181,height:28,rx:14,fill:'url(#vx-carbon-base)',stroke:palette.blue,'stroke-width':1.5,'data-vx-cover-live-badge':''}));",
+    "    svg.appendChild(element('rect',{x:960,y:399,width:181,height:28,rx:14,fill:'url(#vx-carbon-base)',stroke:palette.blue,'stroke-width':1.5,'data-vx-cover-live-badge':''}));",
+    'approved opening live badge position');
+    result = replaceOnce(result,
+    "    svg.appendChild(element('circle',{cx:977,cy:413,r:4,fill:'#47ca89'}));",
+    "    svg.appendChild(element('circle',{cx:977,cy:413,r:4,fill:'#47ca89'}));",
+    'approved opening live badge status');
+    result = replaceOnce(result,
+    "    text(svg,'live',990,419,'Zoom presentation',16,140,{fill:'#fff','font-weight':600});",
+    "    text(svg,'live',990,419,'Zoom presentation',16,140,{fill:'#fff','font-weight':600});",
+    'approved opening live badge label');
+    result = replaceOnce(result,
+    "    svg.appendChild(element('rect',{x:75,y:299,width:208,height:4,fill:palette.red,'data-vx-cover-title-rule':''}));",
+    "    svg.appendChild(element('rect',{x:75,y:299,width:208,height:4,fill:palette.red,'data-vx-cover-title-rule':''}));",
+    'approved opening title rule position');
     result = replaceOnce(result,
     "  background:linear-gradient(180deg,#f8fafcf7,#f7f9fbf0 38%,#f4f7fae3 65%,#edf1f4cf),url('/presentation/mountain-stage-r51025.webp') center/cover no-repeat,#eff3f7!important;",
     "  background:linear-gradient(180deg,#fff,#f8fafb 55%,#e8eef2)!important;",
     'customer menu missing scenic asset');
     result = replaceOnce(result,
     "    if (!approved && !item) return;\n    const figure = document.createElement('figure');",
-    `    if (!approved && !item) { showUnavailable(frame); return; }
+    `    if (!approved && !item) return;
     const figure = document.createElement('figure');`,
     'missing model photo fallback');
     result = replaceOnce(result,
     "  function show(frame, step, vehicle) {\n    const previous = frame.querySelector('.vx-model-photo');",
-    `  function showUnavailable(frame) {
-    const figure = document.createElement('figure');
-    figure.className = 'vx-model-photo';
-    figure.setAttribute('data-vx-photo-unavailable', '');
-    const label = document.createElement('div');
-    label.textContent = 'Vehicle photo unavailable';
-    label.style.cssText = 'display:inline-flex;align-items:center;gap:8px;margin-top:12%;padding:12px 18px;border:1px solid #d5dee4;border-radius:8px;background:#ffffffb8;color:#5a6b78;font:600 14px Arial,sans-serif';
-    figure.appendChild(label);
-    frame.appendChild(figure);
-  }
-  function show(frame, step, vehicle) {
+      `  function show(frame, step, vehicle) {
     const previous = frame.querySelector('.vx-model-photo');`,
     'model photo fallback renderer');
     result = replaceOnce(result,
     "      } else {\n        figure.remove();\n      }\n    };\n    img.src = approved || item.src;",
-    "      } else {\n        figure.remove();\n        if (frame.isConnected && liveState.steps?.[liveState.index] === step && modelKey(liveState.f) === key) showUnavailable(frame);\n      }\n    };\n    img.src = approved || item.src;",
+    "      } else { figure.remove(); }\n    };\n    img.src = approved || item.src;",
     'failed model photo fallback');
   }
   const end = result.lastIndexOf('</body>');

@@ -13,7 +13,9 @@ const marker = 'vinoryx-historical-static.json';
 
 function build() {
   const baseline = prepareHtml();
-  const candidate = prepareCandidate(baseline);
+  const candidate = prepareCandidate(baseline, {
+    presentationProposal: process.env.VINORYX_PRESENTATION_PROPOSAL === '1',
+  });
   const concept = prepareConcept();
   if (localOcr) {
     for (const asset of Object.values(ocrAssets)) {

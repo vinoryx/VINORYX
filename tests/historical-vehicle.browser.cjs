@@ -44,7 +44,7 @@ test('default historical customer cover preserves the original scenic reference'
   }
 });
 
-test('proposed historical customer cover uses scenic fallback and labels missing photo', async () => {
+test('proposed historical customer cover uses scenic fallback without fake vehicle media', async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     const { context, page, manager } = await openReference(browser, true, { presentationProposal: true });
@@ -59,12 +59,19 @@ test('proposed historical customer cover uses scenic fallback and labels missing
     const customer = await popupPromise;
     await customer.waitForFunction(() => document.body?.textContent.includes('Fictional Customer'));
     await customer.waitForFunction(() => document.querySelector('#liveSlideFrame svg'));
-    await customer.getByText('Vehicle photo unavailable').waitFor();
     await customer.waitForFunction(() => document.querySelector('#vxOemClean img')?.naturalWidth > 0);
+    await customer.waitForFunction(() => {
+      const frame = document.getElementById('liveSlideFrame');
+      const manager = frame?.querySelector('[data-vx-cover-field="manager"]');
+      const congratulations = frame?.querySelector('[data-vx-cover-field="congratulations"]');
+      const rule = frame?.querySelector('[data-vx-cover-title-rule]');
+      return manager && congratulations && rule && Number(manager.getAttribute('y')) === 382 &&
+        Number(congratulations.getAttribute('y')) === 212 && Number(rule.getAttribute('y')) === 299;
+    });
     if (process.env.VINORYX_EVIDENCE_DIR) {
       await customer.screenshot({ path: path.join(process.env.VINORYX_EVIDENCE_DIR, 'customer-after.png') });
     }
-    assert.equal(await customer.locator('[data-vx-photo-unavailable]').count(), 1);
+    assert.equal(await customer.locator('[data-vx-photo-unavailable]').count(), 0);
     assert.equal(await customer.locator('[data-vx-scenic-background="silver-mountains"]').count(), 1);
     await context.close();
   } finally {
@@ -220,15 +227,17 @@ test('manual model photo remains scoped to exact vehicle identity', async () => 
     assert.equal(await customer.locator('[data-vx-photo-unavailable]').count(), 0);
     await page.evaluate(() => VXVinIdentity.saveManual({ year: '2023', make: 'Toyota', model: 'Corolla', trim: '' }));
     await customer.waitForFunction(() => document.body.textContent.includes('Corolla'));
-    await customer.waitForSelector('[data-vx-photo-unavailable]');
+    await customer.waitForFunction(() => document.querySelectorAll('.vx-model-photo img[src^="data:image/png"]').length === 0);
     assert.equal(await customer.locator('.vx-model-photo img[src^="data:image/png"]').count(), 0);
+    assert.equal(await customer.locator('[data-vx-photo-unavailable]').count(), 0);
     await page.evaluate(() => {
       localStorage.setItem('vinoryx.model-photo.v1.' + VXModelPhotos.modelKey(state.form), 'data:image/png;base64,AAAA');
       VXModelPhotos.show(document.getElementById('liveSlideFrame'), liveState.steps[liveState.index], liveState.f);
     });
-    await page.waitForFunction(() => document.querySelector('#liveSlideFrame [data-vx-photo-unavailable]'));
-    await customer.waitForSelector('[data-vx-photo-unavailable]');
+    await page.waitForFunction(() => document.querySelectorAll('#liveSlideFrame .vx-model-photo img[src^="data:image/png"]').length === 0);
+    await customer.waitForFunction(() => document.querySelectorAll('.vx-model-photo img[src^="data:image/png"]').length === 0);
     assert.equal(await customer.locator('.vx-model-photo img[src^="data:image/png"]').count(), 0);
+    assert.equal(await customer.locator('[data-vx-photo-unavailable]').count(), 0);
     await context.close();
   } finally {
     await browser.close();

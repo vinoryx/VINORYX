@@ -92,7 +92,9 @@ function prepareConcept() {
 
 function start() {
   const html = prepareHtml();
-  const candidate = prepareCandidate(html);
+  const candidate = prepareCandidate(html, {
+    presentationProposal: process.env.VINORYX_PRESENTATION_PROPOSAL === '1',
+  });
   if (localOcr) {
     for (const asset of Object.values(ocrAssets)) {
       if (!fs.existsSync(path.join(root, asset))) throw new Error(`Local OCR asset missing: ${asset}. Run npm ci.`);
