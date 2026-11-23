@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const { prepareCandidate } = require('./historical-candidate.cjs');
+const { SCENIC_URL, findApprovedScenicAsset } = require('./private-scene-asset.cjs');
 
 const execFileAsync = promisify(execFile);
 const root = path.resolve(__dirname, '..');
@@ -110,8 +111,10 @@ function start() {
     throw new Error('A Codespace is required for the private-port preview.');
   }
   const html = prepareHtml();
+  const scenicFile = findApprovedScenicAsset(root);
   const candidate = prepareCandidate(html, {
     presentationProposal: process.env.VINORYX_PRESENTATION_PROPOSAL === '1',
+    scenicAssetAvailable: !!scenicFile,
   });
   if (localOcr) {
     for (const asset of Object.values(ocrAssets)) {
@@ -163,9 +166,14 @@ function start() {
       response.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8' });
       return response.end(request.method === 'HEAD' ? undefined : bytes);
     }
-    if (pathname === '/presentation/mountain-stage-r51025.webp') {
-      response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
-      return response.end(request.method === 'HEAD' ? undefined : 'Original mountain asset unavailable in this historical development preview.\n');
+    if (pathname === SCENIC_URL) {
+      if (!scenicFile) {
+        response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
+        return response.end(request.method === 'HEAD' ? undefined : 'Original mountain asset unavailable in this historical development preview.\n');
+      }
+      const bytes = fs.readFileSync(scenicFile);
+      response.writeHead(200, { ...headers, 'Content-Type': 'image/webp' });
+      return response.end(request.method === 'HEAD' ? undefined : bytes);
     }
     if (!['/', '/app', '/candidate'].includes(pathname)) {
       response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
