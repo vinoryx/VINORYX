@@ -89,6 +89,200 @@ async function dailyScreenshot(page, { width = 1920, height = 1152, x = 0, y = 0
   }, { width, height, x, y, scale, type, dailyHeading, continuation, quote, allRows, optionsOnly, sameOptions, withOptions });
 }
 
+test('active finance panel and product sell prices survive a separate options panel', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1920; canvas.height = 1536;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000'; ctx.font = '26px Arial';
+      const entries = [
+        ['Customer', 80, 200], ['Buyer', 80, 260], ['Fictional Customer', 260, 260],
+        ['Vehicle', 460, 200], ['2024 Toyota Camry', 640, 260],
+        ['Finance', 460, 610], ['Term', 460, 680], ['72', 650, 680],
+        ['Rate', 460, 740], ['5.75%', 650, 740],
+        ['Amount Financed', 460, 800], ['$30,000.00', 650, 800],
+        ['Payment (base)', 460, 920], ['$620.71', 650, 920],
+        ['Payment', 460, 980], ['$701.93', 650, 980],
+        ['Products', 850, 200], ['Name', 900, 260], ['Sell Price', 1290, 260], ['Monthly', 1600, 260],
+        ['GAP', 900, 330], ['$927.61', 1290, 330], ['$31.03', 1600, 330],
+        ['Tire & Wheel', 900, 400], ['$1,500.00', 1290, 400], ['$50.18', 1600, 400],
+        ['Product Total', 900, 470], ['$2,427.61', 1290, 470],
+        ['Payment Options', 1080, 900], ['Options', 850, 1050],
+        ['Term', 900, 1120], ['72', 1100, 1120],
+        ['Payment', 900, 1190], ['$999.99', 1100, 1190],
+      ];
+      for (const [text, x, y] of entries) {
+        ctx.fillStyle = text.startsWith('$') ? '#2b83bd' : '#111';
+        ctx.fillText(text, x, y);
+      }
+      return canvas.toDataURL('image/png').split(',')[1];
+    });
+    const result = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      await v34SmartImport(new File([bytes], 'fictional-dashboard.png', { type: 'image/png' }));
+      return {
+        base: v34Deal.facts.basePayment ?? null,
+        payment: v34Deal.facts.payment ?? null,
+        products: v34Deal.products.filter(product => product.source === 'Darwin screenshot')
+          .map(product => [product.name, product.price]),
+      };
+    }, data);
+    assert.equal(result.base, 620.71);
+    assert.equal(result.payment, 701.93);
+    assert.ok(result.products.some(([name, price]) => /gap/i.test(name) && price === 927.61));
+    assert.ok(result.products.some(([name, price]) => /tire/i.test(name) && price === 1500));
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+test('compact dashboard reads active quote and selling prices around status icons', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext();
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const data = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 950; canvas.height = 768;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#111'; ctx.font = '10px Arial';
+      const entries = [
+        ['Customer', 45, 145], ['Buyer', 45, 165], ['Fictional Customer', 130, 165],
+        ['Vehicle', 235, 145], ['2024 Toyota Camry', 325, 165],
+        ['Finance', 235, 335], ['Term', 235, 360], ['72', 325, 360],
+        ['Rate', 235, 380], ['5.75%', 325, 380],
+        ['Amount Financed', 235, 420], ['$30,000.00', 325, 420],
+        ['Payment (base)', 235, 485], ['$620.71', 325, 485],
+        ['Payment', 235, 510], ['$701.93', 325, 510],
+        ['Products', 420, 144], ['Name', 450, 166], ['Sell Price', 615, 166], ['Monthly', 744, 166],
+        ['GAP', 450, 186], ['$927.61', 615, 186], ['$31.03', 744, 186],
+        ['Tire & Wheel', 450, 206], ['$1,500.00', 615, 206], ['$50.18', 744, 206],
+        ['Key & Remote', 450, 226], ['$800.00', 615, 226], ['$20.00', 744, 226],
+        ['Product Total', 450, 250], ['$2,427.61', 615, 250],
+        ['Payment Options', 500, 445], ['Options', 420, 580],
+        ['Payment', 430, 630], ['$999.99', 560, 630],
+      ];
+      for (const [text, x, y] of entries) {
+        ctx.fillStyle = text.startsWith('$') ? '#2b83bd' : '#111';
+        ctx.fillText(text, x, y);
+      }
+      for (const y of [182, 202, 222]) {
+        for (const [x, color, label] of [[675, '#c33', '-'], [700, '#1680c0', '?'], [725, '#39864b', '+']]) {
+          ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.fillText(label, x - 2, y + 3);
+        }
+      }
+      return canvas.toDataURL('image/png').split(',')[1];
+    });
+    const result = await page.evaluate(async data => {
+      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+      await v34SmartImport(new File([bytes], 'fictional-compact-dashboard.png', { type: 'image/png' }));
+      return {
+        base: v34Deal.facts.basePayment ?? null,
+        payment: v34Deal.facts.payment ?? null,
+        products: v34Deal.products.filter(product => product.source === 'Darwin screenshot')
+          .map(product => [product.name, product.price]),
+      };
+    }, data);
+    assert.equal(result.base, 620.71);
+    assert.equal(result.payment, 701.93);
+    assert.ok(result.products.some(([name, price]) => /gap/i.test(name) && price === 927.61));
+    assert.ok(result.products.some(([name, price]) => /tire/i.test(name) && price === 1500));
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+test('unclear sell-price punctuation stays unpriced without losing zero prices', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const result = await page.evaluate(() => {
+      const word = (text, x0, y) => ({
+        text, x0, x1: x0 + text.length * 8, x: x0 + text.length * 4,
+        y0: y - 5, y1: y + 5, y, confidence: 90,
+      });
+      const rows = [
+        ['GAP', '$927.61', 30], ['Tire & Wheel', '$150000', 60], ['Maintenance', '$0', 90],
+      ].map(([name, price, y]) => ({ y, words: [word(name, 10, y), word(price, 150, y)] }));
+      const table = { tableStart: 0, nameHeadingLeft: 10, nameRight: 120, actionLeft: null,
+        priceLeft: 140, priceRight: 230, firstY: 20, bottomY: 110,
+        monthLeft: null, monthRight: 300, monthlyHeadingLeft: null, total: null };
+      const integerRows = [
+        ['GAP', '$92761', 30], ['Tire & Wheel', '$150000', 60], ['Maintenance', '$0', 90],
+      ].map(([name, price, y]) => ({ y, words: [word(name, 10, y), word(price, 150, y)] }));
+      return {
+        mixed: v59ReadProducts(null, rows, table),
+        integers: v59ReadProducts(null, integerRows, table),
+      };
+    });
+    const tire = result.mixed.products.find(product => /tire/i.test(product.name));
+    const free = result.mixed.products.find(product => /maintenance/i.test(product.name));
+    assert.equal(tire.price, null);
+    assert.equal(tire.vxUncertainSellPriceText, '$150000');
+    assert.equal(tire.v59PriceUncertain, true);
+    assert.equal(free.price, 0);
+    assert.ok(result.mixed.warnings.some(warning => /punctuation unclear/i.test(warning)));
+    const uncertain = result.integers.products.filter(item => /gap|tire/i.test(item.name));
+    assert.equal(uncertain.length, 2);
+    for (const product of uncertain) {
+      assert.equal(product.price, null);
+      assert.equal(product.v59PriceUncertain, true);
+    }
+    assert.equal(result.integers.products.find(product => /maintenance/i.test(product.name)).price, 0);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('conflicting finance-panel reads remain held for review', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const result = await page.evaluate(() => {
+      const read = payment => ({
+        vxFinanceActivePanel: { basePayment: 620.71, payment },
+        vxFinanceEvidence: {
+          basePayment: [{ value: 620.71, origin: 'captured' }],
+          payment: [{ value: payment, origin: 'captured' }],
+        },
+      });
+      const agreeing = read(701.93);
+      vxCombineFinanceReads(agreeing, read(701.93));
+      const conflicting = read(701.93);
+      vxCombineFinanceReads(conflicting, read(999.99));
+      const unidentified = read(701.93);
+      vxCombineFinanceReads(unidentified, { vxFinanceEvidence: {} });
+      return { agreeing, conflicting, unidentified };
+    });
+    assert.equal(result.agreeing.basePayment, 620.71);
+    assert.equal(result.agreeing.payment, 701.93);
+    for (const facts of [result.conflicting, result.unidentified]) {
+      assert.equal(facts.basePayment, undefined);
+      assert.equal(facts.payment, undefined);
+      assert.equal(facts.vxPaymentOptionsNeedReview, true);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('Daily values are not accepted as selling prices when a sell cell is unreadable', { timeout: 90000 }, async () => {
   const browser = await chromium.launch({ headless: true });
   try {

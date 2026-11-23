@@ -2,12 +2,20 @@
   "name": "vinoryx-historical-preview-tests",
   "private": true,
   "description": "Development-only tooling for the recovered VINORYX historical preview.",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "build:historical": "node scripts/historical-static.cjs build --ocr",
     "dev:historical": "node scripts/recovery-preview.cjs --ocr",
     "dev:private": "node scripts/recovery-preview.cjs --ocr --require-private-port",
     "serve:historical": "node scripts/historical-static.cjs serve",
-    "test:historical-ocr": "node --test tests/historical-ocr.browser.cjs"
+    "test:historical-ocr": "node --test --test-concurrency=1 tests/historical-ocr.browser.cjs",
+    "test:deal-api": "node --test tests/deal-api.test.cjs"
+  },
+  "dependencies": {
+    "jose": "6.2.18",
+    "pg": "8.23.1"
   },
   "devDependencies": {
     "@tesseract.js-data/eng": "1.0.0",

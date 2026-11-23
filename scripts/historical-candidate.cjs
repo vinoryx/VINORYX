@@ -96,9 +96,10 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       optionsWarning.setAttribute('role', 'status');
       reviewDetails.append(optionsWarning);
     }
-    optionsWarning.hidden = !facts.vxPaymentOptionsNeedReview;
-    optionsWarning.textContent = optionsWarning.hidden ? '' :
-      'Payment Options detected. Verify the active Finance panel payments; newly read payments were not imported.';
+    optionsWarning.hidden = !facts.vxPaymentOptionsNeedReview && !facts.vxFinanceActivePanel;
+    optionsWarning.textContent = facts.vxPaymentOptionsNeedReview ?
+      'Payment Options detected. Verify the active Finance panel payments; newly read payments were not imported.' :
+      optionsWarning.hidden ? '' : 'Payment Options detected. Verify the captured Finance panel payments; alternatives were not used.';
     const cents = value => typeof value === 'number' && Number.isFinite(value) && value >= 0
       ? Math.round(value * 100) : null;
     let productTotal = doc.getElementById('vxHistoricalProductTotalReview');
@@ -390,9 +391,24 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
   };
   const readProducts = globalThis.v59ReadProducts;
   if (typeof readProducts !== 'function') throw new Error('Historical OCR product reader unavailable');
-  globalThis.v59ReadProducts = function (...args) {
-    const result = readProducts.apply(this, args);
+  globalThis.v59ReadProducts = function (canvas, lines, table) {
+    const result = readProducts.apply(this, arguments);
+    const sellWords = row => row.words.filter(word => !word.wholeLine &&
+      word.x >= table.priceLeft && word.x1 <= table.priceRight);
+    const rows = table?.priceLeft != null ? lines.filter(row => row.y >= table.firstY && row.y < table.bottomY) : [];
     for (const product of result.products) {
+      const row = rows.find(item => item.y === product.v59SourceY);
+      const uncertain = row && sellWords(row).find(word =>
+        /^\\$\\d[\\d,]*$/.test(word.text) && /[1-9]/.test(word.text));
+      if (uncertain) {
+        product.vxUncertainSellPriceText = uncertain.text;
+        product.price = null;
+        product.vxCapturedSellPrice = null;
+        product.v59PriceUncertain = true;
+        product.v59NeedsReview = true;
+        product.decision = 'review';
+        result.warnings.push('Review ' + product.name.slice(0, 55) + ' (sell price punctuation unclear)');
+      }
       product.vxHistoricalCapturedMonthly = product.vxCapturedMonthly ?? product.monthly ?? null;
     }
     return result;
@@ -422,6 +438,7 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
   if (typeof extract !== 'function') throw new Error('Historical OCR extraction hook unavailable');
   const holdScenarioPayments = read => {
     if (!read?.facts) return;
+    delete read.facts.vxFinanceActivePanel;
     for (const key of ['basePayment', 'payment']) {
       delete read.facts[key];
       if (read.fields) delete read.fields[key];
@@ -429,9 +446,56 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
     }
     read.facts.vxPaymentOptionsNeedReview = true;
   };
+  const activeFinancePanel = (read, lines) => {
+    const evidence = read?.facts?.vxFinanceEvidence;
+    const bases = (evidence?.basePayment || []).filter(item =>
+      /^payment\\s*\\(\\s*base\\s*\\)$/i.test(item.label) && item.box?.length === 4);
+    if (bases.length !== 1 || (evidence.basePayment || []).length !== 1) return null;
+    const base = bases[0], height = base.box[3] - base.box[1];
+    if (!(height > 0)) return null;
+    const payments = (evidence.payment || []).filter(item =>
+      /^payment$/i.test(item.label) && item.box?.length === 4 &&
+      Math.abs(item.box[0] - base.box[0]) <= height &&
+      item.box[1] > base.box[3] && item.box[1] - base.box[3] <= height * 4);
+    if (payments.length !== 1) return null;
+    const headers = lines.flatMap(line => line.words || []).filter(word =>
+      /^finance$/i.test(word.text) && Math.abs(word.x0 - base.box[0]) <= height * 2 &&
+      word.y1 < base.box[1] && base.box[1] - word.y1 <= height * 16);
+    if (headers.length !== 1) return null;
+    const optionRows = lines.filter(line => /\\bpayment\\s+options?\\b/i.test(line.text));
+    if (!optionRows.length) return null;
+    for (const row of optionRows) {
+      const words = row.words || [];
+      const index = words.findIndex((word, i) => /^payment$/i.test(word.text) &&
+        /^options?$/i.test(words[i + 1]?.text || ''));
+      if (index < 0) return null;
+      const left = words[index].x0, right = words[index + 1].x1;
+      if (!(left > Math.max(base.box[2], payments[0].box[2]) + height ||
+            right < Math.min(base.box[0], payments[0].box[0]) - height)) return null;
+    }
+    return { basePayment: base.value, payment: payments[0].value };
+  };
+  const applyActiveFinancePanel = (facts, pair) => {
+    facts.basePayment = pair.basePayment;
+    facts.payment = pair.payment;
+    facts.vxFinanceActivePanel = pair;
+    if (facts.vxFinanceConflicts) {
+      facts.vxFinanceConflicts = facts.vxFinanceConflicts.filter(key => key !== 'basePayment' && key !== 'payment');
+      if (!facts.vxFinanceConflicts.length) delete facts.vxFinanceConflicts;
+    }
+  };
   globalThis.v58ExtractDeal = function (...args) {
     const result = extract.apply(this, args);
-    if (args[2].some(row => /\\bpayment\\s+options?\\b/i.test(row.text))) holdScenarioPayments(result);
+    if (args[2].some(row => /\\bpayment\\s+options?\\b/i.test(row.text))) {
+      const pair = activeFinancePanel(result, args[2]);
+      if (pair) {
+        applyActiveFinancePanel(result.facts, pair);
+        if (result.fields) {
+          result.fields.basePayment = pair.basePayment;
+          result.fields.payment = pair.payment;
+        }
+      } else holdScenarioPayments(result);
+    }
     const coBuyers = [];
     for (const row of args[2]) {
       const words = row.words;
@@ -477,9 +541,15 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
   const combineFinance = globalThis.vxCombineFinanceReads;
   if (typeof combineFinance !== 'function') throw new Error('Historical finance evidence combiner unavailable');
   globalThis.vxCombineFinanceReads = function (primary, additional) {
+    const pair = primary.vxFinanceActivePanel;
+    const otherPair = additional.vxFinanceActivePanel;
     const result = combineFinance.apply(this, arguments);
     if (primary.vxPaymentOptionsNeedReview || additional.vxPaymentOptionsNeedReview) {
       holdScenarioPayments({ facts: primary });
+    } else if (pair || otherPair) {
+      if (pair && otherPair && pair.basePayment === otherPair.basePayment && pair.payment === otherPair.payment) {
+        applyActiveFinancePanel(primary, pair);
+      } else holdScenarioPayments({ facts: primary });
     }
     return result;
   };
@@ -488,6 +558,8 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
   globalThis.v59ValidateSnapshot = function (facts, products, warnings) {
     if (facts.vxPaymentOptionsNeedReview) {
       warnings.push('Payment Options detected: verify the active Finance panel payments in Manager Controls.');
+    } else if (facts.vxFinanceActivePanel) {
+      warnings.push('Payment Options detected: verify the captured Finance panel payments; alternatives were not used.');
     }
     return validateSnapshot.apply(this, arguments);
   };
@@ -657,6 +729,10 @@ async function v20ImageForOCR(file){
     'const right=Math.min(canvas.width,Math.ceil(Math.max(...known.map(w=>w.x1))+glyph));',
     'const right=Math.min(canvas.width,Math.floor(table.priceRight),Math.ceil(Math.max(...known.map(w=>w.x1))+glyph));',
     'OCR price retry boundary');
+  result = replaceOnce(result,
+    'const missing=body.filter(row=>v59MoneyTokens(sell(row)).length!==1&&',
+    "const missing=body.filter(row=>(v59MoneyTokens(sell(row)).length!==1||sell(row).some(w=>/^\\$\\d[\\d,]*$/.test(w.text)&&/[1-9]/.test(w.text)))&&",
+    'OCR ambiguous integer price retry');
   result = replaceOnce(result,
     "const replacements=new Map();\n try{\n  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});",
     "const replacements=new Map();let vxNativeBitmap=null;\n try{\n  if(canvas.vxNativeFile)vxNativeBitmap=await vxDecodeScreenshot(canvas.vxNativeFile);\n  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});",
