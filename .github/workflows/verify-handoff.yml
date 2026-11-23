@@ -1,7 +1,6 @@
 name: VINORYX low-cost verification
 on:
   pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,3 +19,10 @@ jobs:
         run: python3 -m unittest discover -s tests
       - name: Check source files for known credential patterns (redacted output)
         run: python3 scripts/preflight.py --repo
+      - name: Check JavaScript syntax
+        run: |
+          node --check scripts/historical-candidate.cjs
+          node --check scripts/recovery-preview.cjs
+          node --check tests/historical-ocr.browser.cjs
+          node --check tests/queue-frame-retry.browser.cjs
+          node --check tests/recovery-preview.browser.cjs
