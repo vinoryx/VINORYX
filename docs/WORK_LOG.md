@@ -1,5 +1,14 @@
 # VINORYX continuous work log
 
+## 2026-11-23 | Historical Manager capture-status summary
+- Branch `verify/phase10-manager-ocr`; implementation commit `517baf66ab748806a7ae6fee21805454cf7baf58`. The candidate remains the incomplete `R5.10.30-rc.7` export, not native Site v49.
+- Reproduced the Manager review gap after a fictional Darwin-style file import: values and warnings appeared separately, without one glanceable summary of captured sections and unresolved identity, vehicle, product-selection and store checks.
+- Added a compact `VINORYX | DEAL CAPTURE` summary to the historical candidate Manager. It identifies OCR capture as unverified, separates buyer identity from salesperson review, requires VIN/trim review, marks finance values captured only when quote evidence is unambiguous, and keeps offered product rows distinct from selected products. It hides when a new deal clears captured facts. No finance values, product selections, customer slides, or Queue behavior were changed.
+- Verification against the updated candidate: focused Manager file-import test **1/1 PASS**; full OCR suite **37/37 PASS**; offline Manager/presentation/Queue suite **16/16 PASS**, including synthetic Queue detections at 499/514/471 ms. JavaScript syntax and diff checks passed; staged preflight inspected the two code/test files and found no configured credential patterns.
+- Actual 1440x900 browser screenshots using the same fictional import are in the session evidence files `capture-status-evidence/ram-before.png` and `capture-status-evidence/ram-after.png` (not committed). Codespaces port 4173 was verified **private**; unauthenticated forwarded access redirected to sign-in. No production service was changed.
+- Still blocked/untested: native Site v49 and its original OCR fixture/assets; actual Darwin layouts/accuracy, Windows clipboard and physical notification/device behavior, and live presentation or account/backend behavior. These synthetic tests do not certify work-hardware or production readiness.
+- Next: review the stacked historical-candidate PR; integrate only after the owner-authorized v49 source is available and its actual Manager/data contracts are verified.
+
 ## 2026-11-23 | Workday readiness assessment
 - Owner reprioritized authenticated production readiness for 9:00 AM America/Chicago. No authenticated production session or native source was available here, so all live workflows remain NOT TESTED; no production defect is claimed fixed. No deployment, merge or work-computer configuration change was made.
 - GitHub returned no repository deployment records; that does not establish whether the externally hosted Site is available. `main` was `72abef8e7207f9794aeb9c684c4d8fde1ca31b37`; #9 was already merged into the non-production draft #8, while #7 and #8 remained draft. Historical CI success is not a production health check.
