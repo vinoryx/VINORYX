@@ -53,6 +53,39 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stdout)
         self.assertIn("BLOCKED", result.stdout)
 
+    def test_scans_large_private_source_but_still_requires_review(self):
+        file = self.root / "historical.html"
+        secret = "gh" + "p_" + "a" * 36
+        file.write_text("x" * (6 * 1024 * 1024) + "\n" + secret)
+        result = self.preflight("--path", str(file))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("large file", result.stdout)
+        self.assertIn("Possible GitHub personal access token", result.stdout)
+        self.assertNotIn(secret, result.stdout)
+
+    def test_clean_large_private_source_still_requires_review(self):
+        file = self.root / "historical.html"
+        file.write_text("x" * (6 * 1024 * 1024 + 1))
+        result = self.preflight("--path", str(file))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("large file", result.stdout)
+
+    def test_private_archive_is_not_reported_as_scanned(self):
+        file = self.root / "historical.zip"
+        file.write_bytes(b"archive")
+        result = self.preflight("--path", str(file))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("binary/archive file not scanned", result.stdout)
+
+    def test_very_large_private_source_reports_scan_limit(self):
+        file = self.root / "historical.html"
+        with file.open("wb") as stream:
+            stream.seek(64 * 1024 * 1024)
+            stream.write(b"x")
+        result = self.preflight("--path", str(file))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("not scanned; manual review required", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
