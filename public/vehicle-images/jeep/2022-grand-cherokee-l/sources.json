@@ -1,0 +1,61 @@
+{
+  "year": 2022,
+  "make": "Jeep",
+  "model": "Grand Cherokee L",
+  "retrievedAt": "2026-11-20",
+  "scope": "Public year/make/model and color illustrations only. No individual customer, deal, or VIN data is embedded.",
+  "sourcePage": "https://www.dodgechryslerjeepofkirkland.com/2022-jeep-grand-cherokee-l-specials-deals-lease-offers-specials/",
+  "modifications": "None. Local JPG files are byte-for-byte copies of the original JPEG downloads; no recoloring, generated details, background removal, or upscaling.",
+  "rights": "Original copyright and rights remain with Jeep, the authorized dealership, and the source image owners. No separate permissive license is stated by the source; no new license is asserted.",
+  "images": [
+    {
+      "name": "Diamond Black Crystal Pearl-Coat",
+      "code": "PXJ",
+      "url": "/vehicle-images/jeep/2022-grand-cherokee-l/diamond-black-crystal-pearl.jpg",
+      "originalUrl": "https://di-uploads-pod21.dealerinspire.com/rairdoncdjrkirkland/uploads/2021/11/2022-jeep-grand-cherokee-l-diamond-black-crystal-pearl.jpeg",
+      "sourcePage": "https://www.dodgechryslerjeepofkirkland.com/2022-jeep-grand-cherokee-l-specials-deals-lease-offers-specials/",
+      "sourceName": "Jeep model/color illustration \u00b7 trim may vary",
+      "bodyStyle": "3-row Grand Cherokee L",
+      "dimensions": [
+        1170,
+        400
+      ],
+      "sha256": "0e0d706f11a665fbf88d2dd82db8217aa9ced6484f1e689e8c8e3c90e3e2acdc",
+      "bytes": 15287,
+      "notes": "2022 Grand Cherokee L model/color illustration. Summit-style grille and equipment; the exact purchased trim, wheels and options are not established."
+    },
+    {
+      "name": "Limited model fallback",
+      "code": "",
+      "url": "/vehicle-images/jeep/2022-grand-cherokee-l/limited-model.jpg",
+      "originalUrl": "https://di-uploads-pod21.dealerinspire.com/rairdoncdjrkirkland/uploads/2021/11/2022-jeep-grand-cherokee-l-limited.jpeg",
+      "sourcePage": "https://www.dodgechryslerjeepofkirkland.com/2022-jeep-grand-cherokee-l-specials-deals-lease-offers-specials/",
+      "sourceName": "Jeep model/color illustration \u00b7 trim may vary",
+      "bodyStyle": "3-row Grand Cherokee L",
+      "dimensions": [
+        1170,
+        400
+      ],
+      "sha256": "1301e0a07d21103a1ac17356edb527e4ec4192924bc2fedd0dc0e206a0b10a32",
+      "bytes": 14693,
+      "notes": "2022 Grand Cherokee L Limited catalog illustration with a brown exterior. Model fallback only; does not establish the purchased vehicle paint."
+    }
+  ],
+  "retainedManufacturerChoices": [
+    {
+      "name": "Velvet Red Pearl-Coat",
+      "code": "PRV",
+      "url": "https://www.jeep.com/mediaserver/iris?COSY-EU-100-1713uLDEMTV1r9s%25WBXaBKFmfKSLC9gIQALMc6UhVk3GBfM9IW2VRkr72kVTd9piswXGXQpMTV1rU76g6OQCckPquBhS1U%25GzbTllxA0zvLV%253QFmwpdkpd2AMBoM&&pov=fronthero&width=900&height=500&resp=png&bkgnd=transparent",
+      "sourceUrl": "https://www.jeep.com/hostd/api/cvd/CUJ202220/CUJ202220_CVD.json",
+      "sourceName": "Jeep official 2022 model catalog"
+    },
+    {
+      "name": "Bright White Clear-Coat",
+      "code": "",
+      "url": "https://www.jeep.com/mediaserver/iris?COSY-EU-100-1713uLDEMTV1r9s%25WBXaBKFmfKSLC9gIQALMc6UhVk3GBfM9IW2VRkr72kVTd9piswXGXQpMTV1rUp3g6OQCckPquBhS1U%25GzbTllxA0zvCV%253QFmwpdkpd2AMBoM&&pov=fronthero&width=1440&height=600&bkgnd=white&resp=jpg&cut=&x=1450&y=1600&w=7000&h=7000&width=1440",
+      "sourceUrl": "https://www.jeep.com/hostd/api/cvd/CUJ202220/CUJ202220_CVD.json",
+      "sourceName": "Jeep official 2022 model catalog"
+    }
+  ],
+  "paintCodeSource": "https://di-uploads-pod21.s3.us-east-1.amazonaws.com/rivershorercdj/uploads/2022/01/2022-Grand-Cherokee-L.pdf"
+}

@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>VINORYX recovery proof</title>
+<style>body{font:16px system-ui;margin:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:310px;overflow:auto}iframe{width:680px;height:340px}</style>
+<h1>VINORYX recovery proof</h1><button id="start">Run native imports</button>
+<output id="status">Ready</output><output id="progress"></output><pre id="results"></pre><div id="stage"></div><script>
+const args=new URLSearchParams(location.search),list=document.getElementById('results'),message=document.getElementById('status');
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let frame=null;
+async function open(){
+  frame?.remove();frame=document.createElement('iframe');
+  frame.title='Fictional Manager OCR';frame.src='./sequence-'+(args.get('build')==='baseline'?'baseline':'candidate')+'.html';
+  await new Promise(resolve=>{frame.onload=resolve;stage.append(frame)});
+}
+async function run(c,index){
+  const mode=args.get('mode')||'same';
+  if(mode==='fresh'||!frame)await open();
+  else if(mode!=='events'){frame.contentWindow.qaClickNew();await wait(120);}
+  const win=frame.contentWindow,canvasFile=await fetch('./fixtures/'+c.file).then(r=>r.blob());
+  const file=new File([canvasFile],c.file,{type:canvasFile.type});
+  const start=performance.now(),entry=c.id==='hdJpeg'?'file':'clipboard-event';
+  const lock=mode==='events'&&index>0?setInterval(()=>win.qaChooseSame(),125):0;
+  const progressTimer=setInterval(()=>{document.getElementById('progress').textContent=JSON.stringify(win.qaLiveProgress());},500);
+  const result=await new Promise(resolve=>{
+    const timer=setTimeout(()=>resolve({status:['timeout'],facts:win.qaOutcome(),diagnostics:win.VXScreenReadDiagnostics?.latest?.()||null}),110000);
+    try{win.runMatrixFile(file,entry,value=>{clearTimeout(timer);resolve(value);},c.action);}catch(err){clearTimeout(timer);resolve({status:['runner-error',String(err)]});}
+  });
+  clearInterval(lock);clearInterval(progressTimer);
+  return {...c,entry,index:index+1,mode,build:args.get('build'),elapsed:Math.round((performance.now()-start)/100)/10,...result};
+}
+start.onclick=async()=>{
+  start.disabled=true;let cases=await fetch('./fixtures/cases.json').then(r=>r.json());
+  if(args.get('cases'))cases=args.get('cases').split(',').map(id=>({...cases.find(x=>x.id===id)}));
+  if(args.get('mode')==='events')cases=[{...cases.find(c=>c.id==='hd')},{...cases.find(c=>c.id==='hd'),action:'duplicate'},
+    {...cases.find(c=>c.id==='fullTable'),action:'supplement'},{...cases.find(c=>c.id==='wideLarge'),action:'switch'}];
+  try{for(const [i,c] of cases.entries()){message.textContent='Running '+c.id+' ('+(i+1)+' / '+cases.length+')';list.textContent+=JSON.stringify(await run(c,i))+'\n';}}catch(e){list.textContent+=JSON.stringify({error:String(e)})+'\n';}
+  message.textContent='Complete';frame?.remove();
+};
+</script></html>
