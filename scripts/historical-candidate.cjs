@@ -828,7 +828,22 @@ function replaceAllLiteral(text, before, after, label) {
   return text.split(before).join(after);
 }
 
-function prepareCandidate(html, { presentationProposal = false } = {}) {
+
+/**
+ * Prevent the known broken historic scene from displaying a green/blurred artifact.
+ * The original image node is preserved when scenicAssetAvailable is explicitly true.
+ * This does not manufacture or replace the owner's approved mountain photograph.
+ */
+function neutralizeMissingScenery(html) {
+  const withoutMissingImage = replaceOnce(
+    html, "    surface.appendChild(element('image',{href:'/presentation/mountain-stage-r51025.webp',x:0,y:0,width:1600,height:900,preserveAspectRatio:'xMidYMid slice','data-vx-scenic-background':'mountain-stage'}));",
+    "    // Approved mountain-stage image is not packaged with this historical build; retain the existing neutral silver backdrop.", 'missing customer scenic image');
+  return replaceOnce(
+    withoutMissingImage, "  background:linear-gradient(180deg,#f8fafcf7,#f7f9fbf0 38%,#f4f7fae3 65%,#edf1f4cf),url('/presentation/mountain-stage-r51025.webp') center/cover no-repeat,#eff3f7!important;",
+    "  background:linear-gradient(180deg,#f8fafc,#f7f9fb 55%,#edf1f4)!important;", 'missing customer menu scenic image');
+}
+
+function prepareCandidate(html, { presentationProposal = false, scenicAssetAvailable = false } = {}) {
   const pattern = /(\/\* Embedded Queue Alert build [^*]+\*\/[\s\S]*?const encoded=')([^']+)(')/g;
   const matches = [...html.matchAll(pattern)];
   if (matches.length !== 1) throw new Error('Historical candidate: expected one embedded Queue payload.');
@@ -1223,6 +1238,9 @@ body.vx-presentation-proposal svg.vx-shared-header-art [data-vx-presentation-hea
     "      } else { figure.remove(); }\n    };\n    img.src = approved || item.src;",
     'failed model photo fallback');
   }
+  // Do not render a missing scenic asset in the private historical preview.
+  // When the authorized original WebP is recovered and served, opt in to its native renderer.
+  if (!scenicAssetAvailable && !presentationProposal) result = neutralizeMissingScenery(result);
   result = replaceOnce(result,
     '  if(saved&&saved!==selected){',
     "  if(saved&&saved!==selected&&(!/Darwin screenshot/i.test(String(selected.source||''))||v59QC.last?.sameDeal)){",
@@ -1252,4 +1270,4 @@ body.vx-presentation-proposal svg.vx-shared-header-art [data-vx-presentation-hea
   return result.slice(0, end) + managerPolish + '\n' + result.slice(end);
 }
 
-module.exports = { prepareCandidate };
+module.exports = { prepareCandidate, neutralizeMissingScenery };
