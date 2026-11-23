@@ -1,5 +1,11 @@
 # VINORYX continuous work log
 
+## 2026-11-23 | Additional approved coverage and menu screens
+- Branch `feature/historical-presentation-review`; coverage/menu proposal commit `46f5f52f60e679b94f7b047fe49d5d0740ca13fc`.
+- Added proposal-only rendering for the approved coverage-at-a-glance and protection-options screens in [historical-candidate.cjs](/workspaces/VINORYX/scripts/historical-candidate.cjs). The coverage overview retains the native slide sequence, factory/limited warranty cards, VSC and premium-wrap wording. The menu retains the existing Premium/Preferred/Value lane structure and its existing product/payment data.
+- Added a screenshot assertion that all three package lanes and each vehicle monthly estimate remain visible; opening/menu/default-cover proposal tests pass 3/3. The complete historical presentation/vehicle lifecycle suite passes 9/9. The private menu screenshot is `customer-menu-after.png`; no customer or dealership data was committed.
+- The protected Vercel preview remains behind Vercel SSO. GitHub/Vercel checks are passing. This remains an opt-in historical-candidate proposal, not native v49 or a deployed production presentation.
+
 ## 2026-11-23 | Approved opening presentation preview
 - Branch `feature/historical-presentation-review`; opening-cover proposal commit `3889650f9a22a945f3c8f2f4b3fd27e2d7909c5a9`.
 - Added a proposal-only opening-cover mode in [historical-candidate.cjs](/workspaces/VINORYX/scripts/historical-candidate.cjs), enabled with `VINORYX_PRESENTATION_PROPOSAL=1`, and exposed it through the existing recovery and static preview commands. It reuses the existing 16:9 opening renderer, shared header, OEM/dealer identity, customer/vehicle fields, mountain surface, manager badge and native slide-count geometry. It does not add or reorder slides.
