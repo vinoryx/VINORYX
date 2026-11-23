@@ -171,9 +171,16 @@ function start() {
         response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
         return response.end(request.method === 'HEAD' ? undefined : 'Original mountain asset unavailable in this historical development preview.\n');
       }
-      const bytes = fs.readFileSync(scenicFile);
-      response.writeHead(200, { ...headers, 'Content-Type': 'image/webp' });
-      return response.end(request.method === 'HEAD' ? undefined : bytes);
+      fs.readFile(scenicFile, (error, bytes) => {
+        if (error) {
+          console.error('Cannot read private scenic asset:', error.code);
+          response.writeHead(500, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
+          return response.end('Private scenic asset could not be read.\n');
+        }
+        response.writeHead(200, { ...headers, 'Content-Type': 'image/webp' });
+        response.end(request.method === 'HEAD' ? undefined : bytes);
+      });
+      return;
     }
     if (!['/', '/app', '/candidate'].includes(pathname)) {
       response.writeHead(404, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });

@@ -64,7 +64,8 @@ function serve(directory) {
   }
   const metadata = JSON.parse(fs.readFileSync(path.join(output, marker), 'utf8'));
   if (typeof metadata.csp !== 'string' || !metadata.csp || typeof metadata.localOcr !== 'boolean' ||
-      typeof metadata.concept !== 'boolean' || typeof metadata.scenic !== 'boolean') {
+      typeof metadata.concept !== 'boolean' ||
+      (metadata.scenic !== undefined && typeof metadata.scenic !== 'boolean')) {
     throw new Error('Invalid build security policy.');
   }
   const routes = {

@@ -7,14 +7,17 @@ const { chromium } = require('playwright');
 const { prepareHtml, csp } = require('../scripts/recovery-preview.cjs');
 const { prepareCandidate } = require('../scripts/historical-candidate.cjs');
 
-async function openReference(browser, candidate = true, { presentationProposal = false } = {}) {
+async function openReference(browser, candidate = true, { presentationProposal = false, scenicImage = null } = {}) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const baseline = prepareHtml();
-  const html = candidate ? prepareCandidate(baseline, { presentationProposal }) : baseline;
+  const html = candidate ? prepareCandidate(baseline, { presentationProposal, scenicAssetAvailable: !!scenicImage }) : baseline;
   await context.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin === 'http://vinoryx.invalid' && url.pathname === '/candidate') {
       return route.fulfill({ status: 200, contentType: 'text/html', headers: { 'Content-Security-Policy': csp }, body: html });
+    }
+    if (url.origin === 'http://vinoryx.invalid' && url.pathname === '/presentation/mountain-stage-r51025.webp' && scenicImage) {
+      return route.fulfill({ status: 200, contentType: 'image/webp', body: scenicImage });
     }
     return route.abort();
   });
@@ -27,17 +30,100 @@ async function openReference(browser, candidate = true, { presentationProposal =
   return { context, page, manager };
 }
 
-test('default historical customer cover preserves the original scenic reference', async () => {
+test('missing scenic image leaves a neutral opening, coverage and customer menu', { timeout: 90000 }, async () => {
   const browser = await chromium.launch({ headless: true });
   try {
     const { context, page, manager } = await openReference(browser);
+    await page.evaluate(() => {
+      v41SetContact('customer', 'Fictional Customer');
+      VXVinIdentity.saveManual({ year: '2024', make: 'Toyota', model: 'Camry', trim: '' });
+    });
+    const revealCounts = await page.evaluate(() => {
+      const previous = globalThis.VXCoverageTerms;
+      try {
+        globalThis.VXCoverageTerms = { getPresentedOffer: () => null };
+        const form = {
+          year: '2024', make: 'Toyota', model: 'Camry', vehiclecondition: 'NEW',
+          odometer: 10, milebasis: 'TOTAL', planyears: 84, planmiles: 100000,
+          basicyears: 36, basicmiles: 36000, poweryears: 60, powermiles: 60000,
+          techyears: 36, techmiles: 36000,
+        };
+        const coverage = { vsc: true, used: false, planMonths: 84, planMiles: 100000 };
+        return [1, 2, 3].map(stage => {
+          const svg = new DOMParser().parseFromString(
+            v32OverviewMarkup({ view: 'package', slot: 0, stage }, form, coverage), 'image/svg+xml');
+          return {
+            lanes: svg.querySelectorAll('[data-vx-time-vsc], [data-vx-mile-vsc]').length,
+            animated: svg.querySelectorAll('.v32-new').length,
+          };
+        });
+      } finally {
+        globalThis.VXCoverageTerms = previous;
+      }
+    });
+    assert.deepEqual(revealCounts, [
+      { lanes: 2, animated: 2 }, { lanes: 4, animated: 2 }, { lanes: 6, animated: 2 },
+    ]);
+    const popupPromise = page.waitForEvent('popup');
+    await manager.getByRole('button', { name: 'Launch presentation', exact: true }).click();
+    const customer = await popupPromise;
+    await customer.setViewportSize({ width: 1920, height: 1080 });
+    await customer.waitForFunction(() => document.body?.textContent.includes('Fictional Customer'));
+    assert.equal(await customer.locator('[data-vx-scenic-background="mountain-stage"]').count(), 0);
+    assert.equal(await customer.locator('[data-vx-scenic-background="silver-mountains"]').count(), 0);
+    assert.equal(await customer.locator('[data-vx-photo-unavailable]').count(), 0);
+    assert.equal(await customer.locator('[data-vx-presentation-header]').count(), 1);
+    assert.equal(await customer.locator('[data-vx-cover-accent]').count(), 1);
+    if (process.env.VINORYX_SCENERY_EVIDENCE_DIR) {
+      await customer.screenshot({ path: path.join(process.env.VINORYX_SCENERY_EVIDENCE_DIR, 'opening-after.png') });
+    }
+    for (let i = 0; i < 30; i++) {
+      if (/Mis-built/i.test(await customer.locator('body').innerText())) break;
+      await manager.locator('#v39Next').click();
+      await customer.waitForTimeout(100);
+    }
+    assert.match(await customer.locator('body').innerText(), /Coverage at a glance/i);
+    assert.match(await customer.locator('body').innerText(), /Mis-built/i);
+    assert.equal(await customer.locator('[data-vx-scenic-background="mountain-stage"]').count(), 0);
+    if (process.env.VINORYX_SCENERY_EVIDENCE_DIR) {
+      await customer.screenshot({ path: path.join(process.env.VINORYX_SCENERY_EVIDENCE_DIR, 'coverage-after.png') });
+    }
+    await manager.locator('#v38ShowMenu').click();
+    await customer.waitForFunction(() => document.querySelector('#v34Menu:not([hidden])'));
+    assert.equal(await customer.locator('#v34Menu .v38-tier').count(), 3);
+    assert.doesNotMatch(await customer.locator('#v34Menu').evaluate(el => getComputedStyle(el).backgroundImage), /mountain-stage/);
+    if (process.env.VINORYX_SCENERY_EVIDENCE_DIR) {
+      await customer.screenshot({ path: path.join(process.env.VINORYX_SCENERY_EVIDENCE_DIR, 'menu-after.png') });
+    }
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+test('provided WebP remains in the customer presentation and decodes', { timeout: 45000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const generator = await browser.newPage();
+    const image = await generator.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 2;
+      canvas.getContext('2d').fillRect(0, 0, 2, 2);
+      return canvas.toDataURL('image/webp').split(',')[1];
+    });
+    await generator.close();
+    const { context, page, manager } = await openReference(browser, true, { scenicImage: Buffer.from(image, 'base64') });
+    assert.equal(await page.evaluate(async () => {
+      const image = new Image();
+      image.src = '/presentation/mountain-stage-r51025.webp';
+      await image.decode();
+      return image.naturalWidth;
+    }), 2);
     await page.evaluate(() => v41SetContact('customer', 'Fictional Customer'));
     const popupPromise = page.waitForEvent('popup');
     await manager.getByRole('button', { name: 'Launch presentation', exact: true }).click();
     const customer = await popupPromise;
     await customer.waitForFunction(() => document.querySelector('[data-vx-scenic-background="mountain-stage"]'));
-    assert.equal(await customer.locator('[data-vx-scenic-background="silver-mountains"]').count(), 0);
-    assert.equal(await customer.locator('[data-vx-photo-unavailable]').count(), 0);
     await context.close();
   } finally {
     await browser.close();
