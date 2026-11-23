@@ -253,6 +253,11 @@
 - The owner's screenshot was not used as a fixture; actual import accuracy and three-click parity remain unverified. The original mountain artwork remains unavailable and the preview's blurred background is not the approved design. Native v49, real authorization, secure persistent deal storage, protected hosted staging, and production parity remain outstanding. Use fictional data only; no production deployment occurred.
 - Next: resolve browser test environment instability without disturbing the live preview, rerun the complete OCR and Manager regressions, review quote selection and price provenance, then verify the user's workflow against an authorized sanitized fixture before considering the OCR candidate for commit.
 
+## 2026-11-23 | Follow-up browser verification
+- Branch `feature/independent-private-preview`, checkpoint `8fa04cb9194c9c8a15d101da1141a9f86cbde011`. Added an uncommitted fictional regression for agreeing, conflicting, and unidentified finance-panel rereads. PASS: this check and the uncertain-price/$0 browser check, 2/2; a minimal Chromium canvas also worked.
+- The compact fictional OCR import still failed with `Target crashed`, including after serving OCR assets through the existing private preview instead of Playwright interception. A targeted Manager run in the correct offline configuration passed 2 checks, then the customer-presentation test crashed and the remaining 3 selected checks were cancelled. A prior attempt used the OCR-enabled content security policy instead of the offline policy and failed its setup assertion; it was rerun with the correct configuration. These failures do not establish the root cause or constitute successful end-to-end verification.
+- The machine reported 8 GB RAM and no swap; cgroup OOM counters did not report a kill and kernel logs were inaccessible. No unrelated process was stopped, and the private preview remained responsive. The OCR changes and new tests remain uncommitted and are not served by the running preview. Next: retry the complete OCR and Manager suites in an isolated environment with sufficient resources, then review and commit only if verified.
+
 ## Future session template
 - Date, engineer/tool:
 - Repo branch and before/after commits:
