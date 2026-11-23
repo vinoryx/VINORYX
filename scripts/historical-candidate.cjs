@@ -17,6 +17,8 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .vx-product-name { font-size: 14px !important; line-height: 1.25 !important; }
       html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row:focus-within { outline: 1px solid #45aaff; outline-offset: -1px; }
       #vxHistoricalQuoteReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
+      #vxHistoricalPaymentOptionsReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
+      #vxHistoricalRamReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
     \`;
       doc.head.append(style);
     }
@@ -30,6 +32,16 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       header.append(warning);
     }
     const facts = v34Deal.facts || {};
+    let optionsWarning = doc.getElementById('vxHistoricalPaymentOptionsReview');
+    if (!optionsWarning) {
+      optionsWarning = doc.createElement('aside');
+      optionsWarning.id = 'vxHistoricalPaymentOptionsReview';
+      optionsWarning.setAttribute('role', 'status');
+      header.append(optionsWarning);
+    }
+    optionsWarning.hidden = !facts.vxPaymentOptionsNeedReview;
+    optionsWarning.textContent = optionsWarning.hidden ? '' :
+      'Payment Options detected. Verify the active Finance panel payments; newly read payments were not imported.';
     const cents = value => typeof value === 'number' && Number.isFinite(value) && value >= 0
       ? Math.round(value * 100) : null;
     const captured = key => {
@@ -50,6 +62,22 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       '; captured product row monthly amounts ' + v34Money(sum / 100) +
       ' (difference ' + v34Money(difference / 100) +
       '). Verify selections, missing rows, taxes and separate SPP against Darwin. No amounts changed.';
+    let ramWarning = doc.getElementById('vxHistoricalRamReview');
+    if (!ramWarning) {
+      ramWarning = doc.createElement('aside');
+      ramWarning.id = 'vxHistoricalRamReview';
+      ramWarning.setAttribute('role', 'status');
+      header.append(ramWarning);
+    }
+    const form = state.form || {};
+    ramWarning.hidden = String(form.make || '').trim().toLowerCase() !== 'ram';
+    const extension = String(form.year || '').trim() === '2026'
+      ? ' The 2026 original-owner retail powertrain extension can be up to 10 years / 100,000 miles, subject to program conditions; it excludes fully electric vehicles and does not transfer to later owners.'
+      : '';
+    ramWarning.textContent = ramWarning.hidden ? '' :
+      'Needs warranty verification: basic and powertrain coverage differ; historical Ram defaults may be wrong.' + extension +
+      ' Verify VIN, model, powertrain, original ownership, purchase channel, in-service date and mileage with the manufacturer.' +
+      ' The customer presentation may still show unverified defaults.';
   };
   for (const name of ['v38OpenManager', 'v38RenderManager', 'v52RenderManagerAudit']) {
     const original = globalThis[name];
@@ -60,6 +88,119 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       return result;
     };
   }
+  const getWorker = globalThis.v20GetWorker;
+  if (typeof getWorker !== 'function') throw new Error('Historical OCR worker hook unavailable');
+  const guardedWorkers = new WeakSet();
+  globalThis.v20GetWorker = async function (...args) {
+    const worker = await getWorker.apply(this, args);
+    if (worker && !guardedWorkers.has(worker)) {
+      for (const method of ['recognize', 'setParameters']) {
+        const original = worker[method];
+        if (typeof original !== 'function') throw new Error('Historical OCR worker is missing ' + method + '.');
+        worker[method] = function (...input) {
+          if (worker.vxTimedOut) return Promise.reject(new Error('Screenshot text recognition timed out. The current deal was kept; try the screenshot again.'));
+          return new Promise((resolve, reject) => {
+            let settled = false;
+            const timer = setTimeout(() => {
+              if (settled) return;
+              settled = true;
+              worker.vxTimedOut = true;
+              if (v20OcrWorker === worker) { v20OcrWorker = null; v20OcrPromise = null; }
+              try {
+                Promise.resolve(worker.terminate()).catch(error => console.warn('Could not terminate timed-out OCR worker.', error));
+              } catch (error) {
+                console.warn('Could not terminate timed-out OCR worker.', error);
+              }
+              reject(new Error('Screenshot text recognition timed out. The current deal was kept; try the screenshot again.'));
+            }, 90000);
+            Promise.resolve().then(() => original.apply(worker, input)).then(value => {
+              if (settled) return;
+              settled = true; clearTimeout(timer); resolve(value);
+            }, error => {
+              if (settled) return;
+              settled = true; clearTimeout(timer); reject(error);
+            });
+          });
+        };
+      }
+      guardedWorkers.add(worker);
+    }
+    return worker;
+  };
+  const findTable = globalThis.v59FindTable;
+  if (typeof findTable !== 'function') throw new Error('Historical OCR table detector unavailable');
+  globalThis.v59FindTable = function (lines, width, height) {
+    const table = findTable.call(this, lines, width, height);
+    if (!table || table.priceLeft === null) return table;
+    const headerWords = lines.filter(line =>
+      Math.abs(line.y - table.headerY) < Math.max(14, Math.min(42, height * .035))
+    ).flatMap(line => line.words);
+    const monetaryHeadings = headerWords.filter(word =>
+      /^(?:sell(?:ing)?|price|amount|cost)$/i.test(word.text.replace(/[^a-z]/gi, '')) &&
+      word.x > table.nameHeadingLeft);
+    const sells = monetaryHeadings.filter(word => /^sell(?:ing)?$/i.test(word.text.replace(/[^a-z]/gi, '')));
+    const prices = monetaryHeadings.filter(word => /^price$/i.test(word.text.replace(/[^a-z]/gi, '')));
+    const pairs = sells.flatMap(sell => prices.filter(price => {
+      const glyph = Math.max(sell.y1 - sell.y0, price.y1 - price.y0);
+      return price.x0 >= sell.x0 - glyph && price.x0 - sell.x1 <= glyph * 3 &&
+        Math.abs(price.y - sell.y) <= glyph * 1.5;
+    }).map(price => [sell, price]));
+    const firstHeading = [...monetaryHeadings].sort((a, b) => a.x0 - b.x0)[0];
+    if (pairs.length !== 1 || !pairs[0].includes(firstHeading)) {
+      const amountStarts = lines.filter(line => line.y >= table.firstY && line.y < table.bottomY)
+        .flatMap(line => line.words).filter(word =>
+          word.x0 > table.nameHeadingLeft + width * .095 &&
+          /^(?:\\$\\s*)?\\d[\\d,]*(?:\\.\\d{2})$/.test(word.text)).map(word => word.x0);
+      const unknownLeft = Math.min(table.priceLeft, ...amountStarts);
+      table.nameRight = Math.min(table.nameRight, unknownLeft - 3);
+      table.vxUnknownSellLeft = unknownLeft;
+      table.priceLeft = null;
+      return table;
+    }
+    const priceHeadings = pairs[0];
+    const sellRight = Math.max(...priceHeadings.map(word => word.x1));
+    const nextHeading = headerWords.filter(word =>
+      /^(?:daily|monthly|mo|payment|biweekly|status|selected?|decision|term|months|mileage|miles|deductible)$/i
+        .test(word.text.replace(/[^a-z]/gi, '')) && word.x0 > sellRight
+    ).sort((a, b) => a.x0 - b.x0)[0];
+    const interveningHeading = nextHeading && headerWords.some(word =>
+      !priceHeadings.includes(word) && word.x0 > sellRight && word.x0 < nextHeading.x0 &&
+      /[a-z]/i.test(word.text));
+    if (interveningHeading) {
+      const sell = sells[0], sellLeft = table.cells?.price?.left ?? sell.x0 - (sell.y1 - sell.y0) * 1.2;
+      table.nameRight = Math.min(table.nameRight, sellLeft - 3);
+      table.vxUnknownSellLeft = sellLeft;
+      table.priceLeft = null;
+      return table;
+    }
+    const daily = headerWords.filter(word =>
+      /^daily$/i.test(word.text.replace(/[^a-z]/gi, '')) &&
+      priceHeadings.some(price => word.x0 > price.x1)
+    ).sort((a, b) => a.x0 - b.x0)[0];
+    if (daily) {
+      const margin = Math.max(3, (daily.y1 - daily.y0) * .3);
+      const sellHeading = priceHeadings.filter(word => word.x1 < daily.x0)
+        .sort((a, b) => a.x0 - b.x0)[0];
+      const sellLeft = table.cells?.price?.left ?? sellHeading.x0 - (sellHeading.y1 - sellHeading.y0) * 1.2;
+      table.priceLeft = Math.min(table.priceLeft, sellLeft);
+      table.nameRight = Math.min(table.nameRight, table.priceLeft - margin);
+      table.priceRight = Math.min(table.priceRight, daily.x0 - margin);
+      if (table.cells?.price) table.cells.price.right = Math.min(table.cells.price.right, table.priceRight);
+      if (table.priceLeft >= table.priceRight) table.priceLeft = null;
+    } else if (priceHeadings.length) {
+      const sellHeading = priceHeadings.sort((a, b) => a.x0 - b.x0)[0];
+      const next = headerWords.some(word =>
+        /^(?:monthly|mo|payment|biweekly|status|selected?|decision|term|months|mileage|miles|deductible)$/i
+          .test(word.text.replace(/[^a-z]/gi, '')) && word.x0 > sellHeading.x1);
+      if (!next) {
+        const sellLeft = table.cells?.price?.left ?? sellHeading.x0 - (sellHeading.y1 - sellHeading.y0) * 1.2;
+        table.nameRight = Math.min(table.nameRight, sellLeft - 3);
+        table.vxUnknownSellLeft = sellLeft;
+        table.priceLeft = null;
+      }
+    }
+    return table;
+  };
   const readProducts = globalThis.v59ReadProducts;
   if (typeof readProducts !== 'function') throw new Error('Historical OCR product reader unavailable');
   globalThis.v59ReadProducts = function (...args) {
@@ -69,10 +210,41 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
     }
     return result;
   };
+  const readFinanceRows = globalThis.vxReadFinanceRows;
+  if (typeof readFinanceRows !== 'function') throw new Error('Historical finance row reader unavailable');
+  globalThis.vxReadFinanceRows = function (rows, ...args) {
+    const separated = [];
+    for (const row of rows) {
+      if (!row.words?.length) { separated.push(row); continue; }
+      let start = 0;
+      for (let i = 1; i + 1 < row.words.length; i++) {
+        const previous = row.words[i - 1], current = row.words[i], next = row.words[i + 1];
+        const glyph = Math.max(current.y1 - current.y0, previous.y1 - previous.y0);
+        if (!/^cash$/i.test(current.text) || !/^down[:|]?$/i.test(next.text) ||
+            current.x0 - previous.x1 < glyph * 2) continue;
+        const words = row.words.slice(start, i);
+        if (words.length) separated.push({ ...row, words, text: words.map(word => word.text).join(' ') });
+        start = i;
+      }
+      const words = row.words.slice(start);
+      if (words.length) separated.push({ ...row, words, text: words.map(word => word.text).join(' ') });
+    }
+    return readFinanceRows.call(this, separated, ...args);
+  };
   const extract = globalThis.v58ExtractDeal;
   if (typeof extract !== 'function') throw new Error('Historical OCR extraction hook unavailable');
+  const holdScenarioPayments = read => {
+    if (!read?.facts) return;
+    for (const key of ['basePayment', 'payment']) {
+      delete read.facts[key];
+      if (read.fields) delete read.fields[key];
+      if (read.facts.vxFinanceEvidence) delete read.facts.vxFinanceEvidence[key];
+    }
+    read.facts.vxPaymentOptionsNeedReview = true;
+  };
   globalThis.v58ExtractDeal = function (...args) {
     const result = extract.apply(this, args);
+    if (args[2].some(row => /\\bpayment\\s+options?\\b/i.test(row.text))) holdScenarioPayments(result);
     const coBuyers = [];
     for (const row of args[2]) {
       const words = row.words;
@@ -114,6 +286,23 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
     }
     if (!result.facts.coBuyer && coBuyers.length === 1) result.facts.coBuyer = coBuyers[0];
     return result;
+  };
+  const combineFinance = globalThis.vxCombineFinanceReads;
+  if (typeof combineFinance !== 'function') throw new Error('Historical finance evidence combiner unavailable');
+  globalThis.vxCombineFinanceReads = function (primary, additional) {
+    const result = combineFinance.apply(this, arguments);
+    if (primary.vxPaymentOptionsNeedReview || additional.vxPaymentOptionsNeedReview) {
+      holdScenarioPayments({ facts: primary });
+    }
+    return result;
+  };
+  const validateSnapshot = globalThis.v59ValidateSnapshot;
+  if (typeof validateSnapshot !== 'function') throw new Error('Historical import validation hook unavailable');
+  globalThis.v59ValidateSnapshot = function (facts, products, warnings) {
+    if (facts.vxPaymentOptionsNeedReview) {
+      warnings.push('Payment Options detected: verify the active Finance panel payments in Manager Controls.');
+    }
+    return validateSnapshot.apply(this, arguments);
   };
   apply();
 })();
@@ -163,7 +352,145 @@ function prepareCandidate(html) {
     if (!frame) return;
     retrySample = false;`, 'Queue sample read');
   const replacement = matches[0][1] + Buffer.from(patched).toString('base64') + matches[0][3];
-  const result = html.slice(0, matches[0].index) + replacement + html.slice(matches[0].index + matches[0][0].length);
+  let result = html.slice(0, matches[0].index) + replacement + html.slice(matches[0].index + matches[0][0].length);
+  result = replaceOnce(result,
+    `async function v20GetWorker(){
+ if(v20OcrWorker)return v20OcrWorker;
+ if(!v20OcrPromise){
+  v20OcrPromise=(async()=>{
+   v20Status('Loading the screenshot text reader (first use only)…');
+   await v20LoadLibrary();
+   const ocrRoot=new URL('/ocr/tesseract-5.1.1/',document.baseURI).href;
+   const worker=await Tesseract.createWorker('eng',1,{
+     workerPath:ocrRoot+'worker.min.js',corePath:ocrRoot,langPath:ocrRoot,workerBlobURL:false,logger:(m)=>{
+    if(m.status==='recognizing text'&&m.progress!==undefined)v20Status('Reading screenshot… '+Math.round(m.progress*100)+'%');
+   }});
+   await worker.setParameters({tessedit_pageseg_mode:'6', preserve_interword_spaces:'1'});
+   v20OcrWorker=worker;return worker;
+  })().catch(e=>{v20OcrPromise=null;throw e;});
+ }
+ return v20OcrPromise;
+}`,
+    `async function v20GetWorker(){
+ if(v20OcrWorker)return v20OcrWorker;
+ if(!v20OcrPromise){
+  const attempt={worker:null,timedOut:false,retired:false};
+  const retire=()=>{
+   if(!attempt.worker||attempt.retired)return;
+   attempt.retired=true;
+   try{Promise.resolve(attempt.worker.terminate()).catch(error=>console.warn('Could not terminate OCR initialization worker.',error));}
+   catch(error){console.warn('Could not terminate OCR initialization worker.',error);}
+  };
+  const timeoutError=()=>Error('Screenshot text reader initialization timed out. The current deal was kept; try the screenshot again.');
+  const load=(async()=>{
+   v20Status('Loading the screenshot text reader (first use only)…');
+   await v20LoadLibrary();
+   if(attempt.timedOut)throw timeoutError();
+   const ocrRoot=new URL('/ocr/tesseract-5.1.1/',document.baseURI).href;
+   attempt.worker=await Tesseract.createWorker('eng',1,{
+     workerPath:ocrRoot+'worker.min.js',corePath:ocrRoot,langPath:ocrRoot,workerBlobURL:false,logger:(m)=>{
+    if(m.status==='recognizing text'&&m.progress!==undefined)v20Status('Reading screenshot… '+Math.round(m.progress*100)+'%');
+   }});
+   if(attempt.timedOut){retire();throw timeoutError();}
+   await attempt.worker.setParameters({tessedit_pageseg_mode:'6', preserve_interword_spaces:'1'});
+   if(attempt.timedOut){retire();throw timeoutError();}
+   v20OcrWorker=attempt.worker;return attempt.worker;
+  })();
+  let timer;
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{attempt.timedOut=true;retire();reject(timeoutError());},90000);});
+  const promise=Promise.race([load,timeout]).catch(error=>{retire();if(v20OcrPromise===promise)v20OcrPromise=null;throw error;}).finally(()=>clearTimeout(timer));
+  v20OcrPromise=promise;
+ }
+ return v20OcrPromise;
+}`,
+    'OCR worker initialization recovery');
+  result = replaceOnce(result,
+    'async function v20ImageForOCR(file){\n if(file.size>48*1024*1024)',
+    `async function vxDecodeScreenshot(file){
+ let timedOut=false,timer;
+ const error=()=>Object.assign(Error('Screenshot image decoding timed out. The current deal was kept; try the screenshot again.'),{vxImageTimeout:true});
+ const decoded=Promise.resolve().then(()=>createImageBitmap(file)).then(bitmap=>{
+  if(timedOut){bitmap.close();throw error();}
+  return bitmap;
+ });
+ const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{timedOut=true;reject(error());},90000);});
+ try{return await Promise.race([decoded,timeout]);}finally{clearTimeout(timer);}
+}
+async function v20ImageForOCR(file){
+ if(file.size>48*1024*1024)`,
+    'OCR bounded image decode');
+  result = replaceOnce(result, 'const img=await createImageBitmap(file);',
+    'const img=await vxDecodeScreenshot(file);', 'OCR image preparation decode');
+  result = replaceOnce(result,
+    "try{\n  bitmap=await createImageBitmap(file);\n  if(vxImportEpoch!==globalThis.VXDealSession?.epoch)return;",
+    "try{\n  bitmap=await vxDecodeScreenshot(file);\n  if(vxImportEpoch!==globalThis.VXDealSession?.epoch)return;",
+    'OCR dispatch image decode');
+  result = replaceOnce(result,
+    "}catch(e){if(vxImportEpoch!==globalThis.VXDealSession?.epoch)return;console.warn('V59 image dimensions unavailable',e);}",
+    "}catch(e){if(vxImportEpoch!==globalThis.VXDealSession?.epoch)return;if(e?.vxImageTimeout){VXDealSession.failed(null,e);return;}console.warn('V59 image dimensions unavailable',e);}",
+    'OCR dispatch decode timeout');
+  result = replaceOnce(result,
+    "bitmap=await createImageBitmap(record.file);if(!current())return '';",
+    "bitmap=await vxDecodeScreenshot(record.file);if(!current())return '';",
+    'OCR VIN image decode');
+  result = replaceOnce(result,
+    "}catch(_){return '';}\n  finally{\n    try{bitmap?.close();}catch(_){}",
+    "}catch(error){if(error?.vxImageTimeout)throw error;console.warn('VIN reread unavailable.',error);return '';}\n  finally{\n    try{bitmap?.close();}catch(_){}",
+    'OCR VIN decode timeout');
+  result = replaceOnce(result,
+    "const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);",
+    "const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.vxSourceSize={width:img.width,height:img.height};",
+    'OCR source dimensions');
+  result = replaceOnce(result,
+    "v34Status('Locating deal fields and product columns across the full screenshot…');\n  const worker=await v20GetWorker(),canvas=await v20ImageForOCR(file);",
+    `v34Status('Locating deal fields and product columns across the full screenshot…');
+  const vxBytes=new Uint8Array(await file.slice(0,12).arrayBuffer());
+  const vxImageFormat=vxBytes.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>vxBytes[i]===v)?'image/png':
+   vxBytes.length>=3&&vxBytes[0]===255&&vxBytes[1]===216&&vxBytes[2]===255?'image/jpeg':
+   vxBytes.length>=12&&String.fromCharCode(...vxBytes.slice(0,4))==='RIFF'&&String.fromCharCode(...vxBytes.slice(8,12))==='WEBP'?'image/webp':
+   vxBytes.length>=2&&vxBytes[0]===66&&vxBytes[1]===77?'image/bmp':'unknown';
+  const worker=await v20GetWorker(),canvas=await v20ImageForOCR(file);canvas.vxNativeFile=file;`,
+    'OCR native image preparation');
+  result = replaceOnce(result,
+    'const priceWords=table.priceLeft!==null?row.words.filter(w=>w.x>=table.priceLeft&&w.x<table.priceRight):[];',
+    'const priceWords=table.priceLeft!==null?row.words.filter(w=>w.x>=table.priceLeft&&w.x1<=table.priceRight):[];',
+    'OCR sell-price cell');
+  result = replaceOnce(result,
+    "if(!category.mapped&&price===null&&!priceTokens.length&&monthly===null&&status.darwinStatus==='unverified'&&!Object.keys(coverage).length)continue;",
+    "if(!category.mapped&&price===null&&!priceTokens.length&&monthly===null&&status.darwinStatus==='unverified'&&!Object.keys(coverage).length&&!(table.vxUnknownSellLeft!=null&&v59MoneyTokens(row.words.filter(w=>!w.wholeLine&&w.x>=table.vxUnknownSellLeft)).length))continue;",
+    'OCR unresolved product row');
+  result = replaceOnce(result,
+    'const right=Math.min(canvas.width,Math.ceil(Math.max(...known.map(w=>w.x1))+glyph));',
+    'const right=Math.min(canvas.width,Math.floor(table.priceRight),Math.ceil(Math.max(...known.map(w=>w.x1))+glyph));',
+    'OCR price retry boundary');
+  result = replaceOnce(result,
+    "const replacements=new Map();\n try{\n  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});",
+    "const replacements=new Map();let vxNativeBitmap=null;\n try{\n  if(canvas.vxNativeFile)vxNativeBitmap=await vxDecodeScreenshot(canvas.vxNativeFile);\n  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:''});",
+    'OCR native price image');
+  result = replaceOnce(result,
+    "const ctx=crop.getContext('2d',{willReadFrequently:true});ctx.drawImage(canvas,left,top,right-left,bottom-top,0,0,crop.width,crop.height);",
+    "const ctx=crop.getContext('2d',{willReadFrequently:true}),source=vxNativeBitmap||canvas,sx=source.width/canvas.width,sy=source.height/canvas.height;ctx.fillStyle='#fff';ctx.fillRect(0,0,crop.width,crop.height);ctx.drawImage(source,left*sx,top*sy,(right-left)*sx,(bottom-top)*sy,0,0,crop.width,crop.height);",
+    'OCR native price reread');
+  result = replaceOnce(result,
+    "}catch(_){/* Leave unreadable amounts unknown; never substitute another row. */}\n finally{try{await worker.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''});}catch(_){}}",
+    "}catch(error){if(error?.vxImageTimeout)throw error;console.warn('Price-cell reread unavailable; amounts remain unverified.',error);}\n finally{vxNativeBitmap?.close();try{await worker.setParameters({tessedit_pageseg_mode:'11',tessedit_char_whitelist:''});}catch(error){console.warn('Could not restore OCR settings after price reread.',error);}}",
+    'OCR native price image cleanup');
+  result = replaceOnce(result,
+    'const built=v59ReadProducts(canvas,lines,table),warnings=[...built.warnings],facts=read.facts||{},fields=read.fields||{};',
+    "if(worker.vxTimedOut)throw Error('Screenshot text recognition timed out. The current deal was kept; try the screenshot again.');\n  const built=v59ReadProducts(canvas,lines,table),warnings=[...built.warnings],facts=read.facts||{},fields=read.fields||{};\n  if(facts.vxPaymentOptionsNeedReview){delete fields.basePayment;delete fields.payment;}",
+    'OCR scenario payment fields');
+  result = replaceOnce(result,
+    'await VXDealSession.prepare(vxCapture,facts,fields,built.products);\n  old=vxCapture.snapshot.tier;',
+    "await VXDealSession.prepare(vxCapture,facts,fields,built.products);\n  if(worker.vxTimedOut)throw Error('Screenshot text recognition timed out. The current deal was kept; try the screenshot again.');\n  old=vxCapture.snapshot.tier;",
+    'OCR deal preparation timeout');
+  result = replaceOnce(result,
+    'v59QC.last={table:!!table,tableColumns:table?{nameLeft:table.tableStart,nameRight:table.nameRight,priceLeft:table.priceLeft,monthLeft:table.monthLeft}:null,',
+    `const vxScaleX=canvas.vxSourceSize.width/canvas.width,vxScaleY=canvas.vxSourceSize.height/canvas.height;
+  const vxSourceX=value=>value==null?null:Math.round(value*vxScaleX),vxSourceY=value=>value==null?null:Math.round(value*vxScaleY);
+  v59QC.last={image:{sourceWidth:canvas.vxSourceSize.width,sourceHeight:canvas.vxSourceSize.height,format:vxImageFormat,declaredFormat:file.type,processedWidth:canvas.width,processedHeight:canvas.height},
+   productTableNative:table?{nameLeft:vxSourceX(table.tableStart),nameRight:vxSourceX(table.nameRight),priceLeft:vxSourceX(table.priceLeft),priceRight:table.priceLeft==null?null:vxSourceX(table.priceRight),headerY:vxSourceY(table.headerY),bottomY:vxSourceY(table.bottomY)}:null,
+   table:!!table,tableColumns:table?{nameLeft:table.tableStart,nameRight:table.nameRight,priceLeft:table.priceLeft,monthLeft:table.monthLeft}:null,`,
+    'OCR native table diagnostics');
   const end = result.lastIndexOf('</body>');
   if (end < 0) throw new Error('Historical candidate: missing document body end.');
   return result.slice(0, end) + managerPolish + '\n' + result.slice(end);
