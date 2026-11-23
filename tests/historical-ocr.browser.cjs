@@ -2,6 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
@@ -88,6 +89,494 @@ async function dailyScreenshot(page, { width = 1920, height = 1152, x = 0, y = 0
     return canvas.toDataURL(type, 0.85).split(',')[1];
   }, { width, height, x, y, scale, type, dailyHeading, continuation, quote, allRows, optionsOnly, sameOptions, withOptions });
 }
+
+async function fictionalCashDashboardScreenshot(browser) {
+  const fixture = await browser.newPage({ viewport: { width: 1720, height: 1392 }, deviceScaleFactor: 1 });
+  try {
+    await fixture.setContent(`<!doctype html><html><head><style>
+      *{box-sizing:border-box}html,body{margin:0;width:1720px;height:1392px;background:#f2f4f7;color:#233649;font:18px Arial,sans-serif}
+      .chrome{height:92px;background:#e8ebf0;border-bottom:1px solid #c9ced6;padding:8px 18px;color:#405064;font-size:13px}
+      .tabs{height:30px;display:flex;gap:12px;align-items:center}.tab{padding:7px 22px;background:#fff;border:1px solid #cdd3db;border-radius:8px 8px 0 0}
+      .address{height:34px;margin-top:8px;padding:8px 16px;background:#fff;border:1px solid #cbd2dc;border-radius:18px}
+      .brand{height:64px;background:#173c60;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+      .brand b{font-size:23px;letter-spacing:.3px}.brand span{color:#d7e5f1}
+      .layout{display:grid;grid-template-columns:224px 1fr;height:1236px}
+      nav{background:#e8edf2;border-right:1px solid #d4dbe3;padding:28px 20px;color:#566b7e;font-size:16px}
+      nav div{padding:13px 10px;border-bottom:1px solid #d7dfe7}nav .active{color:#173c60;font-weight:bold;background:#fff;border-radius:6px}
+      main{padding:24px 28px 34px;overflow:hidden}
+      .pagehead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+      h1{font-size:27px;margin:0;color:#173c60}h2{font-size:20px;margin:0 0 17px;color:#28465f}
+      .dealid{font-weight:bold;color:#315d7c}
+      .summary{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+      .panel{background:#fff;border:1px solid #d7dfe7;border-radius:7px;padding:19px 21px;box-shadow:0 1px 2px #20304010}
+      .fields{display:grid;grid-template-columns:1fr;gap:11px}
+      .field{display:flex;align-items:baseline;gap:11px}
+      .field span{display:inline-block;min-width:145px;color:#6b7b89;font-size:15px}
+      .field strong{font-size:20px;color:#1f3447;font-weight:700}
+      .cash{display:grid;grid-template-columns:1fr;gap:11px}
+      .cash .primary strong{font-size:24px;color:#13714b}
+      .products{padding:0 0 18px}.products h2{padding:18px 21px 0}
+      table{border-collapse:collapse;width:100%;font-size:17px}
+      th{height:54px;background:#f0f3f6;color:#536879;font-size:16px;text-align:left;border-top:1px solid #dde4ea;border-bottom:1px solid #d4dde5}
+      th:first-child,td:first-child{padding-left:22px;width:53%}
+      th:nth-child(2),td:nth-child(2){width:20%;text-align:right;padding-right:24px}
+      th:nth-child(3),td:nth-child(3){width:27%;padding-left:38px}
+      td{height:67px;border-bottom:1px solid #e1e6eb;color:#30465a;font-size:20px;font-weight:600}
+      .icons{display:flex;gap:19px;align-items:center}
+      .dot{width:24px;height:24px;border:2px solid;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold}
+      .green{color:#25814e;border-color:#25814e}.blue{color:#2c79b6;border-color:#2c79b6}.red{color:#bd4a4a;border-color:#bd4a4a}
+      .selected.green{background:#25814e;color:white}.selected.blue{background:#2c79b6;color:white}.selected.red{background:#bd4a4a;color:white}
+      .unrated{color:#7b8791;font-style:italic}.total td{height:61px;background:#f6f8fa;font-weight:bold;color:#263c50}
+      .note{margin-top:14px;color:#657787;font-size:14px}
+    </style></head><body>
+      <div class="chrome"><div class="tabs"><div class="tab">Darwin F&amp;I Dashboard</div><div>New tab</div></div><div class="address">https://example.invalid/deal-dashboard</div></div>
+      <header class="brand"><b>DEALER MANAGEMENT SYSTEM</b><span>Finance &amp; Insurance • TEST ENVIRONMENT</span></header>
+      <div class="layout"><nav><div>Dashboard</div><div class="active">Deal Structure</div><div>Products</div><div>Reports</div><div>Settings</div></nav>
+        <main>
+          <div class="pagehead"><h1>CASH TRANSACTION</h1><div class="dealid">DEAL NUMBER: C-TEST-208&nbsp;&nbsp; STORE ID: TEST-STORE-07</div></div>
+          <div class="summary">
+            <section class="panel"><h2>Customer &amp; Vehicle</h2><div class="fields">
+              <div class="field"><span>Buyer</span><strong>Fictional Customer</strong></div>
+              <div class="field"><span>Co-Buyer</span><strong>Fictional Partner</strong></div>
+              <div class="field"><span>Vehicle</span><strong>2003 Honda Accord</strong></div>
+              <div class="field"><span>VIN</span><strong>1HGCM82633A004352</strong></div>
+              <div class="field"><span>Stock</span><strong>UNIT-TEST-208</strong></div>
+              <div class="field"><span>Mileage</span><strong>48,250</strong></div>
+            </div></section>
+            <section class="panel"><h2>Cash</h2><div class="cash">
+              <div class="field primary"><span>Cash Amount</span><strong>$28,450.00</strong></div>
+              <div class="field"><span>Vehicle Selling Price</span><strong>$27,500.00</strong></div>
+              <div class="field"><span>Cash Due</span><strong>$28,450.00</strong></div>
+            </div></section>
+          </div>
+          <section class="panel products"><h2>Products &amp; Protection</h2><table>
+            <thead><tr><th>Products</th><th>Sell Price</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>1Care Maintenance</td><td>$1,299.00</td><td><div class="icons"><i class="dot red"></i><i class="dot blue"></i><i class="dot green"></i></div></td></tr>
+              <tr><td>ResistAll Combo</td><td>$899.00</td><td><div class="icons"><i class="dot red"></i><i class="dot blue"></i><i class="dot green selected">✓</i></div></td></tr>
+              <tr><td>Dent &amp; Ding</td><td>$0.00</td><td><div class="icons"><i class="dot red"></i><i class="dot blue"></i><i class="dot green"></i></div></td></tr>
+              <tr><td>Tire &amp; Wheel</td><td>$450.00</td><td><div class="icons"><i class="dot red"></i><i class="dot blue selected">?</i><i class="dot green"></i></div></td></tr>
+              <tr><td>GAP</td><td class="unrated">Unrated</td><td><div class="icons"><i class="dot red"></i><i class="dot blue"></i><i class="dot green"></i></div></td></tr>
+              <tr class="total"><td>PRODUCT TOTAL</td><td>$899.00</td><td></td></tr>
+            </tbody></table><div class="note">Product pricing shown is synthetic test data. No finance term or APR applies to this cash transaction.</div></section>
+        </main>
+      </div>
+    </body></html>`);
+    return await fixture.screenshot({ type: 'png', fullPage: true });
+  } finally {
+    await fixture.close();
+  }
+}
+
+test('Issue #17 fictional 1720x1392 Cash dashboard through the Manager paste control', { timeout: 180000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await context.route('**/*', route =>
+      new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    let manager;
+    for (let attempt = 0; attempt < 50 && !manager; attempt++) {
+      for (const frame of page.frames()) {
+        if (await frame.locator('#vxPasteScreenshot').count()) manager = frame;
+      }
+      if (!manager) await page.waitForTimeout(100);
+    }
+    assert.ok(manager, 'Manager screenshot paste control did not render');
+
+    const generatedFixture = await fictionalCashDashboardScreenshot(browser);
+    const screenshotBytes = process.env.VINORYX_CASH_FIXTURE_PATH &&
+      fs.existsSync(process.env.VINORYX_CASH_FIXTURE_PATH)
+      ? fs.readFileSync(process.env.VINORYX_CASH_FIXTURE_PATH) : generatedFixture;
+    if (process.env.VINORYX_CASH_FIXTURE_PATH && !fs.existsSync(process.env.VINORYX_CASH_FIXTURE_PATH)) {
+      fs.mkdirSync(path.dirname(process.env.VINORYX_CASH_FIXTURE_PATH), { recursive: true });
+      fs.writeFileSync(process.env.VINORYX_CASH_FIXTURE_PATH, screenshotBytes, { mode: 0o600 });
+    }
+    if (process.env.VINORYX_SCREENSHOT_DIR) fs.mkdirSync(process.env.VINORYX_SCREENSHOT_DIR, { recursive: true, mode: 0o700 });
+    await page.evaluate(() => {
+      const trace = window.__issue17Trace = { stages: [], boxes: {}, statuses: [], tables: [], assignments: [], priceRows: [], priceStages: [] };
+      const record = (stage, start, detail = {}) => {
+        if (trace.stages.length < 40) trace.stages.push({ stage, ms: Math.round(performance.now() - start), ...detail });
+      };
+      const capturePrices = (stage, products = v34Deal.products) => {
+        if (trace.priceStages.length >= 30) return;
+        const row = (products || []).find(product => product.source === 'Darwin screenshot');
+        trace.priceStages.push({
+          stage,
+          firstPrice: row?.price ?? null,
+          productCount: (products || []).length,
+          packages: (v38Packages[v38TierActive] || []).map(id => v38Find(id)?.category || 'missing'),
+        });
+      };
+      const box = (lines, pattern) => {
+        const row = lines.find(line => pattern.test(line.text));
+        if (!row) return null;
+        const words = row.words.filter(word => pattern.test(word.text));
+        return words.length
+          ? [Math.min(...words.map(word => word.x0)), Math.min(...words.map(word => word.y0)),
+            Math.max(...words.map(word => word.x1)), Math.max(...words.map(word => word.y1))]
+          : [row.x0, row.y, row.x1, row.y];
+      };
+      const priorImage = v20ImageForOCR;
+      v20ImageForOCR = async function (...args) {
+        const start = performance.now(), canvas = await priorImage.apply(this, args);
+        record('image-decode', start, { width: canvas.vxSourceSize?.width || canvas.width,
+          height: canvas.vxSourceSize?.height || canvas.height });
+        return canvas;
+      };
+      const priorWorker = v20GetWorker;
+      v20GetWorker = async function (...args) {
+        const worker = await priorWorker.apply(this, args);
+        if (!worker.__issue17TraceWrapped) {
+          const recognize = worker.recognize.bind(worker);
+          worker.recognize = async function (...recognizeArgs) {
+            const start = performance.now(), result = await recognize(...recognizeArgs);
+            record('ocr-pass', start, { blocks: Array.isArray(result.data?.blocks) ? result.data.blocks.length : 0 });
+            return result;
+          };
+          Object.defineProperty(worker, '__issue17TraceWrapped', { value: true });
+        }
+        return worker;
+      };
+      const priorSections = v58ReadSections;
+      v58ReadSections = function (lines, ...args) {
+        const start = performance.now(), sections = priorSections.call(this, lines, ...args);
+        trace.boxes = {
+          dealNumber: box(lines, /\bDEAL\s+(?:NUMBER|NUM|NO|ID)\b/i),
+          cashHeading: box(lines, /^\s*CASH(?:\s+(?:TRANSACTION|PURCHASE|DEAL))?\s*$/i),
+          cashTransactionHeadingSeen: lines.some(line => /\bCASH\s+TRANSACTION\b/i.test(line.text)),
+          isolatedCashHeadingSeen: lines.some(line => /^\s*CASH\s*$/i.test(line.text)),
+          dealNumberLabelSeen: lines.some(line => /\bDEAL\s+(?:NUMBER|NUM|NO|ID)\b/i.test(line.text)),
+          transactionType: box(lines, /\bTRANSACTION\s+TYPE\b/i),
+          cashAmount: box(lines, /\bCASH\s+AMOUNT\b/i),
+          sellingPrice: box(lines, /\bSELLING\s+PRICE\b/i),
+          productTotal: box(lines, /\bPRODUCT\s+TOTAL\b/i),
+          dealNumberValueSeen: lines.some(line => /\bC-TEST-208\b/i.test(line.text)),
+          browserDashboardSeen: lines.some(line => /\bDASHBOARD\b/i.test(line.text)),
+        };
+        record('panel-detection', start, { lineCount: lines.length });
+        return sections;
+      };
+      const priorTable = v59FindTable;
+      v59FindTable = function (...args) {
+        const start = performance.now(), table = priorTable.apply(this, args);
+        if (trace.tables.length < 8) trace.tables.push(table ? {
+          headerY: table.headerY, firstY: table.firstY, bottomY: table.bottomY,
+          nameLeft: table.tableStart, nameRight: table.nameRight,
+          priceLeft: table.priceLeft, priceRight: table.priceRight,
+          status: table.cells?.status || null,
+        } : null);
+        record('table-detection', start, { found: !!table });
+        return table;
+      };
+      const priorExtract = v58ExtractDeal;
+      v58ExtractDeal = function (...args) {
+        const start = performance.now(), result = priorExtract.apply(this, args), facts = result.facts || {};
+        record('deal-extraction', start, { customer: !!facts.customer, vehicle: !!(facts.year && facts.make && facts.model),
+          dealNumber: !!facts.darwinDealNumber, cashAmount: facts.cashAmount != null,
+          sellingPrice: facts.sellingPrice != null, productTotal: facts.productTotal != null,
+          declaredType: !!facts.declaredDealType });
+        return result;
+      };
+      const priorStatus = v59ReadStatus;
+      v59ReadStatus = function (...args) {
+        const result = priorStatus.apply(this, args), row = args[1];
+        if (trace.statuses.length < 20) trace.statuses.push({
+          box: [row.x0, row.y, row.x1, row.y], decision: result.decision,
+          status: result.darwinStatus, source: result.source,
+        });
+        return result;
+      };
+      const priorProducts = v59ReadProducts;
+      v59ReadProducts = function (...args) {
+        const start = performance.now(), result = priorProducts.apply(this, args);
+        const [canvas, lines, table] = args;
+        if (table && trace.priceRows.length < 10) trace.priceRows.push(...result.products.map(product => {
+          const row = lines.find(item => item.y === product.v59SourceY);
+          const words = (row?.words || []).filter(word =>
+            word.x1 >= table.priceLeft - 180 && word.x0 <= table.priceRight)
+            .map(word => [Math.round(word.x0), Math.round(word.x1), Math.round(word.confidence || 0)]);
+          return {
+            category: product.category,
+            price: product.price ?? null,
+            priceBounds: [Math.round(table.priceLeft), Math.round(table.priceRight)],
+            nearbyWordBoxes: words,
+            wideTokens: row ? v59MoneyTokens(row.words.filter(word =>
+              word.x0 >= table.priceLeft - 180 && word.x1 <= table.priceRight)) : [],
+          };
+        }));
+        record('row-extraction', start, {
+          count: result.products.length,
+          priced: result.products.filter(product => product.price != null).length,
+          zero: result.products.filter(product => product.price === 0).length,
+          included: result.products.filter(product => product.v38OriginalDecision === 'included').length,
+          review: result.products.filter(product => product.v59NeedsReview).length,
+        });
+        return result;
+      };
+      const priorValidate = v59ValidateSnapshot;
+      v59ValidateSnapshot = function (...args) {
+        const start = performance.now(), result = priorValidate.apply(this, args);
+        record('review-validation', start, { dealType: result.type, warningCount: args[2].length });
+        return result;
+      };
+      const priorCommit = VXDealSession.committed;
+      VXDealSession.committed = function (...args) {
+        const start = performance.now(), result = priorCommit.apply(this, args);
+        record('commit', start);
+        capturePrices('commit');
+        return result;
+      };
+      const priorMerge = VXDealSession.merge;
+      const priorMatchOffers = vxMatchImportedOffers;
+      vxMatchImportedOffers = function (previous, incoming) {
+        trace.matchRows = [previous, incoming].map(rows => rows.map(row => ({
+          name: row.v59NameRaw || row.v52OriginalOCRName || row.name,
+          source: row.source, price: row.price, captured: row.vxCapturedSellPrice,
+          imported: row.v52ImportedPrice, coverage: row.v59CapturedCoverage,
+          sourceKey: !!row.v59SourceKey,
+        })));
+        return priorMatchOffers.apply(this, arguments);
+      };
+      VXDealSession.merge = function (...args) {
+        capturePrices('merge-input', args[3]);
+        const result = priorMerge.apply(this, args);
+        capturePrices('merge-output', args[3]);
+        return result;
+      };
+      const priorRestore = v59Restore;
+      v59Restore = function (...args) {
+        const result = priorRestore.apply(this, args);
+        capturePrices('restore');
+        return result;
+      };
+      const priorMenu = v38RenderMenu;
+      v38RenderMenu = function (...args) {
+        const start = performance.now(), result = priorMenu.apply(this, args);
+        record('menu-sync', start, {
+          dealType: state.form.dealtype,
+          firstPrice: v34Deal.products.find(product => product.source === 'Darwin screenshot')?.price ?? null,
+          packages: (v38Packages[v38TierActive] || []).map(id => v38Find(id)?.category || 'missing'),
+          stack: String(new Error().stack || '').split('\n').slice(1, 4)
+            .map(line => line.trim().replace(/https?:\/\/[^/]+/g, 'page')),
+        });
+        return result;
+      };
+      const form = state.form, descriptor = Object.getOwnPropertyDescriptor(form, 'dealtype');
+      if (!descriptor || descriptor.configurable) {
+        let current = form.dealtype;
+        Object.defineProperty(form, 'dealtype', {
+          configurable: true, enumerable: true,
+          get: () => current,
+          set: value => {
+            if (trace.assignments.length < 20) trace.assignments.push({
+              value,
+              stack: String(new Error().stack || '').split('\n').slice(1, 4)
+                .map(line => line.trim().replace(/https?:\/\/[^/]+/g, 'page')),
+            });
+            current = value;
+          },
+        });
+      }
+    });
+    await manager.evaluate(data => {
+      const bytes = Uint8Array.from(atob(data), character => character.charCodeAt(0));
+      const blob = new Blob([bytes], { type: 'image/png' });
+      const item = { types: ['image/png'], getType: async () => blob };
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true, value: { read: async () => [item] },
+      });
+    }, screenshotBytes.toString('base64'));
+    await manager.locator('#vxPasteScreenshot').click();
+    await page.waitForFunction(() =>
+      v59QC.last?.image?.sourceWidth === 1720 && v59QC.last?.vxCashImportReady &&
+      !v20Busy && !v59QC.importBusy,
+    null, { timeout: 150000 });
+    const result = await page.evaluate(() => {
+      const facts = v34Deal.facts || {};
+      const rowFacts = v34Deal.products.filter(product => product.source === 'Darwin screenshot')
+        .map(product => ({
+        name: product.name,
+          category: product.category,
+          price: product.price ?? null,
+          decision: product.decision,
+          status: product.v59DarwinStatus || '',
+          y: product.v59SourceY ?? null,
+          needsReview: !!product.v59NeedsReview,
+        }));
+      const packages = Object.fromEntries(V38_TIERS.map(tier => [tier,
+        (v38Packages[tier] || []).map(id => {
+          const product = v38Find(id);
+          return product ? { category: product.category, decision: product.v38OriginalDecision } : null;
+        }).filter(Boolean)]));
+      return {
+        source: v34Deal.source,
+        dealType: { manager: state.form.dealtype, detected: v46DetermineDealType(facts).type },
+        facts: {
+          dealNumber: facts.darwinDealNumber || '',
+          customerPresent: !!facts.customer,
+          vehicle: [facts.year, facts.make, facts.model].filter(Boolean).join(' '),
+          vinPresent: !!facts.vin,
+          cashAmount: facts.cashAmount ?? null,
+          cashEvidence: facts.vxDealTypeEvidence || '',
+          sellingPrice: facts.sellingPrice ?? null,
+          productTotal: facts.productTotal ?? null,
+          financeTermsPresent: ['term', 'apr', 'amountFinanced', 'payment'].some(key => facts[key] != null),
+          noEvidenceDealType: v46DetermineDealType({}).type,
+        },
+        rows: rowFacts,
+        packages,
+        menu: {
+          mode: document.getElementById('v34PayMode')?.textContent || '',
+          amount: document.getElementById('v34HeroPrice')?.textContent || '',
+          details: document.getElementById('v34PricingNote')?.textContent || '',
+          text: document.getElementById('v34Menu')?.innerText || '',
+        },
+        stages: {
+          image: v59QC.last?.image || null,
+          table: v59QC.last?.productTableNative || null,
+          rowCount: v59QC.last?.productCount ?? 0,
+          sameDeal: v59QC.last?.sameDeal ?? null,
+          warnings: v34Deal.warnings.length,
+          committed: !!v34Deal.source,
+        },
+        trace: window.__issue17Trace || null,
+      };
+    });
+    result.managerContext = await manager.evaluate(() => ({
+      available: typeof state === 'object' && typeof v34Deal === 'object',
+      dealType: typeof state === 'object' ? state.form?.dealtype || '' : '',
+      sameDeal: typeof v59QC === 'object' ? v59QC.last?.sameDeal ?? null : null,
+    }));
+    result.managerFields = await manager.evaluate(() => {
+      const value = id => document.getElementById(id)?.value ?? '';
+      return {
+        dealNumber: value('v49DealNumber'),
+        cashAmount: document.querySelector('#vxHistoricalCashAmount input')?.value ?? '',
+        cashOtd: value('vxCashOtd'),
+        context: document.getElementById('vxManagerContext')?.textContent || '',
+        products: Array.from(document.querySelectorAll('#v38ManagerProducts .p-row'), row => ({
+          name: row.querySelector('[data-v38-edit="name"]')?.value || '',
+          price: row.querySelector('[data-v38-edit="price"]')?.value ?? '',
+        })),
+      };
+    });
+    console.log('Issue #17 fictional Cash import diagnostic (no OCR text or customer values): ' +
+      JSON.stringify({ ...result, menu: { ...result.menu, text: undefined } }));
+    assert.equal(result.facts.dealNumber, 'C-TEST-208');
+    assert.equal(result.facts.cashAmount, 28450);
+    assert.equal(result.facts.cashEvidence, 'CASH');
+    assert.equal(result.facts.sellingPrice, 27500);
+    assert.equal(result.facts.productTotal, 899);
+    assert.equal(result.managerFields.dealNumber, 'C-TEST-208');
+    assert.equal(result.managerFields.cashAmount, '28450');
+    assert.equal(result.managerFields.cashOtd, '');
+    assert.match(result.managerFields.context, /Fictional Customer.*2003 Honda Accord/);
+    for (const [name, price] of [[/1care maintenance/i, '1299'], [/resistall combo/i, '899'],
+      [/dent.*ding/i, '0'], [/tire.*wheel/i, '450']]) {
+      assert.equal(result.managerFields.products.find(product => name.test(product.name))?.price, price);
+    }
+    assert.equal(result.dealType.manager, 'CASH');
+    assert.equal(result.dealType.detected, 'CASH');
+    assert.equal(result.facts.noEvidenceDealType, 'UNKNOWN');
+    assert.equal(result.trace.boxes.transactionType, null);
+    assert.ok(result.trace.boxes.cashTransactionHeadingSeen || result.trace.boxes.isolatedCashHeadingSeen);
+    assert.ok(result.rows.some(row => row.category === 'combo' && row.price === 899 && row.status === 'accepted'));
+    assert.ok(result.rows.some(row => /1care maintenance/i.test(row.name) && row.price === 1299));
+    assert.ok(result.rows.some(row => row.price === 0));
+    assert.ok(result.rows.some(row => row.price === 450));
+    assert.ok(result.rows.some(row => row.category === 'gap' && row.needsReview));
+    for (const tier of ['premium', 'preferred', 'value']) {
+      assert.deepEqual(result.packages[tier].map(product => product.category), ['combo']);
+    }
+    assert.match(result.menu.mode, /cash protection/i);
+    assert.doesNotMatch(result.menu.amount, /\/mo/);
+    assert.equal(result.menu.amount, '$899.00');
+    assert.doesNotMatch(result.menu.text, /1Care/i);
+    assert.match(result.menu.text, /cash protection amount/i);
+    assert.match(result.menu.text, /\$899\.00/);
+    assert.doesNotMatch(result.menu.text, /estimated vehicle OTD/i);
+    const customer = context.pages().find(item => item !== page);
+    assert.ok(customer, 'Import did not open the customer presentation window');
+    await manager.getByRole('button', { name: 'Launch presentation', exact: true }).click();
+    await customer.waitForFunction(() => document.body?.textContent.includes('Fictional Customer'));
+    await manager.locator('#v38ShowMenu').click();
+    await customer.waitForFunction(() => document.querySelector('#v34Menu:not([hidden])'));
+    for (const tier of ['premium', 'preferred', 'value']) {
+      const card = customer.locator(`#v34Menu .v38-tier[data-v38-target="${tier}"]`);
+      assert.match(await card.innerText(), /ResistAll Combo/);
+      assert.match(await card.locator('.v43-payment-label').innerText(), /cash protection amount/i);
+      assert.equal(await card.locator('.v43-payment-value').innerText(), '$899.00');
+      assert.doesNotMatch(await card.innerText(), /1Care|\/mo|estimated vehicle OTD/i);
+    }
+    if (process.env.VINORYX_SCREENSHOT_DIR) {
+      await manager.locator('body').screenshot({ path: path.join(process.env.VINORYX_SCREENSHOT_DIR, 'manager-after.png') });
+      await customer.locator('#v34Menu').screenshot({ path: path.join(process.env.VINORYX_SCREENSHOT_DIR, 'menu-after.png') });
+    }
+    const unknownPrice = await page.evaluate(() => {
+      const product = v38Find(v38Packages.premium[0]);
+      const capturedPrice = product.price;
+      product.price = '';
+      const unknown = v38Pricing('premium').value;
+      product.price = 0;
+      const zero = v38Pricing('premium').value;
+      product.price = capturedPrice;
+      return { unknown, zero };
+    });
+    assert.deepEqual(unknownPrice, { unknown: 'Price to verify', zero: '$0.00' });
+    await manager.locator('#vxHistoricalCashAmount input').evaluate(input => {
+      for (let parent = input.parentElement; parent; parent = parent.parentElement) {
+        if (parent.tagName === 'DETAILS') parent.open = true;
+      }
+    });
+    await manager.locator('#vxHistoricalCashAmount input').fill('28300');
+    await manager.locator('#vxHistoricalCashAmount input').dispatchEvent('change');
+    const changedScreenshot = await page.evaluate(async data => {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + data;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(image, 0, 0);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(260, 905, 1430, 60);
+      return canvas.toDataURL('image/png').split(',')[1];
+    }, screenshotBytes.toString('base64'));
+    await manager.evaluate(data => {
+      const bytes = Uint8Array.from(atob(data), character => character.charCodeAt(0));
+      const blob = new Blob([bytes], { type: 'image/png' });
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true, value: { read: async () => [{ types: ['image/png'], getType: async () => blob }] },
+      });
+    }, changedScreenshot);
+    const previousImport = await page.evaluate(() => v59QC.last.at);
+    await manager.locator('#vxPasteScreenshot').click();
+    try {
+      await page.waitForFunction(previous =>
+        v59QC.last?.at > previous && v59QC.last?.vxCashImportReady && !v20Busy && !v59QC.importBusy,
+      previousImport, { timeout: 30000 });
+    } catch (error) {
+      const state = await page.evaluate(() => ({
+        sameDeal: v59QC.last?.sameDeal, importBusy: v59QC.importBusy, busy: v20Busy,
+        status: v38Manager?.document?.getElementById('vxDealSessionStatus')?.textContent,
+        decision: v38Manager?.document?.getElementById('vxImportDecision')?.textContent,
+        rows: window.__issue17Trace?.matchRows,
+      }));
+      throw new Error('Second Cash import did not complete: ' + JSON.stringify(state), { cause: error });
+    }
+    assert.equal(await page.evaluate(() => v59QC.last.sameDeal), true);
+    assert.equal(await manager.locator('#vxHistoricalCashAmount input').inputValue(), '28300');
+    assert.equal(await page.evaluate(() => v34Deal.facts.cashAmount), 28300);
+    assert.ok(await page.evaluate(() => v34Deal.products.some(p => p.source === 'Darwin screenshot' && p.category === 'gap' && p.price === null)));
+    assert.equal(await page.locator('#v34Menu .v38-tier[data-v38-target="premium"] .v43-payment-value').textContent(), '$899.00');
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+});
 
 test('active finance panel and product sell prices survive a separate options panel', { timeout: 90000 }, async () => {
   const browser = await chromium.launch({ headless: true });
@@ -245,6 +734,31 @@ test('unclear sell-price punctuation stays unpriced without losing zero prices',
       assert.equal(product.v59PriceUncertain, true);
     }
     assert.equal(result.integers.products.find(product => /maintenance/i.test(product.name)).price, 0);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('a dollar amount entirely outside the Sell Price column is not an offer price', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.goto('http://127.0.0.1:4173/candidate');
+    const result = await page.evaluate(() => {
+      const word = (text, x0, y) => ({
+        text, x0, x1: x0 + text.length * 8, x: x0 + text.length * 4,
+        y0: y - 5, y1: y + 5, y, confidence: 90,
+      });
+      const lines = [
+        { y: 60, words: [word('Products', 10, 60), word('Sell', 180, 60), word('Price', 216, 60)] },
+        { y: 120, words: [word('GAP', 10, 120), word('$149.00', 100, 120)] },
+      ];
+      const table = { headerY: 60, tableStart: 0, nameHeadingLeft: 10, nameRight: 195,
+        actionLeft: null, priceLeft: 200, priceRight: 300, firstY: 100, bottomY: 150,
+        monthLeft: null, monthRight: 350, monthlyHeadingLeft: null, total: null };
+      return v59ReadProducts(null, lines, table).products.find(product => /gap/i.test(product.name))?.price;
+    });
+    assert.equal(result, null);
   } finally {
     await browser.close();
   }
