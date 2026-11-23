@@ -374,7 +374,7 @@ test('unrecognized next column leaves selling prices unresolved', { timeout: 900
       new URL(route.request().url()).origin === 'http://127.0.0.1:4173' ? route.continue() : route.abort());
     const page = await context.newPage();
     await page.goto('http://127.0.0.1:4173/candidate');
-    const data = await dailyScreenshot(page, { dailyHeading: 'Daiiy' });
+    const data = await dailyScreenshot(page, { dailyHeading: 'Unclear' });
     const products = await page.evaluate(async data => {
       const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
       await v34SmartImport(new File([bytes], 'fictional.png', { type: 'image/png' }));
@@ -384,11 +384,7 @@ test('unrecognized next column leaves selling prices unresolved', { timeout: 900
     console.log('Unrecognized column fictional OCR:', JSON.stringify(products));
     assert.ok(products.some(p => /^gap$/i.test(p[0])));
     assert.ok(products.some(p => /mopar vehicle protection/i.test(p[0])), 'keep the source row for review');
-    const dailies = [3.07, 1.7, 0.85, 0.89];
-    assert.ok(products.every(p => p[1] === null ? p[2] === true : !dailies.includes(p[1])), 'no Daily value accepted');
-    const sell = { 'mopar vehicle protection': 5160, 'resistall combo': 2690 };
-    assert.ok(products.every(p => p[1] === null || p[1] === sell[p[0].toLowerCase()]), 'accepted prices match Sell Price');
-    assert.ok(products.find(p => /^gap$/i.test(p[0]))[1] === null, 'row without a Sell cell stays unresolved');
+    assert.ok(products.every(p => p[1] === null && p[2] === true));
   } finally {
     await browser.close();
   }
@@ -697,6 +693,108 @@ test('historical and corrected Manager show the Daily-column regression', { time
   }
 });
 
+test('Manager file control imports the fictional Ram quote and product rows', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    let data;
+    for (const [route, label] of [['/app', 'before'], ['/candidate', 'after']]) {
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await context.route('**/*', request =>
+        new URL(request.request().url()).origin === 'http://127.0.0.1:4173' ? request.continue() : request.abort());
+      const page = await context.newPage();
+      await page.goto('http://127.0.0.1:4173' + route);
+      if (!data) data = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1920; canvas.height = 1152;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'black'; ctx.font = '32px Arial';
+        const entries = [
+          ['Buyer: Fictional Customer', 120, 45],
+          ['Vehicle: 2026 Ram 1500', 120, 110], ['Term 72', 900, 110],
+          ['Base Payment $779.82', 120, 170], ['APR 8.99%', 900, 170],
+          ['Total Payment $941.78', 120, 230], ['Cash Down $12,000.00', 900, 230],
+          ['Products', 120, 320], ['Sell Price', 900, 320], ['Daily', 1180, 320],
+          ...[
+            ['Mopar Vehicle Protection', '$5,160.00', '$3.07'],
+            ['ResistAll Combo', '$2,690.00', '$1.70'],
+            ['JM&A Road Hazard Tire & Wheel', '$1,424.00', '$0.85'],
+            ['GAP', '$1,500.00', '$0.89'],
+          ].flatMap(([name, price, daily], i) => [[name, 120, 390 + i * 65],
+            [price, 900, 390 + i * 65], [daily, 1180, 390 + i * 65]]),
+          ['Product Total', 120, 720], ['$8,954.00', 900, 720],
+        ];
+        for (const [text, x, y] of entries) ctx.fillText(text, x, y);
+        return canvas.toDataURL('image/png').split(',')[1];
+      });
+      const manager = (await Promise.all(page.frames().map(async frame =>
+        await frame.locator('#vxManagerScreenshotFile').count() ? frame : null))).find(Boolean);
+      assert.ok(manager);
+      await manager.locator('#vxManagerScreenshotFile').setInputFiles({
+        name: 'fictional-ram.png', mimeType: 'image/png', buffer: Buffer.from(data, 'base64'),
+      });
+      await page.waitForFunction(() => v34Deal.facts?.productTotal === 8954, null, { timeout: 60000 });
+      await page.waitForFunction(() => !liveState.loading && !v44RefreshBusy, null, { timeout: 60000 });
+      const facts = await page.evaluate(() => ({
+        facts: Object.fromEntries(['customer', 'year', 'make', 'model', 'term', 'apr', 'cashDown',
+          'basePayment', 'payment', 'productTotal'].map(key => [key, v34Deal.facts[key] ?? null])),
+        products: v34Deal.products.filter(p => p.source === 'Darwin screenshot')
+          .map(p => [p.name, p.price, p.v59DarwinStatus]),
+      }));
+      const displayed = await manager.locator('input').evaluateAll(elements => elements
+        .filter(el => ['5160', '2690', '1424', '1500', '779.82', '941.78', '8954'].includes(el.value))
+        .map(el => ({ value: el.value, label: el.getAttribute('aria-label'),
+          parent: el.parentElement?.textContent?.trim().slice(0, 100),
+          visible: !!el.getClientRects().length })));
+      console.log(`Manager ${label} fictional import:`, JSON.stringify({ facts, displayed }));
+      if (label === 'after') {
+        await manager.locator('#vxHistoricalProductTotalReview').waitFor({ state: 'visible' });
+        assert.match(await manager.locator('#vxHistoricalProductTotalReview').innerText(),
+          /Darwin product total: \$8,954\.00.*do not establish purchase/);
+        assert.equal(await page.locator('#vxHistoricalProductTotalReview').count(), 0);
+      }
+      if (process.env.VINORYX_SCREENSHOT_DIR) {
+        await manager.locator('body').screenshot({ path: path.join(process.env.VINORYX_SCREENSHOT_DIR, `ram-${label}.png`) });
+        await manager.getByRole('spinbutton', { name: 'Base payment ($)' }).scrollIntoViewIfNeeded();
+        await manager.locator('body').screenshot({ path: path.join(process.env.VINORYX_SCREENSHOT_DIR, `ram-finance-${label}.png`) });
+      }
+      if (label === 'after') {
+        assert.match(await manager.locator('body').innerText(), /Fictional Customer\s*·\s*2026 Ram 1500/);
+        assert.equal(await manager.getByRole('textbox', { name: 'Buyer / customer name' }).inputValue(), 'Fictional Customer');
+        for (const [name, value] of [['Loan term (months)', '72'], ['Cash down ($)', '12000'],
+          ['APR (%)', '8.99'], ['Base payment ($)', '779.82']]) {
+          assert.equal(await manager.getByRole('spinbutton', { name }).inputValue(), value, name);
+        }
+        assert.match(await manager.getByText('Darwin total payment', { exact: true }).locator('..').innerText(), /\$941\.78/);
+        assert.deepEqual(Object.fromEntries(['year', 'make', 'model', 'term', 'apr', 'cashDown',
+          'basePayment', 'payment', 'productTotal'].map(key => [key, facts.facts[key] ?? null])),
+        { year: '2026', make: 'Ram', model: '1500', term: 72, apr: 8.99,
+          cashDown: 12000, basePayment: 779.82, payment: 941.78, productTotal: 8954 });
+        for (const [name, price] of [[/mopar vehicle/i, 5160], [/resistall/i, 2690],
+          [/road hazard/i, 1424], [/^gap$/i, 1500]]) {
+          const row = facts.products.find(product => name.test(product[0]));
+          assert.equal(row?.[1], price);
+          assert.equal(row?.[2], 'unverified');
+        }
+        for (const value of ['5160', '2690', '1424', '1500', '779.82']) {
+          assert.ok(displayed.some(input => input.value === value && input.visible &&
+            (value === '779.82' || input.parent.startsWith('Sell price'))), `Manager control displays ${value}`);
+        }
+        console.log('Manager candidate Premium selections (not Darwin inclusion):', JSON.stringify(
+          await Promise.all(['Mopar Vehicle Protection', 'ResistAll Combo', 'JM&A Road Hazard Tire & Wheel', 'GAP']
+            .map(async name => [name, await manager.getByRole('checkbox', { name: `Include ${name} in Premium` }).isChecked()]))));
+        await page.evaluate(() => { v34Deal.facts.productTotal = 0; v52RenderManagerAudit(); });
+        assert.match(await manager.locator('#vxHistoricalProductTotalReview').innerText(), /\$0\.00/);
+        await page.evaluate(() => { delete v34Deal.facts.productTotal; v52RenderManagerAudit(); });
+        assert.equal(await manager.locator('#vxHistoricalProductTotalReview').isHidden(), true);
+      }
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test('local historical OCR imports a fictional quote without mixing adjacent fields', { timeout: 90000 }, async () => {
   const browser = await chromium.launch({ headless: true });
   try {
@@ -890,11 +988,13 @@ test('one-click clipboard import and delayed clipboard deal-switch protection', 
     await page.waitForFunction(() => v34Deal.facts?.basePayment === 620.71, null, { timeout: 60000 });
     assert.equal(await page.evaluate(() => v34Deal.facts.customer), 'Fictional Customer');
     await manager.locator('#vxHistoricalQuoteReview').waitFor({ state: 'visible' });
+    await manager.locator('#vxHistoricalProductTotalReview').waitFor({ state: 'visible' });
     await manager.waitForFunction(() => !document.querySelector('#vxUndoImport').disabled);
     await page.waitForFunction(() => !liveState.loading && !v44RefreshBusy, null, { timeout: 60000 });
     await manager.locator('#vxUndoImport').evaluate(button => button.click());
     assert.notEqual(await page.evaluate(() => v34Deal.facts?.basePayment), 620.71);
     await manager.locator('#vxHistoricalQuoteReview').waitFor({ state: 'hidden' });
+    await manager.locator('#vxHistoricalProductTotalReview').waitFor({ state: 'hidden' });
     await manager.evaluate(pngData => {
       const bytes = Uint8Array.from(atob(pngData), char => char.charCodeAt(0));
       const transfer = new DataTransfer();
@@ -912,6 +1012,7 @@ test('one-click clipboard import and delayed clipboard deal-switch protection', 
     await manager.locator('#vxNewDeal').evaluate(button => button.click());
     assert.equal(await page.evaluate(() => VXDealSession.epoch), previousEpoch + 1);
     await manager.locator('#vxHistoricalQuoteReview').waitFor({ state: 'hidden' });
+    await manager.locator('#vxHistoricalProductTotalReview').waitFor({ state: 'hidden' });
     await manager.evaluate(() => window.__resolveClipboard([window.__clipboardItem]));
     await manager.waitForFunction(() => !document.querySelector('#vxPasteScreenshot').hasAttribute('aria-busy'));
     assert.notEqual(await page.evaluate(() => v34Deal.facts?.customer), 'Fictional Customer');

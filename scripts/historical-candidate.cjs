@@ -18,6 +18,7 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row:focus-within { outline: 1px solid #45aaff; outline-offset: -1px; }
       #vxHistoricalQuoteReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
       #vxHistoricalPaymentOptionsReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
+      #vxHistoricalProductTotalReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
       #vxHistoricalRamReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
     \`;
       doc.head.append(style);
@@ -44,6 +45,17 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       'Payment Options detected. Verify the active Finance panel payments; newly read payments were not imported.';
     const cents = value => typeof value === 'number' && Number.isFinite(value) && value >= 0
       ? Math.round(value * 100) : null;
+    let productTotal = doc.getElementById('vxHistoricalProductTotalReview');
+    if (!productTotal) {
+      productTotal = doc.createElement('aside');
+      productTotal.id = 'vxHistoricalProductTotalReview';
+      productTotal.setAttribute('role', 'status');
+      header.append(productTotal);
+    }
+    productTotal.hidden = cents(facts.productTotal) === null;
+    productTotal.textContent = productTotal.hidden ? '' :
+      'Darwin product total: ' + v34Money(facts.productTotal) +
+      '. Verify included products in Darwin; offered rows and package selections do not establish purchase.';
     const captured = key => {
       const readings = (facts.vxFinanceEvidence?.[key] || [])
         .filter(item => item.origin === 'captured').map(item => cents(item.value));
