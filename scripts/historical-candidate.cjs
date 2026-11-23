@@ -18,7 +18,15 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row:focus-within { outline: 1px solid #45aaff; outline-offset: -1px; }
       #vxHistoricalQuoteReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
       #vxHistoricalPaymentOptionsReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
+      #vxHistoricalProductTotalReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
       #vxHistoricalRamReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
+      #vxHistoricalCaptureStatus { display: grid; gap: 6px; margin: 0 0 10px; padding: 8px 10px; border: 1px solid #52718d; border-left: 3px solid #1688d4; border-radius: 6px; background: #f3f6fa; color: #263b50; font: 600 12px/1.4 Arial,sans-serif; }
+      #vxHistoricalCaptureStatus[hidden] { display: none !important; }
+      #vxHistoricalCaptureStatus .vx-capture-title { color: #176da8; letter-spacing: .04em; }
+      #vxHistoricalCaptureStatus .vx-capture-grid { display: flex; flex-wrap: wrap; gap: 5px 8px; }
+      #vxHistoricalCaptureStatus .vx-capture-item { display: inline-flex; gap: 5px; padding: 2px 6px; border: 1px solid #c5d0dc; border-radius: 4px; background: #fff; }
+      #vxHistoricalCaptureStatus [data-capture-state="captured"] .vx-capture-state { color: #176344; }
+      #vxHistoricalCaptureStatus [data-capture-state="review"] .vx-capture-state { color: #805a0a; }
     \`;
       doc.head.append(style);
     }
@@ -44,12 +52,79 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       'Payment Options detected. Verify the active Finance panel payments; newly read payments were not imported.';
     const cents = value => typeof value === 'number' && Number.isFinite(value) && value >= 0
       ? Math.round(value * 100) : null;
+    let productTotal = doc.getElementById('vxHistoricalProductTotalReview');
+    if (!productTotal) {
+      productTotal = doc.createElement('aside');
+      productTotal.id = 'vxHistoricalProductTotalReview';
+      productTotal.setAttribute('role', 'status');
+      header.append(productTotal);
+    }
+    productTotal.hidden = cents(facts.productTotal) === null;
+    productTotal.textContent = productTotal.hidden ? '' :
+      'Darwin product total: ' + v34Money(facts.productTotal) +
+      '. Verify included products in Darwin; offered rows and package selections do not establish purchase.';
     const captured = key => {
       const readings = (facts.vxFinanceEvidence?.[key] || [])
         .filter(item => item.origin === 'captured').map(item => cents(item.value));
       const unique = [...new Set(readings)];
       return unique.length === 1 ? unique[0] : null;
     };
+    const hasValue = value => value !== undefined && value !== null && String(value).trim() !== '';
+    const captureRows = (v34Deal.products || []).filter(p => /darwin/i.test(p.source || ''));
+    let captureStatus = doc.getElementById('vxHistoricalCaptureStatus');
+    if (!captureStatus) {
+      captureStatus = doc.createElement('section');
+      captureStatus.id = 'vxHistoricalCaptureStatus';
+      captureStatus.setAttribute('role', 'region');
+      captureStatus.setAttribute('aria-label', 'Screenshot capture status; not verified');
+      const title = doc.createElement('strong');
+      title.className = 'vx-capture-title';
+      title.textContent = 'VINORYX | DEAL CAPTURE - OCR; VERIFY BEFORE PRESENTING';
+      const grid = doc.createElement('div');
+      grid.className = 'vx-capture-grid';
+      grid.setAttribute('role', 'list');
+      captureStatus.append(title, grid);
+      header.prepend(captureStatus);
+    }
+    const hasCaptureData = [
+      facts.customer, facts.salesperson, facts.year, facts.make, facts.model, facts.trim, facts.vin,
+      facts.term, facts.apr, facts.cashDown, facts.basePayment, facts.payment, facts.productTotal,
+      facts.storeName, facts.storeNumber, facts.storeRegion,
+    ].some(hasValue) || captureRows.length > 0;
+    captureStatus.hidden = !hasCaptureData;
+    if (hasCaptureData) {
+      const vehicleCaptured = ['year', 'make', 'model', 'trim', 'vin'].every(key => hasValue(facts[key]));
+      const financeCaptured = hasValue(facts.term) && hasValue(facts.apr) &&
+        captured('basePayment') !== null && captured('payment') !== null;
+      const storeCaptured = ['storeName', 'storeNumber', 'storeRegion'].every(key => hasValue(facts[key]));
+      const entries = [
+        ['customer', 'Customer', hasValue(facts.customer), !hasValue(facts.customer) ? 'Buyer name not captured' :
+          hasValue(facts.salesperson) ? 'Buyer captured; salesperson is separate' : 'Buyer captured; verify it is not the salesperson'],
+        ['vehicle', 'Vehicle', vehicleCaptured, vehicleCaptured ? 'Identifiers captured' : 'Verify year, make, model, trim and VIN'],
+        ['finance', 'Finance', financeCaptured, financeCaptured ? 'Quote fields captured; verify against Darwin' : 'Quote fields incomplete or ambiguous'],
+        ['products', 'Products', false, captureRows.length ? captureRows.length + ' rows; confirm selected products' : 'No product rows captured'],
+        ['store', 'Store', storeCaptured, storeCaptured ? 'Store identifiers captured; verify' : 'Store details not captured'],
+      ];
+      const grid = captureStatus.querySelector('.vx-capture-grid');
+      grid.replaceChildren(...entries.map(([key, label, isCaptured, detail]) => {
+        const item = doc.createElement('div');
+        item.className = 'vx-capture-item';
+        item.dataset.captureKey = key;
+        item.dataset.captureState = isCaptured ? 'captured' : 'review';
+        item.setAttribute('role', 'listitem');
+        item.setAttribute('aria-label', label + ': ' + (isCaptured ? 'captured' : 'review required') + '. ' + detail);
+        const name = doc.createElement('span');
+        name.textContent = label;
+        const state = doc.createElement('span');
+        state.className = 'vx-capture-state';
+        state.textContent = isCaptured ? 'CAPTURED' : 'REVIEW';
+        item.append(name, state);
+        const note = doc.createElement('span');
+        note.textContent = detail;
+        item.append(note);
+        return item;
+      }));
+    }
     const base = captured('basePayment'), total = captured('payment');
     const rows = (v34Deal.products || []).filter(p => /darwin/i.test(p.source || ''));
     const monthly = rows.map(p => cents(p.vxHistoricalCapturedMonthly));
