@@ -44,6 +44,10 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       #vxHistoricalPaymentOptionsReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
       #vxHistoricalProductTotalReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
       #vxHistoricalRamReview { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
+      #vxHistoricalReviewDetails { margin: 0 0 8px; padding: 6px 10px; border: 1px solid #bc8e3b; border-radius: 6px; background: #fff8e9; color: #543a0a; font: 600 12px/1.4 Arial,sans-serif; }
+      #vxHistoricalReviewDetails[hidden] { display: none !important; }
+      #vxHistoricalReviewDetails > summary { cursor: pointer; }
+      #vxHistoricalReviewDetails aside { margin: 6px 0 0; }
       #vxHistoricalCaptureStatus { display: grid; gap: 6px; margin: 0 0 10px; padding: 8px 10px; border: 1px solid #52718d; border-left: 3px solid #1688d4; border-radius: 6px; background: #f3f6fa; color: #263b50; font: 600 12px/1.4 Arial,sans-serif; }
       #vxHistoricalCaptureStatus[hidden] { display: none !important; }
       #vxHistoricalCaptureStatus .vx-capture-title { color: #176da8; letter-spacing: .04em; }
@@ -51,8 +55,8 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       #vxHistoricalCaptureStatus .vx-capture-item { display: grid; grid-template-columns:auto auto; gap: 2px 6px; padding: 3px 7px; border: 1px solid #c5d0dc; border-radius: 4px; background: #fff; color: inherit; text-align: left; cursor: pointer; font: inherit; }
       #vxHistoricalCaptureStatus .vx-capture-item:hover,#vxHistoricalCaptureStatus .vx-capture-item:focus-visible { outline: 2px solid #1688d4; outline-offset: 1px; }
       #vxHistoricalCaptureStatus .vx-capture-detail { grid-column: 1/-1; color: #40546a; font-size: 11px; font-weight: 500; }
-      #vxHistoricalCaptureStatus [data-capture-state="verified"] .vx-capture-state { color: #176344; }
-      #vxHistoricalCaptureStatus [data-capture-state="manual"] .vx-capture-state { color: #176da8; }
+      #vxHistoricalCaptureStatus:not([data-show-details="true"]) .vx-capture-detail { display: none; }
+      #vxHistoricalCaptureStatus .vx-capture-toggle { justify-self: start; cursor: pointer; font: inherit; }
       #vxHistoricalCaptureStatus [data-capture-state="review"] .vx-capture-state { color: #805a0a; }
       #vxHistoricalCaptureStatus [data-capture-state="missing"] .vx-capture-state { color: #8a3d35; }
     \`;
@@ -60,12 +64,20 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
     }
     const header = doc.querySelector('header');
     if (!header) return;
+    let reviewDetails = doc.getElementById('vxHistoricalReviewDetails');
+    if (!reviewDetails) {
+      reviewDetails = doc.createElement('details');
+      reviewDetails.id = 'vxHistoricalReviewDetails';
+      const summary = doc.createElement('summary');
+      reviewDetails.append(summary);
+      header.append(reviewDetails);
+    }
     let warning = doc.getElementById('vxHistoricalQuoteReview');
     if (!warning) {
       warning = doc.createElement('aside');
       warning.id = 'vxHistoricalQuoteReview';
       warning.setAttribute('role', 'status');
-      header.append(warning);
+      reviewDetails.append(warning);
     }
     const facts = v34Deal.facts || {};
     let optionsWarning = doc.getElementById('vxHistoricalPaymentOptionsReview');
@@ -73,7 +85,7 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       optionsWarning = doc.createElement('aside');
       optionsWarning.id = 'vxHistoricalPaymentOptionsReview';
       optionsWarning.setAttribute('role', 'status');
-      header.append(optionsWarning);
+      reviewDetails.append(optionsWarning);
     }
     optionsWarning.hidden = !facts.vxPaymentOptionsNeedReview;
     optionsWarning.textContent = optionsWarning.hidden ? '' :
@@ -85,7 +97,7 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       productTotal = doc.createElement('aside');
       productTotal.id = 'vxHistoricalProductTotalReview';
       productTotal.setAttribute('role', 'status');
-      header.append(productTotal);
+      reviewDetails.append(productTotal);
     }
     productTotal.hidden = cents(facts.productTotal) === null;
     productTotal.textContent = productTotal.hidden ? '' :
@@ -110,7 +122,18 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       title.textContent = 'VINORYX | DEAL CAPTURE - OCR; VERIFY BEFORE PRESENTING';
       const grid = doc.createElement('div');
       grid.className = 'vx-capture-grid';
-      captureStatus.append(title, grid);
+      const toggle = doc.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'vx-capture-toggle';
+      toggle.textContent = 'Show capture details';
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.addEventListener('click', () => {
+        const expanded = captureStatus.dataset.showDetails !== 'true';
+        captureStatus.dataset.showDetails = String(expanded);
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.textContent = expanded ? 'Hide capture details' : 'Show capture details';
+      });
+      captureStatus.append(title, grid, toggle);
       header.prepend(captureStatus);
     }
     const grid = captureStatus.querySelector('.vx-capture-grid');
@@ -148,27 +171,26 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
         captured('basePayment') !== null && captured('payment') !== null;
       const storeId = String(globalThis.v50GetStore?.() || '').trim();
       const storeRow = storeId && globalThis.VXStoreDirectory?.rows?.find(row => String(row.id) === storeId);
-      const storeVerified = !!storeRow && hasValue(storeRow.region || storeRow.dmsRegion);
+      const storeMatched = !!storeRow && hasValue(storeRow.region || storeRow.dmsRegion);
       const storeCaptured = !!facts.vxCapturedStoreName || hasValue(facts.storeName) || hasValue(facts.storeNumber) || hasValue(facts.storeRegion);
-      const status = (available, manual, verified = false) => verified ? 'verified' :
-        manual ? 'manual' : available ? 'review' : 'missing';
-      const statusText = value => ({ verified: 'VERIFIED', manual: 'MANUALLY CONFIRMED',
-        review: 'REVIEW REQUIRED', missing: 'NOT CAPTURED' })[value];
+      const status = available => available ? 'review' : 'missing';
+      const statusText = value => ({ review: 'REVIEW REQUIRED', missing: 'NOT CAPTURED' })[value];
       const makeEntry = (key, label, stateName, detail) => [key, label, stateName, detail];
       const entries = [
-        makeEntry('customer', 'Customer', status(hasValue(buyer), customerManual),
+        makeEntry('customer', 'Customer', status(hasValue(buyer)),
           !hasValue(buyer) ? 'Buyer name not captured' : customerManual
-            ? 'Buyer name manually corrected; salesperson remains a separate identity'
+            ? 'Buyer name manually entered; verify against the deal and salesperson'
             : hasValue(facts.salesperson) ? 'Buyer captured; salesperson remains separate' : 'Confirm buyer is not the salesperson'),
-        makeEntry('vehicle', 'Vehicle', status(vehicleAny, vehicleManual && vehicleComplete),
-          !vehicleAny ? 'Vehicle identity not captured' : vehicleComplete
+        makeEntry('vehicle', 'Vehicle', status(vehicleAny),
+          !vehicleAny ? 'Vehicle identity not captured' : vehicleManual && vehicleComplete
+            ? 'VIN manually entered; verify vehicle identity against the deal' : vehicleComplete
             ? 'VIN format and core identity present; verify they match the deal' : 'Enter a matching year, make, model and valid 17-character VIN'),
-        makeEntry('finance', 'Finance', status(financeAny, false),
+        makeEntry('finance', 'Finance', status(financeAny),
           financeComplete ? 'Quoted figures captured; verify against the active Darwin quote' : 'Quote is incomplete or ambiguous; estimates are not a substitute'),
-        makeEntry('products', 'Products', status(captureRows.length > 0, false),
+        makeEntry('products', 'Products', status(captureRows.length > 0),
           captureRows.length ? captureRows.length + ' offers; check sell prices and confirm selections separately' : 'No product rows captured'),
-        makeEntry('store', 'Store', status(storeCaptured, false, storeVerified),
-          storeVerified ? 'Matched to the store directory and region' : storeCaptured
+        makeEntry('store', 'Store', status(storeCaptured || storeMatched),
+          storeMatched ? 'Directory entry and region found; verify they match this deal' : storeCaptured
             ? 'Captured store needs a verified directory match' : 'Dealership not captured; search by name or store number'),
       ];
       grid.replaceChildren(...entries.map(([key, label, stateName, detail]) => {
@@ -208,7 +230,7 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       ramWarning = doc.createElement('aside');
       ramWarning.id = 'vxHistoricalRamReview';
       ramWarning.setAttribute('role', 'status');
-      header.append(ramWarning);
+      reviewDetails.append(ramWarning);
     }
     const form = state.form || {};
     ramWarning.hidden = String(form.make || '').trim().toLowerCase() !== 'ram';
@@ -219,6 +241,13 @@ const managerPolish = `<script id="vxHistoricalCandidateManagerPolish">
       'Needs warranty verification: basic and powertrain coverage differ; historical Ram defaults may be wrong.' + extension +
       ' Verify VIN, model, powertrain, original ownership, purchase channel, in-service date and mileage with the manufacturer.' +
       ' The customer presentation may still show unverified defaults.';
+    const pending = [
+      [optionsWarning, 'payment options'], [warning, 'payment difference'],
+      [productTotal, 'product total and selection'], [ramWarning, 'warranty'],
+    ].filter(([item]) => !item.hidden).map(([, label]) => label);
+    reviewDetails.hidden = pending.length === 0;
+    reviewDetails.querySelector('summary').textContent =
+      'Review required: ' + pending.join(', ') + ' - show details';
   };
   const dealSession = globalThis.VXDealSession;
   if (typeof dealSession?.mark !== 'function') throw new Error('Historical manual-field provenance handler unavailable');
@@ -640,6 +669,16 @@ async function v20ImageForOCR(file){
    productTableNative:table?{nameLeft:vxSourceX(table.tableStart),nameRight:vxSourceX(table.nameRight),priceLeft:vxSourceX(table.priceLeft),priceRight:table.priceLeft==null?null:vxSourceX(table.priceRight),headerY:vxSourceY(table.headerY),bottomY:vxSourceY(table.bottomY)}:null,
    table:!!table,tableColumns:table?{nameLeft:table.tableStart,nameRight:table.nameRight,priceLeft:table.priceLeft,monthLeft:table.monthLeft}:null,`,
     'OCR native table diagnostics');
+  result = replaceOnce(result,
+    "    standbyText.textContent = message || 'Your presentation will begin shortly.';",
+    `    const neutralMessages = new Set(['Your presentation will begin shortly.', 'Preparing your presentation…',
+      'Your presentation will appear here.', 'Presentation ended.']);
+    if (message && !neutralMessages.has(message)) {
+      console.error('Unexpected customer standby message:', message);
+      v44ManagerStatus('Customer view is on standby. Check presentation status before continuing.', true);
+    }
+    standbyText.textContent = neutralMessages.has(message) ? message : 'Your presentation will begin shortly.';`,
+    'customer standby message');
   const end = result.lastIndexOf('</body>');
   if (end < 0) throw new Error('Historical candidate: missing document body end.');
   return result.slice(0, end) + managerPolish + '\n' + result.slice(end);

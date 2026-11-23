@@ -249,6 +249,7 @@ test('Payment Options alone do not supply the active quote', { timeout: 90000 },
     const manager = (await Promise.all(page.frames().map(async frame =>
       await frame.locator('#vxHistoricalPaymentOptionsReview').count() ? frame : null))).find(Boolean);
     assert.ok(manager);
+    await manager.locator('#vxHistoricalReviewDetails summary').click();
     await manager.locator('#vxHistoricalPaymentOptionsReview').waitFor({ state: 'visible' });
     assert.match(await manager.locator('#vxHistoricalPaymentOptionsReview').textContent(), /newly read payments were not imported/);
     assert.equal(await page.locator('#vxHistoricalPaymentOptionsReview').count(), 0);
@@ -794,6 +795,7 @@ test('Manager import status focuses corrections and preserves the captured quote
         const captureStatus = manager.locator('#vxHistoricalCaptureStatus');
         await captureStatus.waitFor({ state: 'visible' });
         assert.match(await captureStatus.innerText(), /OCR; VERIFY BEFORE PRESENTING/i);
+        await captureStatus.getByRole('button', { name: 'Show capture details' }).click();
         const captureItems = await captureStatus.locator('[data-capture-key]').evaluateAll(items =>
           items.map(item => [item.dataset.captureKey, item.dataset.captureState, item.textContent]));
         assert.deepEqual(captureItems.map(([key, state]) => [key, state]), [
@@ -805,6 +807,7 @@ test('Manager import status focuses corrections and preserves the captured quote
         assert.match(captureItems.find(([key]) => key === 'products')[2], /4 offers; check sell prices and confirm selections separately/);
         assert.match(captureItems.find(([key]) => key === 'store')[2], /Dealership not captured/);
         assert.match(await captureStatus.getAttribute('aria-label'), /not verified/i);
+        await manager.locator('#vxHistoricalReviewDetails summary').click();
         await manager.locator('#vxHistoricalProductTotalReview').waitFor({ state: 'visible' });
         assert.match(await manager.locator('#vxHistoricalProductTotalReview').innerText(),
           /Darwin product total: \$8,954\.00.*do not establish purchase/);
@@ -861,8 +864,8 @@ test('Manager import status focuses corrections and preserves the captured quote
         await buyer.press('Tab');
         await manager.waitForFunction(() =>
           document.querySelector('[data-v41-contact="customer"]')?.value === 'Fictional Corrected Buyer' &&
-          document.querySelector('#vxHistoricalCaptureStatus [data-capture-key="customer"]')?.dataset.captureState === 'manual');
-        assert.match(await captureStatus.locator('[data-capture-key="customer"]').innerText(), /MANUALLY CONFIRMED/);
+          document.querySelector('#vxHistoricalCaptureStatus [data-capture-key="customer"]')?.dataset.captureState === 'review');
+        assert.match(await captureStatus.locator('[data-capture-key="customer"]').innerText(), /REVIEW REQUIRED/);
 
         await captureStatus.locator('[data-capture-key="vehicle"]').click();
         await vin.fill('1HGCM82633A004352');
@@ -873,7 +876,7 @@ test('Manager import status focuses corrections and preserves the captured quote
           state: item.dataset.captureState,
           detail: item.innerText,
         }));
-        assert.equal(vehicleCorrection.state, 'manual', vehicleCorrection.detail);
+        assert.equal(vehicleCorrection.state, 'review', vehicleCorrection.detail);
         assert.equal(await manager.locator('#vxUnifiedVehicle [data-vx-vehicle-field="year"]').inputValue(), '2026');
         assert.equal(await manager.locator('#vxUnifiedVehicle [data-vx-vehicle-field="make"]').inputValue(), 'Ram');
 
@@ -984,6 +987,7 @@ test('local historical OCR imports a fictional quote without mixing adjacent fie
     assert.equal(Math.round((result.facts.payment - result.facts.basePayment) * 100), 8122);
     assert.equal(result.products.reduce((sum, product) => sum + Math.round(product.monthly * 100), 0), 8121);
     const warning = manager.locator('#vxHistoricalQuoteReview');
+    await manager.locator('#vxHistoricalReviewDetails summary').click();
     await warning.waitFor({ state: 'visible' });
     const box = await warning.boundingBox();
     assert.ok(box && box.y >= 0 && box.y + box.height <= 900, 'warning must be visible in the Manager viewport');
@@ -1044,6 +1048,7 @@ test('historical before and candidate quote review use the same fictional captur
       const warning = manager.locator('#vxHistoricalQuoteReview');
       if (label === 'before') assert.equal(await warning.count(), 0);
       else {
+        await manager.locator('#vxHistoricalReviewDetails summary').click();
         await warning.waitFor({ state: 'visible' });
         assert.match(await warning.textContent(), /\$81\.22.*\$81\.21.*\$0\.01/);
       }
@@ -1132,6 +1137,7 @@ test('one-click clipboard import and delayed clipboard deal-switch protection', 
     await manager.locator('#vxPasteScreenshot').click();
     await page.waitForFunction(() => v34Deal.facts?.basePayment === 620.71, null, { timeout: 60000 });
     assert.equal(await page.evaluate(() => v34Deal.facts.customer), 'Fictional Customer');
+    await manager.locator('#vxHistoricalReviewDetails summary').click();
     await manager.locator('#vxHistoricalQuoteReview').waitFor({ state: 'visible' });
     await manager.locator('#vxHistoricalProductTotalReview').waitFor({ state: 'visible' });
     await manager.waitForFunction(() => !document.querySelector('#vxUndoImport').disabled);

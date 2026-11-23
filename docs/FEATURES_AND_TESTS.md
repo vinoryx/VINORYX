@@ -1,6 +1,47 @@
 # VINORYX regression matrix: preserve existing behavior
 
-Status definitions: **PASS** = test executed against exact build; **FAIL** = reproduced; **BLOCKED** = missing access/dependency; **UNTESTED** = neither. All rows begin UNTESTED for GitHub repo until exact source is recovered.
+Status definitions: **PASS** = test executed against the identified build;
+**FAIL** = reproduced; **BLOCKED** = missing access/dependency; **UNTESTED** =
+not established. The exact v49 source and dependencies are not present, so
+v49 behavior is **BLOCKED** throughout. The R5.10.30-rc.7 candidate is an
+incomplete historical reference only. Its local synthetic passes do not
+establish v49 parity, real Darwin accuracy, or a deployable app.
+
+The owner described a Manager screenshot with review-required cards and
+payment/product validation banners. The attachment was not available to this
+session, so its contents, exact wording and source build could not be inspected
+or independently reproduced. The rows below cover those reported areas; they
+are not a claim that every element of the unseen screenshot has been inventoried.
+
+## Reproduction and outstanding verification
+
+Use only a private local historical preview and fictional data. For native v49
+repeat these steps only after the authorized source and dependencies are
+recovered. Never enter real customer, staff, store or payment information.
+
+| Area | Status and evidence | Fictional reproduction / required result |
+|---|---|---|
+| Screenshot review cards: customer, vehicle | **BLOCKED v49**; historical candidate review state checked locally | Import a generated buyer `Fictional Customer`, 2026 Ram 1500 and VIN `1HGCM82633A004352`; inspect cards, edit buyer/VIN, and verify edits do not themselves claim identity verification. |
+| Screenshot review cards: finance, products, store, provenance | **BLOCKED v49**; historical candidate review and missing states checked locally | Import the fictional quote below; review capture source and each card, then select a fictional directory entry `TEST-STORE`. Matching a directory alone must not certify that it is the deal's store. |
+| Payment validation / quote discrepancy banners | **BLOCKED v49**; historical candidate synthetic discrepancy checked | Use base $620.71, quoted total $701.93, row monthlies $31.03 and $50.18: $81.22 vs $81.21 remains a $0.01 review item. Open and close details; do not change captured values or mark unresolved data as passed. |
+| Payment Options isolation | **BLOCKED v49**; historical synthetic OCR exercised | Import an image labeled Payment Options with an alternative $999.99; confirm it is not accepted as the active quote and staff can find the warning. |
+| Product total, price and inclusion banners | **BLOCKED v49**; historical synthetic checks only | Use GAP $927.61, Tire & Wheel $1,500.00 and displayed product total $2,427.61. Check Sell Price vs Daily, unknown vs $0, and separately verify selection; a displayed total or package checkbox is not proof of purchase. |
+| Staff review details / controller | **BLOCKED v49**; historical candidate headless Chromium checked | With the above unresolved cases, open and close review details; use the controller's next/menu actions while a separate customer window is open. Staff status must remain actionable and controls must accept clicks. |
+| Customer presentation separation | **BLOCKED v49**; historical candidate headless Chromium checked | Launch with `Fictional Customer`, inspect slides and menu, and induce a fictional internal standby failure. Customer view must not reveal diagnostics or exception text; staff must see an actionable failure. Payment estimate/review qualifications must remain visible. |
+| Darwin import and provenance | **BLOCKED v49 / real fixtures**; historical generic OCR tested on constructed images | Upload a generated Darwin-style image, use left-click clipboard and Ctrl+V, merge same-deal captures, edit, undo, switch deals during import, and verify captured vs manual provenance. Repeat on actual supported devices only with authorized fictional fixtures. |
+| Original tenth-import stall | **BLOCKED**; original 14,866,915-byte image unavailable | With an authorized fictional equivalent or approved original fixture, repeat the reported 12-image sequence and inspect the tenth import, worker recovery and memory. Synthetic repeated imports do not reproduce the original issue. |
+| Queue Alert | **UNTESTED physical / BLOCKED v49**; historical synthetic browser stream checked | Start once, apply three distinct changes to a fictional selected area, acknowledge and minimize/restore; test real screen capture, loss, background operation, separate PC sound and phone output independently. |
+| Finance, tax, SPP and cash/lease | **BLOCKED v49; UNTESTED complete calculation** | Enter fictional finance, cash and lease scenarios; compare quoted vs estimated amounts, state tax, tax already included and separate SPP with approved reference calculations without silently adjusting a cent. |
+| Product catalog, mappings and lanes | **BLOCKED v49; UNTESTED full catalog** | Without VIN/OCR, add fictional offers, check VSC/ESC identity and deduplication, and verify one Manager lane and one lane per Premium/Preferred/Value at desktop sizes. |
+| Warranty, CPO, AS-IS and coverage | **BLOCKED v49; UNTESTED full terms** | For fictional new, used, CPO and AS-IS vehicles, verify authoritative VIN-specific coverage, exclusions, deductibles, term/mileage and paired arrows. Historical Ram defaults explicitly require staff verification. |
+| Customer deck, assets and layout | **BLOCKED**; historical mountain asset absent | Inspect approved Group 1 logos, mountain/vehicle artwork, timeline, reveal order and camera-safe area at 1920x1080 and 1366x768; physical TV and Zoom require device checks. |
+| Store, save/recall and isolation | **BLOCKED backend / v49**; historical browser-local save/recall checked | Save fictional deals `TEST-A` and `TEST-B` at different fictional stores, switch and recall; verify no cross-deal data leak and test server persistence and restore only in a separate synthetic-data environment. |
+| Membership, admin and invitations | **BLOCKED**; authoritative identity/backend contracts missing | With fictional accounts, verify owner-only settings, invitation, suspension and member isolation server-side; UI-only checks do not prove authorization. |
+| Website, mobile and signing | **BLOCKED / UNTESTED**; native modules and integrations absent | Check interactive tour, sign-in, customer mobile presentation and signing handoff using fictional data and authorized nonproduction services. |
+| Backup and restoration | **BLOCKED live-data restoration** | Restore source to a new temporary location and compare hashes; separately verify protected synthetic database backup/restore without modifying live data. |
+| Deployment and access | **BLOCKED**; no verified functional protected preview | Build from a clean authorized source checkout, verify Vercel preview protection in the existing project, and run these checks against the resulting nonproduction URL before claiming success. |
+
+## Acceptance overview
 
 | Area | Must preserve | Primary acceptance |
 |---|---|---|

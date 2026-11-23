@@ -21,6 +21,14 @@ spacing, and narrowly scoped OCR buyer/co-buyer extraction changes. `/app`
 remains the baseline. The candidate is not v49 and is not a production release;
 the source export is never overwritten.
 
+The candidate's capture cards remain review-required after manual entry or a
+store-directory match; neither establishes that a deal was verified. Card
+details and the payment, product-total and warranty review banners can be
+expanded in Manager Controls. The compact banner summary remains visible while
+details are collapsed. Unexpected customer standby messages are replaced with
+a neutral message and reported to staff; this does not verify every possible
+presentation error path. These changes apply only to this historical candidate.
+
 The HTML ZIP does not contain `/iphone-app.js`, `/manager-review.js`,
 `/iphone-app.css`, `/manifest.webmanifest`, or `/icons/vinoryx-180.png`.
 It also does not contain the referenced `/ocr/tesseract-5.1.1/` runtime.
