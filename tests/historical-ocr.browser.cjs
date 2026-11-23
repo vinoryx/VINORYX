@@ -747,7 +747,24 @@ test('Manager file control imports the fictional Ram quote and product rows', { 
           parent: el.parentElement?.textContent?.trim().slice(0, 100),
           visible: !!el.getClientRects().length })));
       console.log(`Manager ${label} fictional import:`, JSON.stringify({ facts, displayed }));
+      if (label === 'before') {
+        assert.equal(await manager.locator('#vxHistoricalCaptureStatus').count(), 0);
+      }
       if (label === 'after') {
+        const captureStatus = manager.locator('#vxHistoricalCaptureStatus');
+        await captureStatus.waitFor({ state: 'visible' });
+        assert.match(await captureStatus.innerText(), /OCR; VERIFY BEFORE PRESENTING/i);
+        const captureItems = await captureStatus.locator('[data-capture-key]').evaluateAll(items =>
+          items.map(item => [item.dataset.captureKey, item.dataset.captureState, item.textContent]));
+        assert.deepEqual(captureItems.map(([key, state]) => [key, state]), [
+          ['customer', 'captured'], ['vehicle', 'review'], ['finance', 'captured'],
+          ['products', 'review'], ['store', 'review'],
+        ]);
+        assert.match(captureItems.find(([key]) => key === 'customer')[2], /verify it is not the salesperson/i);
+        assert.match(captureItems.find(([key]) => key === 'vehicle')[2], /Verify year, make, model, trim and VIN/);
+        assert.match(captureItems.find(([key]) => key === 'products')[2], /4 rows; confirm selected products/);
+        assert.match(captureItems.find(([key]) => key === 'store')[2], /Store details not captured/);
+        assert.match(await captureStatus.getAttribute('aria-label'), /not verified/i);
         await manager.locator('#vxHistoricalProductTotalReview').waitFor({ state: 'visible' });
         assert.match(await manager.locator('#vxHistoricalProductTotalReview').innerText(),
           /Darwin product total: \$8,954\.00.*do not establish purchase/);
@@ -787,6 +804,8 @@ test('Manager file control imports the fictional Ram quote and product rows', { 
         assert.match(await manager.locator('#vxHistoricalProductTotalReview').innerText(), /\$0\.00/);
         await page.evaluate(() => { delete v34Deal.facts.productTotal; v52RenderManagerAudit(); });
         assert.equal(await manager.locator('#vxHistoricalProductTotalReview').isHidden(), true);
+        await manager.locator('#vxNewDeal').click();
+        await manager.waitForFunction(() => document.querySelector('#vxHistoricalCaptureStatus')?.hidden === true);
       }
       await context.close();
     }
