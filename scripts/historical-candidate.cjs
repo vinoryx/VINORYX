@@ -679,6 +679,77 @@ async function v20ImageForOCR(file){
     }
     standbyText.textContent = neutralMessages.has(message) ? message : 'Your presentation will begin shortly.';`,
     'customer standby message');
+  result = replaceOnce(result,
+    "const validVIN = value => /^[A-HJ-NPR-Z0-9]{17}$/.test(value);",
+    "const validVIN = value => typeof vxExactScreenshotVIN === 'function' && !!vxExactScreenshotVIN(value);",
+    'VIN identity check digit');
+  result = replaceOnce(result,
+    "if (vin && !validVIN(vin)) throw new Error('Enter all 17 VIN characters without I, O or Q, or clear the field.');",
+    "if (vin && !validVIN(vin)) throw new Error('Check all 17 VIN characters and the check digit, or clear the field.');",
+    'VIN entry validation message');
+  result = replaceOnce(result,
+    "if (record.status === 'invalid') return {title: 'Check the VIN', detail: 'Use 17 characters without I, O or Q. Manual vehicle entry is available.'};",
+    "if (record.status === 'invalid') return {title: 'Check the VIN', detail: 'Check all 17 characters and the check digit. Manual vehicle entry is available.'};",
+    'VIN review validation message');
+  result = replaceOnce(result,
+    "  if (record.manual) return {title: 'Manual vehicle correction saved', detail:",
+    "  if (record.vin && !validVIN(record.vin)) return {title: 'Check the VIN', detail: 'Check all 17 characters and the check digit. Manual vehicle corrections remain saved.'};\n  if (record.manual) return {title: 'Manual vehicle correction saved', detail:",
+    'manual correction VIN warning');
+  result = replaceOnce(result,
+    " : 'VIN lookup remains available.')};",
+    " : 'VIN lookup remains available.') + (record.warning ? ' ' + record.warning : '') + (record.reason ? ' ' + record.reason : '')};",
+    'manual correction decode warning');
+  result = replaceOnce(result,
+    "    const incoming = {...rawFields}, vin = vinText(incoming.vin || (globalThis.VXDealSession?.captureChoice === 'same' ? currentVIN() : ''));\n    const evidence = pendingCapture?.evidence?.vin === vin",
+    "    const incoming = {...rawFields}, vin = vinText(incoming.vin || (globalThis.VXDealSession?.captureChoice === 'same' ? currentVIN() : ''));\n    if (vinText(incoming.vin) && !validVIN(vin)) throw new Error('Check the captured VIN and its check digit before applying the vehicle details.');\n    const evidence = pendingCapture?.evidence?.vin === vin",
+    'captured VIN validation');
+  result = replaceOnce(result,
+    "    // One static, same-origin photograph is shared by every slide and the menu.\n    // The native silver base remains a fallback if the asset is unavailable.",
+    "    // Use a self-contained silver landscape; the original scenic asset is unavailable.",
+    'customer scenic description');
+  result = replaceOnce(result,
+    "    surface.appendChild(element('image',{href:'/presentation/mountain-stage-r51025.webp',x:0,y:0,width:1600,height:900,preserveAspectRatio:'xMidYMid slice','data-vx-scenic-background':'mountain-stage'}));",
+    `    const mountains=element('g',{'data-vx-scenic-background':'silver-mountains'});
+    mountains.appendChild(element('path',{d:'M0 640L190 448L310 555L500 325L700 552L880 380L1080 576L1260 410L1600 650V900H0Z',fill:'#b9c5ce',opacity:.23}));
+    mountains.appendChild(element('path',{d:'M0 700L220 555L400 670L600 482L790 672L1000 500L1190 676L1390 536L1600 685V900H0Z',fill:'#d5dde3',opacity:.36}));
+    surface.appendChild(mountains);`,
+    'customer scenic fallback');
+  result = replaceOnce(result,
+    "    gradient(defs,'vx-scene-footer-shade',[[0,'#08121c',0],[1,'#08121c',.66]]);",
+    "    gradient(defs,'vx-scene-footer-shade',[[0,'#f8fafc',0],[1,'#bdc9d2',.36]]);",
+    'customer satin footer');
+  result = replaceOnce(result,
+    "    gradient(defs,'vx-blue-edge',[[0,'#1785ff'],[.5,'#63d7ff'],[1,'#008dff']],{x1:0,y1:0,x2:1,y2:0});",
+    "    gradient(defs,'vx-blue-edge',[[0,'#a81028'],[.5,'#ed3651'],[1,'#be1730']],{x1:0,y1:0,x2:1,y2:0});",
+    'customer red accents');
+  result = replaceOnce(result,
+    "  background:linear-gradient(180deg,#f8fafcf7,#f7f9fbf0 38%,#f4f7fae3 65%,#edf1f4cf),url('/presentation/mountain-stage-r51025.webp') center/cover no-repeat,#eff3f7!important;",
+    "  background:linear-gradient(180deg,#fff,#f8fafb 55%,#e8eef2)!important;",
+    'customer menu missing scenic asset');
+  result = replaceOnce(result,
+    "    if (!approved && !item) return;\n    const figure = document.createElement('figure');",
+    `    if (!approved && !item) { showUnavailable(frame); return; }
+    const figure = document.createElement('figure');`,
+    'missing model photo fallback');
+  result = replaceOnce(result,
+    "  function show(frame, step, vehicle) {\n    const previous = frame.querySelector('.vx-model-photo');",
+    `  function showUnavailable(frame) {
+    const figure = document.createElement('figure');
+    figure.className = 'vx-model-photo';
+    figure.setAttribute('data-vx-photo-unavailable', '');
+    const label = document.createElement('div');
+    label.textContent = 'Vehicle photo unavailable';
+    label.style.cssText = 'display:inline-flex;align-items:center;gap:8px;margin-top:12%;padding:12px 18px;border:1px solid #d5dee4;border-radius:8px;background:#ffffffb8;color:#5a6b78;font:600 14px Arial,sans-serif';
+    figure.appendChild(label);
+    frame.appendChild(figure);
+  }
+  function show(frame, step, vehicle) {
+    const previous = frame.querySelector('.vx-model-photo');`,
+    'model photo fallback renderer');
+  result = replaceOnce(result,
+    "      } else {\n        figure.remove();\n      }\n    };\n    img.src = approved || item.src;",
+    "      } else {\n        figure.remove();\n        if (frame.isConnected && liveState.steps?.[liveState.index] === step && modelKey(liveState.f) === key) showUnavailable(frame);\n      }\n    };\n    img.src = approved || item.src;",
+    'failed model photo fallback');
   const end = result.lastIndexOf('</body>');
   if (end < 0) throw new Error('Historical candidate: missing document body end.');
   return result.slice(0, end) + managerPolish + '\n' + result.slice(end);

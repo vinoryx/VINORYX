@@ -29,6 +29,23 @@ details are collapsed. Unexpected customer standby messages are replaced with
 a neutral message and reported to staff; this does not verify every possible
 presentation error path. These changes apply only to this historical candidate.
 
+For the historical candidate only, the missing scenic photograph is replaced by
+inline silver mountains and a light satin footer; red customer accents and the
+existing slide and camera geometry remain. The original photograph is still
+missing, and the reported green blur was not reproduced in the local fictional
+opening slide. This is not an approved replacement for v49 artwork.
+
+The existing historical VIN identity flow is additionally gated by the same
+check-digit validation used by its screenshot reader. An invalid captured VIN
+is rejected before applying those vehicle details, and Manager must review the
+result. The existing decoder remains blocked by offline CSP; its success and
+failure tests use mocked responses, not a live service. The historical photo
+resolver refers to a missing `/app/vehicle-media` backend, and rights and
+privacy authorization for automatic image sources have not been established.
+The candidate retains exact-model local overrides and shows a neutral label when
+an image is unavailable. Do not send VINs to a service or publish historical
+photos without the required authorization and licensing review.
+
 The HTML ZIP does not contain `/iphone-app.js`, `/manager-review.js`,
 `/iphone-app.css`, `/manifest.webmanifest`, or `/icons/vinoryx-180.png`.
 It also does not contain the referenced `/ocr/tesseract-5.1.1/` runtime.
@@ -83,6 +100,12 @@ a checksum mismatch returns an error. It uses the same network-blocking policy.
 
 ## Reproducible checks
 
+- `node --test tests/historical-vehicle.browser.cjs` runs focused VIN and
+  customer-photo checks with in-process browser response interception, so it
+  opens no preview server port and makes no live VIN requests. It uses the
+  private hash-verified historical source and fictional data. Set
+  `VINORYX_EVIDENCE_DIR` to an existing private directory to save an after
+  screenshot.
 - `VINORYX_PREVIEW_PATH=/candidate node --test tests/recovery-preview.browser.cjs
   tests/queue-frame-retry.browser.cjs` runs browser checks against
   the already running **default**, non-OCR preview. It requires Node.js, Playwright and its Chromium
