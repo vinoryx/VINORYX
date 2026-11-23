@@ -1,5 +1,10 @@
 # VINORYX continuous work log
 
+## 2026-11-23 | No-port historical regression rerun
+- Branch `feature/historical-presentation-review`; tested checkpoint `7c1f799e0c7ff7cd29a55f270356a4873b0cc19b`. A temporary Playwright adapter invoked the existing historical preview request handler in process and intercepted browser requests; it opened no listening port. This tests browser behavior with local OCR assets, not actual HTTP-server routing or hosted access.
+- The full fictional OCR suite **37/37 PASS** on a corrected rerun. The first run was **36/37**, with one `ERR_CONNECTION_REFUSED` because the temporary adapter did not intercept the suite's `browser.newPage()` path; that test passed individually after the adapter was corrected, then the entire suite passed. Manager, presentation and synthetic Queue regressions **17/17 PASS**; three simulated Queue detection delays were 399, 364 and 393 ms.
+- Real Darwin capture, physical Queue/audio/phone, full financial certification, server-side authorization, durable storage, preview protection and public launch remain **UNTESTED/BLOCKED**. No Vercel deployment or live account/data change was made. Next: privacy-review available source and dependencies, obtain access to the existing Vercel project, and implement/test authoritative identity and synthetic storage before publishing.
+
 ## 2026-11-23 | Build-forward launch inventory and historical workflow
 - Branch `feature/historical-presentation-review`; starting checkpoint `fda5d9c8340bc6a0b626b2a26f0a0d623ce51c45`; code, tests and checklist commit `28978de0919d0bb66964ee2baad1bffd283019ff`. Existing staged skill renames and work-log additions and the unstaged Vercel-readiness edit were preserved.
 - The owner authorized a public launch and directed development to proceed without waiting for Site v49. The tracked repository still has no deployable application or website, identity provider, server API or persistent database. The local historical export is incomplete, contains unreviewed private information and is reference-only, not proven Site v49. No account, live data, ChatGPT site or production deployment was changed.
