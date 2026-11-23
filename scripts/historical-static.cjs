@@ -6,6 +6,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { prepareHtml, prepareConcept, csp, localOcr, ocrAssets } = require('./recovery-preview.cjs');
 const { prepareCandidate } = require('./historical-candidate.cjs');
+const { SCENIC_URL, SCENIC_RELATIVE, findApprovedScenicAsset } = require('./private-scene-asset.cjs');
 
 const root = path.resolve(__dirname, '..');
 const quarantine = path.join(root, '.vinoryx-private-recovery');
@@ -13,8 +14,10 @@ const marker = 'vinoryx-historical-static.json';
 
 function build() {
   const baseline = prepareHtml();
+  const scenicFile = findApprovedScenicAsset(root);
   const candidate = prepareCandidate(baseline, {
     presentationProposal: process.env.VINORYX_PRESENTATION_PROPOSAL === '1',
+    scenicAssetAvailable: !!scenicFile,
   });
   const concept = prepareConcept();
   if (localOcr) {
@@ -41,7 +44,13 @@ function build() {
       fs.chmodSync(target, 0o600);
     }
   }
-  fs.writeFileSync(path.join(output, marker), JSON.stringify({ csp, localOcr, concept: !!concept }), { mode: 0o600 });
+  if (scenicFile) {
+    const target = path.join(output, SCENIC_RELATIVE);
+    fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 });
+    fs.copyFileSync(scenicFile, target, fs.constants.COPYFILE_EXCL);
+    fs.chmodSync(target, 0o600);
+  }
+  fs.writeFileSync(path.join(output, marker), JSON.stringify({ csp, localOcr, concept: !!concept, scenic: !!scenicFile }), { mode: 0o600 });
   console.log(`Private historical build: ${output}`);
   console.log('Fictional data only. Do not publish: source requires privacy review and backend dependencies are missing.');
 }
@@ -55,7 +64,7 @@ function serve(directory) {
   }
   const metadata = JSON.parse(fs.readFileSync(path.join(output, marker), 'utf8'));
   if (typeof metadata.csp !== 'string' || !metadata.csp || typeof metadata.localOcr !== 'boolean' ||
-      typeof metadata.concept !== 'boolean') {
+      typeof metadata.concept !== 'boolean' || typeof metadata.scenic !== 'boolean') {
     throw new Error('Invalid build security policy.');
   }
   const routes = {
@@ -66,6 +75,7 @@ function serve(directory) {
     '/candidate/': 'candidate/index.html',
     ...(metadata.concept ? { '/concept': 'concept/index.html', '/concept/': 'concept/index.html' } : {}),
     ...(metadata.localOcr ? Object.fromEntries(Object.keys(ocrAssets).map(url => [url, url.slice(1)])) : {}),
+    ...(metadata.scenic ? { [SCENIC_URL]: SCENIC_RELATIVE } : {}),
   };
   const headers = {
     'Content-Security-Policy': metadata.csp,
@@ -93,7 +103,8 @@ function serve(directory) {
         response.writeHead(500, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
         return response.end('Build asset unavailable.\n');
       }
-      const type = pathname.endsWith('.js') ? 'text/javascript; charset=utf-8' :
+      const type = pathname.endsWith('.webp') ? 'image/webp' :
+        pathname.endsWith('.js') ? 'text/javascript; charset=utf-8' :
         pathname.endsWith('.gz') ? 'application/octet-stream' : 'text/html; charset=utf-8';
       response.writeHead(200, { ...headers, 'Content-Type': type });
       return response.end(request.method === 'HEAD' ? undefined : bytes);
