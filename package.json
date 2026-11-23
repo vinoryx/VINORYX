@@ -5,6 +5,7 @@
   "scripts": {
     "build:historical": "node scripts/historical-static.cjs build --ocr",
     "dev:historical": "node scripts/recovery-preview.cjs --ocr",
+    "dev:private": "node scripts/recovery-preview.cjs --ocr --require-private-port",
     "serve:historical": "node scripts/historical-static.cjs serve",
     "test:historical-ocr": "node --test tests/historical-ocr.browser.cjs"
   },

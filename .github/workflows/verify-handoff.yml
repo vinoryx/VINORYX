@@ -25,6 +25,8 @@ jobs:
         run: python3 scripts/check_structure.py
       - name: Test preflight behavior
         run: python3 -m unittest discover -s tests
+      - name: Test private preview port guard
+        run: node --test tests/private-port.test.cjs
       - name: Check source files for known credential patterns (redacted output)
         run: python3 scripts/preflight.py --repo
       - name: Check JavaScript syntax

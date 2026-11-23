@@ -5,8 +5,11 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
 const { prepareCandidate } = require('./historical-candidate.cjs');
 
+const execFileAsync = promisify(execFile);
 const root = path.resolve(__dirname, '..');
 const source = path.join(root, '.vinoryx-private-recovery', 'VINORYX_R5.10.30-rc.7_connected.html');
 const conceptSource = path.join(root, '.vinoryx-private-recovery', 'VINORYX_OWNER_CONCEPT_PREVIEW.html');
@@ -14,6 +17,7 @@ const expectedHash = '9a2a09c1abb844476f2673585ece8480fa5b54d943b323948c580fcd6d
 const expectedConceptHash = 'adb3c7975432155707b9f1c056b2ce214ec0f8871bcd5dd9385e73f60fc5e346';
 const port = 4173;
 const localOcr = process.env.VINORYX_LOCAL_OCR === '1' || process.argv.includes('--ocr');
+const requirePrivatePort = process.argv.includes('--require-private-port');
 const csp = [
   "default-src 'none'", `script-src 'self' 'unsafe-inline' blob:${localOcr ? " 'wasm-unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
@@ -90,7 +94,21 @@ function prepareConcept() {
   return bytes;
 }
 
+async function verifyPrivatePort(codespace, run = execFileAsync) {
+  if (!codespace) throw new Error('Codespace name is unavailable.');
+  const { stdout } = await run('gh', [
+    'codespace', 'ports', '--codespace', codespace, '--json', 'sourcePort,visibility',
+  ], { timeout: 10000, maxBuffer: 1024 * 1024 });
+  const ports = JSON.parse(stdout);
+  if (!Array.isArray(ports) || !ports.some(entry => entry.sourcePort === port && entry.visibility === 'private')) {
+    throw new Error('Port 4173 is not verified private.');
+  }
+}
+
 function start() {
+  if (requirePrivatePort && !process.env.CODESPACE_NAME) {
+    throw new Error('A Codespace is required for the private-port preview.');
+  }
   const html = prepareHtml();
   const candidate = prepareCandidate(html, {
     presentationProposal: process.env.VINORYX_PRESENTATION_PROPOSAL === '1',
@@ -100,13 +118,22 @@ function start() {
       if (!fs.existsSync(path.join(root, asset))) throw new Error(`Local OCR asset missing: ${asset}. Run npm ci.`);
     }
   }
-  const server = http.createServer((request, response) => {
+  const server = http.createServer(async (request, response) => {
     const headers = {
       'Content-Security-Policy': csp,
       'Cache-Control': 'no-store',
       'Referrer-Policy': 'no-referrer',
       'X-Content-Type-Options': 'nosniff',
     };
+    if (requirePrivatePort) {
+      try {
+        await verifyPrivatePort(process.env.CODESPACE_NAME);
+      } catch {
+        console.error('Preview request blocked: Codespaces port privacy could not be verified.');
+        response.writeHead(503, { ...headers, 'Content-Type': 'text/plain; charset=utf-8' });
+        return response.end('Private preview unavailable: port protection could not be verified.\n');
+      }
+    }
     const pathname = new URL(request.url, 'http://localhost').pathname;
     if (!['GET', 'HEAD'].includes(request.method)) {
       response.writeHead(405, { ...headers, Allow: 'GET, HEAD' });
@@ -154,4 +181,4 @@ function start() {
 }
 
 if (require.main === module) start();
-module.exports = { prepareHtml, prepareConcept, start, csp, localOcr, ocrAssets };
+module.exports = { prepareHtml, prepareConcept, start, verifyPrivatePort, csp, localOcr, ocrAssets };
