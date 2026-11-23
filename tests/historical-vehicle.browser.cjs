@@ -244,6 +244,43 @@ test('manual model photo remains scoped to exact vehicle identity', async () => 
   }
 });
 
+test('approved proposal removes verification and ownership footer text', { timeout: 90000 }, async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const { context, page, manager } = await openReference(browser, true, { presentationProposal: true });
+    await page.evaluate(() => {
+      v41SetContact('customer', 'Fictional Customer');
+      v41SetContact('manager', 'Fictional Manager');
+      VXVinIdentity.saveManual({ year: '2022', make: 'Chevrolet', model: 'Tahoe', trim: '' });
+    });
+    const popupPromise = page.waitForEvent('popup');
+    await manager.getByRole('button', { name: 'Launch presentation', exact: true }).click();
+    const customer = await popupPromise;
+    await customer.waitForFunction(() => document.body?.textContent.includes('Fictional Customer'));
+    await page.evaluate(() => {
+      const jump = document.getElementById('liveJump');
+      const options = Array.from(jump?.options || []);
+      const index = options.findIndex(option => /verify your information/i.test(option.text));
+      if (index >= 0) {
+        jump.value = String(index);
+        jump.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    await customer.waitForFunction(() => {
+      const body = document.body?.innerText || '';
+      return /First, let.?s verify your information/i.test(body);
+    }, null, { timeout: 30000 });
+    assert.doesNotMatch(await customer.locator('body').innerText(), /Then we.?ll review the coverage and options available to you/i);
+    assert.doesNotMatch(await customer.locator('body').innerText(), /Group 1\s*[•·]\s*ownership protection/i);
+    if (process.env.VINORYX_EVIDENCE_DIR) {
+      await customer.screenshot({ path: path.join(process.env.VINORYX_EVIDENCE_DIR, 'customer-verification-after.png') });
+    }
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+});
+
 test('approved coverage and package proposal preserve lanes and customer data', { timeout: 90000 }, async () => {
   const browser = await chromium.launch({ headless: true });
   try {

@@ -503,6 +503,13 @@ function replaceOnce(text, before, after, label) {
   return text.slice(0, first) + after + text.slice(first + before.length);
 }
 
+function replaceAllLiteral(text, before, after, label) {
+  if (!before) throw new Error(`Historical candidate: empty literal for ${label}.`);
+  const count = text.split(before).length - 1;
+  if (count === 0) return text;
+  return text.split(before).join(after);
+}
+
 function prepareCandidate(html, { presentationProposal = false } = {}) {
   const pattern = /(\/\* Embedded Queue Alert build [^*]+\*\/[\s\S]*?const encoded=')([^']+)(')/g;
   const matches = [...html.matchAll(pattern)];
@@ -713,6 +720,55 @@ async function v20ImageForOCR(file){
     "    const incoming = {...rawFields}, vin = vinText(incoming.vin || (globalThis.VXDealSession?.captureChoice === 'same' ? currentVIN() : ''));\n    if (vinText(incoming.vin) && !validVIN(vin)) throw new Error('Check the captured VIN and its check digit before applying the vehicle details.');\n    const evidence = pendingCapture?.evidence?.vin === vin",
     'captured VIN validation');
   if (presentationProposal) {
+    result = replaceOnce(result,
+    "(function vinoryxOpeningCover() {\n  'use strict';",
+    "(function vinoryxOpeningCover() {\n  'use strict';\n  const pruneProposalText=()=>{for(const node of document.querySelectorAll('text')){if(/Then we.?ll review the coverage and options available to you|Group 1\\s*[•·]\\s*ownership protection/i.test(node.textContent||''))node.remove();}};\n  pruneProposalText();\n  new MutationObserver(pruneProposalText).observe(document.body,{subtree:true,childList:true,characterData:true});",
+    'proposal customer text observer');
+    result = replaceOnce(result,
+    " if(t==='Group 1  •  ownership protection' || t==='GROUP 1  •  VIRTUAL FINANCE & INSURANCE'){",
+    " if(t==='Group 1  •  ownership protection'){drop(sh);}else if(t==='GROUP 1  •  VIRTUAL FINANCE & INSURANCE'){",
+    'proposal verification footer shape drop');
+    result = replaceOnce(result,
+    "  const nativeRender = liveRenderSlide;",
+    `  const removeProposalText = root => {
+   for(const node of (root?.querySelectorAll?.('text')||[])){
+    if(/Group 1\\s*[•·]\\s*ownership protection|Then we.?ll review the coverage and options available to you/i.test(node.textContent||''))node.remove();
+   }
+  };
+  const nativeRender = liveRenderSlide;`,
+    'proposal verification and footer cleanup');
+    result = replaceOnce(result,
+    "  globalThis.liveRenderSlide = function(xml,...args) {return isOpening(xml) ? render() : nativeRender.call(this,xml,...args);};",
+    `  globalThis.liveRenderSlide = function(xml,...args) {
+   const output=isOpening(xml)?render():nativeRender.call(this,xml,...args);
+   removeProposalText(document.getElementById('liveSlideFrame'));
+   return output;
+  };`,
+    'proposal verification and footer cleanup render');
+    result = replaceAllLiteral(result,
+      'Then we’ll review the coverage and options available to you.',
+      '',
+      'verification slide proposed text');
+    result = replaceAllLiteral(result,
+      'Then we\'ll review the coverage and options available to you.',
+      '',
+      'verification slide proposed text ASCII');
+    for (const footer of [
+      'Group 1 • ownership protection',
+      'GROUP 1 • ownership protection',
+      'Group 1  •  ownership protection',
+      'GROUP 1  •  ownership protection',
+    ]) {
+      result = replaceAllLiteral(result, footer, '', 'customer presentation proposal footer');
+    }
+    result = replaceAllLiteral(result,
+      " txt('Group 1  •  ownership protection',.55,7.20,9,500,'#647389');",
+      '',
+      'catalog footer render call');
+    result = replaceAllLiteral(result,
+      " t('Group 1  •  ownership protection',.59,7.20,9,500,'#697d92');",
+      '',
+      'custom product footer render call');
     result = replaceOnce(result,
     "function v38RenderMenu(){\n if(!document.getElementById('v34Menu'))return;",
     `function v38RenderMenu(){
