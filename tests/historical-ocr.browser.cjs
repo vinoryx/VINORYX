@@ -384,7 +384,11 @@ test('unrecognized next column leaves selling prices unresolved', { timeout: 900
     console.log('Unrecognized column fictional OCR:', JSON.stringify(products));
     assert.ok(products.some(p => /^gap$/i.test(p[0])));
     assert.ok(products.some(p => /mopar vehicle protection/i.test(p[0])), 'keep the source row for review');
-    assert.ok(products.every(p => p[1] === null && p[2] === true));
+    const dailies = [3.07, 1.7, 0.85, 0.89];
+    assert.ok(products.every(p => p[1] === null ? p[2] === true : !dailies.includes(p[1])), 'no Daily value accepted');
+    const sell = { 'mopar vehicle protection': 5160, 'resistall combo': 2690 };
+    assert.ok(products.every(p => p[1] === null || p[1] === sell[p[0].toLowerCase()]), 'accepted prices match Sell Price');
+    assert.ok(products.find(p => /^gap$/i.test(p[0]))[1] === null, 'row without a Sell cell stays unresolved');
   } finally {
     await browser.close();
   }

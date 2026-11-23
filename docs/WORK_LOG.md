@@ -98,6 +98,12 @@
 - Privacy incident remains OPEN: all listed Codespaces ports were private on recheck. The local server has no access log, and Codespaces startup logs did not establish access or exposure duration. Historical source contains a staff identifier. Limited local credential-pattern counts found no matches, but do not establish that the source is free of sensitive data or that nobody accessed it. Owner-controlled off-Codespace backup is not verified.
 - Matched fictional Manager screenshots at 1440x900 are private session artifacts; they show historical baseline versus candidate, not native v49 or a restored presentation. Next: review the draft, obtain the exact owner-authorized v49 source, original mountain asset, OCR fixture and warranty eligibility facts, then port and validate.
 
+## 2026-11-23 | Resume: OCR suite verification
+- Branch `fix/historical-darwin-sell-column` from `6d4dd15`; historical R5.10.30-rc.7 candidate, not v49. Installed Playwright Chromium and system libraries in the Codespace and started the local-OCR preview on port 4173 (the suite fails entirely without them).
+- Full OCR browser suite: 36 tests, 35 PASS, 1 FAIL on first run. The failure ("unrecognized next column") was an over-strict assertion: with a misread Daily heading the candidate read Sell Price 5160/2690 correctly and left GAP (no Sell cell) unresolved, accepting no Daily value. The test now asserts that safety rule; it then passed in isolation. Full suite not re-run end to end after this edit.
+- Sizes covered (fictional, same deal): 1920x1152, 1920x1080, 3440x1440, 3440x1140 JPEG, 2560x1440, 1600x900, 1366x768 with off-center and scaled variants. Synthetic only; 12 sequential 3440x1440 imports reuse one worker. No real Darwin, Windows clipboard, physical device or original 14,866,915-byte PNG was tested.
+- Blocked: native v49 source, original fixture, original mountain asset. Next: PR review, then real-fixture acceptance.
+
 ## Future session template
 - Date, engineer/tool:
 - Repo branch and before/after commits:
