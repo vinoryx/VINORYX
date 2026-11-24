@@ -841,3 +841,96 @@ html body.vx-private.vx-manager-organized.vx-precision-cockpit:has(#vxManagerTop
   row-gap:3px;
 }
 html body.vx-precision-cockpit > header #vxHeaderStatus {justify-self:end;text-align:right;min-width:0}
+
+html body.vx-private.vx-manager-organized.vx-precision-cockpit > header {
+  grid-template-areas:"brand theme" "commands commands" "identity identity" "slides status"!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  padding:5px 10px 4px!important;row-gap:3px!important;
+}
+html body.vx-private.vx-manager-organized.vx-precision-cockpit > header .bar {
+  grid-area:commands!important;display:flex!important;min-width:0!important;
+  margin:0!important;padding:0!important;background:transparent!important;
+}
+.vx-precision-cockpit #vxManagerCommandBar {
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px;width:100%;min-width:0;
+  padding:3px 5px;background:var(--cockpit-surface);border:1px solid var(--cockpit-edge);border-radius:5px;
+}
+.vx-precision-cockpit #vxManagerCommandBar > :is(#vxManagerCapture,#vxMeetingQuick) {
+  display:flex!important;align-items:center;flex-wrap:nowrap;gap:4px;min-width:0;
+}
+.vx-precision-cockpit #vxManagerCommandBar #vxManagerCapture {order:1!important}
+.vx-precision-cockpit #vxManagerCommandBar #v50DealField {order:2!important}
+.vx-precision-cockpit #vxManagerCommandBar #v49RecallDeal {order:3!important}
+.vx-precision-cockpit #vxManagerCommandBar #v49SaveDeal {order:4!important}
+.vx-precision-cockpit #vxManagerCommandBar #vxCommandToolActions {order:5!important}
+.vx-precision-cockpit #vxManagerCommandBar #v38ShowSlides {order:6!important}
+.vx-precision-cockpit #vxManagerCommandBar #v38ShowMenu {order:7!important}
+.vx-precision-cockpit #vxManagerCommandBar #vxManagerMore {order:8!important;margin-inline-start:auto}
+.vx-precision-cockpit #vxManagerCommandBar #vxMeetingQuick {order:9!important;margin-inline-start:0}
+.vx-precision-cockpit #vxManagerCommandBar #vxUndoImport {display:none!important}
+.vx-precision-cockpit #vxManagerCommandBar #vxCommandToolActions {display:flex!important;align-items:center;gap:4px;min-width:0}
+.vx-precision-cockpit #vxManagerCommandBar #vxManagerCapture {flex:0 0 auto!important}
+.vx-precision-cockpit #vxManagerCommandBar :is(button,summary) {
+  min-height:28px!important;height:28px!important;padding:3px 7px!important;font-size:11px!important;
+  white-space:nowrap;
+}
+.vx-precision-cockpit #vxManagerCommandBar #vxPasteScreenshot {font-weight:700}
+.vx-precision-cockpit #vxManagerCommandBar #v50DealField {
+  display:flex;align-items:center;min-width:82px;max-width:118px;margin:0;
+}
+.vx-precision-cockpit #vxManagerCommandBar #v50DealField > label {display:block;width:100%;font-size:0!important}
+.vx-precision-cockpit #vxManagerCommandBar #v49DealNumber {
+  width:100%;min-width:74px;height:28px!important;padding:3px 7px!important;font-size:11px!important;
+}
+.vx-precision-cockpit #vxManagerCommandBar #vxManagerMore {margin-inline-start:auto}
+.vx-precision-cockpit #vxManagerCommandBar #vxMeetingQuick {margin-inline-start:auto}
+.vx-precision-cockpit #vxManagerCommandBar #vxManagerMore > .vx-more-items {
+  inset:48px 10px auto auto!important;max-height:min(65dvh,620px)!important;
+}
+.vx-precision-cockpit #vxManagerDealSummary {
+  grid-area:identity!important;display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;
+  min-width:0;margin:1px 0!important;padding:5px 9px;border-inline-start:3px solid var(--cockpit-accent);
+  border-radius:3px;background:var(--cockpit-surface);font-size:11px;line-height:1.35;
+}
+.vx-precision-cockpit #vxManagerDealSummary strong {
+  flex:1 1 270px;min-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--cockpit-ink);font-size:13px;font-weight:720;
+}
+.vx-precision-cockpit #vxManagerDealSummary #vxManagerContext {display:none!important}
+.vx-precision-cockpit #vxManagerDealSummary > span {
+  color:var(--cockpit-ink);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.vx-precision-cockpit #vxManagerDealSummary .vx-deal-attention {
+  padding:2px 6px;border:1px solid #97743c;border-radius:4px;color:#f0c77b;
+  background:#72552424;font-size:10px;font-weight:650;
+}
+.vx-precision-cockpit #vxManagerDealSummary .vx-deal-attention[hidden] {display:none!important}
+.vx-precision-cockpit #vxManagerLocation {
+  display:flex!important;flex-wrap:wrap!important;gap:5px!important;align-items:center!important;
+  width:100%!important;padding:6px!important;margin:0!important;border:1px solid var(--cockpit-edge)!important;
+  border-radius:5px!important;background:var(--cockpit-shell)!important;
+}
+.vx-precision-cockpit #vxManagerLocation #vxManagerContext {display:none!important}
+.vx-precision-cockpit #vxManagerLocation #vxManagerDealershipName {flex:1 1 100%;min-width:0}
+.vx-precision-cockpit #vxManagerLocation :is(.v50-store-field,#vxManagerRegion) {min-width:90px}
+.vx-precision-cockpit #vxManagerLocation :is(input,button) {min-height:28px!important}
+.vx-precision-cockpit #vxHeaderNavigation {grid-area:slides!important;min-width:0}
+.vx-precision-cockpit #vxHeaderNavigation .v39-pad {display:flex;align-items:center;gap:3px;flex-wrap:nowrap}
+.vx-precision-cockpit #vxHeaderNavigation #v39Jump {width:min(230px,26vw);min-width:80px}
+.vx-precision-cockpit #vxHeaderStatus {grid-area:status!important;max-width:100%;font-size:10px}
+.vx-precision-cockpit.vx-command-import-summary #vxHeaderStatus {display:none!important}
+.vx-precision-cockpit #vxManagerDetailsColumn #vxContextSelector button {white-space:nowrap}
+.vx-precision-cockpit #vxManagerDetailsColumn #vxContextSelector button:nth-child(4) {font-size:10px}
+.vx-precision-cockpit .vx-selling-shelf > div {grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.vx-precision-cockpit .vx-selling-shelf button {font-size:11px}
+@media(max-width:1100px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > header {
+    grid-template-areas:"brand theme" "commands commands" "identity identity" "slides status"!important;
+    grid-template-columns:minmax(0,1fr) auto!important;
+  }
+  .vx-precision-cockpit #vxManagerCommandBar {gap:3px}
+  .vx-precision-cockpit #vxManagerCommandBar #vxMeetingQuick {margin-inline-start:0}
+  .vx-precision-cockpit #vxManagerDealSummary {gap:3px 8px;padding:4px 7px}
+  .vx-precision-cockpit #vxManagerDealSummary strong {flex-basis:100%}
+  .vx-precision-cockpit #vxHeaderNavigation #v39Jump {max-width:22vw}
+}
