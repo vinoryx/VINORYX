@@ -15,4 +15,9 @@ async function emptyFixture(worker,canvas,ocr,words,lines,missing,table){
  if(!lines.length)throw Error('OCR returned no positioned text. Capture a clear full-resolution screenshot.');
  if(!table||missing.length>=4){
    v34Status('Cross-checking missing table/fields');}
+}
+function finalizeCashFixture(built,facts,kind,reconcile,state,details,val){
+  if(built.productTotal!==null)facts.productTotal=built.productTotal;
+  if(kind.type==='CASH'&&!reconcile.same)state.form.dealtype='CASH';
+  if(details)details.textContent=val.info||'';
 }`;

@@ -1,0 +1,189 @@
+{
+  "mode": "native",
+  "entry": "Synthetic clipboard event through the native Manager Paste control",
+  "steps": [
+    {
+      "name": "seed",
+      "status": [
+        "begin",
+        "committed",
+        "finish"
+      ],
+      "deal": "820002",
+      "diagnostics": {
+        "sequence": 1,
+        "bytes": 90187,
+        "epoch": 0,
+        "width": 1920,
+        "height": 1080,
+        "canvasPixels": 8124400,
+        "releasedCanvasPixels": 8124400,
+        "workersCreated": 1,
+        "workersRetired": 1,
+        "workerLifetimesMs": [
+          {
+            "kind": "primary",
+            "ms": 4092
+          }
+        ],
+        "stage": "commit",
+        "stages": {
+          "decode": {
+            "calls": 1,
+            "ms": 128
+          },
+          "library": {
+            "calls": 1,
+            "ms": 134
+          },
+          "primaryStart": {
+            "calls": 1,
+            "ms": 878
+          },
+          "primaryConfigure": {
+            "calls": 5,
+            "ms": 7
+          },
+          "primaryRecognize": {
+            "calls": 2,
+            "ms": 2595
+          },
+          "prepare": {
+            "atMs": 3899
+          },
+          "commit": {
+            "atMs": 4014
+          }
+        },
+        "status": "committed",
+        "heapStart": 22032033,
+        "elapsedMs": 4460,
+        "endEpoch": 0,
+        "heapEnd": 26548966
+      }
+    },
+    {
+      "name": "injected-stall",
+      "faults": 1,
+      "shortened": 0,
+      "elapsedMs": 60603,
+      "status": [
+        "begin",
+        "failed",
+        "The local screenshot reader stopped responding. Paste the screenshot again or choose the Darwin window.",
+        "finish"
+      ],
+      "diagnostics": {
+        "sequence": 2,
+        "bytes": 14866915,
+        "epoch": 0,
+        "width": 3440,
+        "height": 1440,
+        "canvasPixels": 6045800,
+        "releasedCanvasPixels": 6045800,
+        "workersCreated": 1,
+        "workersRetired": 1,
+        "workerLifetimesMs": [
+          {
+            "kind": "primary",
+            "ms": 60426
+          }
+        ],
+        "stage": "primaryRecognize",
+        "stages": {
+          "decode": {
+            "calls": 1,
+            "ms": 61
+          },
+          "library": {
+            "calls": 1,
+            "ms": 0
+          },
+          "primaryStart": {
+            "calls": 1,
+            "ms": 424
+          },
+          "primaryConfigure": {
+            "calls": 2,
+            "ms": 1
+          },
+          "primaryRecognize": {
+            "calls": 1,
+            "ms": 60001
+          }
+        },
+        "status": "timeout",
+        "heapStart": 26984453,
+        "elapsedMs": 60500,
+        "endEpoch": 0,
+        "heapEnd": 24512631
+      },
+      "identicalAfterTimeout": true,
+      "busyAfterTimeout": false,
+      "recoveryMessage": "Screenshot not applied: The local screenshot reader stopped responding. Paste the screenshot again or choose the Darwin window."
+    },
+    {
+      "name": "retry",
+      "status": [
+        "begin",
+        "committed",
+        "finish"
+      ],
+      "diagnostics": {
+        "sequence": 3,
+        "bytes": 14866915,
+        "epoch": 0,
+        "width": 3440,
+        "height": 1440,
+        "canvasPixels": 6045800,
+        "releasedCanvasPixels": 6045800,
+        "workersCreated": 1,
+        "workersRetired": 1,
+        "workerLifetimesMs": [
+          {
+            "kind": "primary",
+            "ms": 2237
+          }
+        ],
+        "stage": "commit",
+        "stages": {
+          "decode": {
+            "calls": 1,
+            "ms": 21
+          },
+          "library": {
+            "calls": 1,
+            "ms": 0
+          },
+          "primaryStart": {
+            "calls": 1,
+            "ms": 349
+          },
+          "primaryConfigure": {
+            "calls": 5,
+            "ms": 4
+          },
+          "primaryRecognize": {
+            "calls": 2,
+            "ms": 1485
+          },
+          "prepare": {
+            "atMs": 1892
+          },
+          "commit": {
+            "atMs": 1893
+          }
+        },
+        "status": "committed",
+        "heapStart": 24613795,
+        "elapsedMs": 2275,
+        "endEpoch": 0,
+        "heapEnd": 27919501
+      },
+      "identicalAfterRetry": true,
+      "releasedLateResult": true,
+      "deal": "820002"
+    }
+  ],
+  "passed": true
+}
