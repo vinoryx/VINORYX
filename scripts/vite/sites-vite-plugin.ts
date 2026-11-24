@@ -42,6 +42,7 @@ export function sites({ mockAuth = true } = {}): Plugin {
     configureServer(server) {
       if (!mockAuth) return;
       const secure = Boolean(server.config.server.https);
+      const autoSignIn = process.env.VINORYX_LOCAL_AUTO_SIGN_IN === "1";
 
       server.config.logger.info(`Sites local sign-in: ${localEmail}`);
       server.middlewares.use((request, response, next) => {
@@ -105,7 +106,7 @@ export function sites({ mockAuth = true } = {}): Plugin {
         const signIn = url.pathname === "/signin-with-chatgpt";
         const signOut = url.pathname === "/signout-with-chatgpt";
         if (!signIn && !signOut) {
-          if (signInCookies.length === 1 && signInCookies[0] === "1") {
+          if (autoSignIn || (signInCookies.length === 1 && signInCookies[0] === "1")) {
             setHeader(request, "oai-authenticated-user-id", localUserId);
             setHeader(request, "oai-authenticated-user-email", localEmail);
             setHeader(
