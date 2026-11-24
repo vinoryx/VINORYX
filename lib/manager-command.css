@@ -835,3 +835,9 @@ html.vx-meeting-fixed body.vx-private.vx-deal-desk.vx-manager-organized.vx-preci
   grid-template-rows:auto auto minmax(0,1fr)!important;
   grid-template-areas:"meeting command" "dock dock" "workspace workspace"!important;
 }
+html body.vx-private.vx-manager-organized.vx-precision-cockpit:has(#vxManagerTopline) > header {
+  grid-template-columns:auto minmax(0,1fr)!important;
+  grid-template-areas:"brand theme" "commands commands" "identity identity" "slides status"!important;
+  row-gap:3px;
+}
+html body.vx-precision-cockpit > header #vxHeaderStatus {justify-self:end;text-align:right;min-width:0}
