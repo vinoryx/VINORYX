@@ -1,0 +1,24 @@
+# Controller and presentation draft
+
+Follow-up review prepared November 20, 2026. Christopher approved saved Site version 32, then requested more menu detail and payment numbers at the bottom before publication completed. His latest direction restores the light presentation theme with rounded panels while keeping the photo and stainless/electric-blue upgrades. The controller approval remains recorded. This additional presentation/menu revision is a reviewable draft; production remains saved Site version 26, R5.10.25.
+
+## Changes
+
+- Compact Manager matches the requested R5.10.29 layout: Home and Queue above products, subdued Dark/Light appearance, compact native product rows, and Customer, Vehicle, then Finance in the right column. Details opens the original product editors.
+- Presentation and menu now share a light stainless-steel header, original black/red Group 1 logo, navy customer names, rounded manufacturer plate, and a short electric-blue accent beneath the left brand column. No blue line crosses the customer-name area. Factory and protection cards retain native pastel colors with softer rounded edges. The opening keeps its mountain scene, angled vehicle image and lower-right camera area, with the headline exactly "Congratulations!". Content slides use a faint mountain background and light stainless scenic trim.
+- Three customer-menu packages show their benefits and coverage terms above aligned native payment panels. Payments stay at the bottom of each package, outside the scrolling product list. Known stock benefit descriptions have concise reading lines; their full wording remains available within Details and as a tooltip. Custom descriptions stay untouched. Product and package counts, full plan details, brochure controls, selection, payment calculation and inclusion controls remain native.
+- The owner-confirmed Darwin name Lexus Southwest Houston, including the typed Housten variant, resolves to existing store 102, Sterling McCall Lexus, McCall. Search, screenshot enrichment and unresolved saved-deal recovery share the same alias. Directional OCR protection prevents Northwest or North Houston from matching Southwest. Ledger identity, tax-state handling and manual store overrides remain intact.
+- The 2020 Acura TLX default uses an original front three-quarter black stock/model photograph. It is attributed model photography, not manufacturer-original imagery or verified VIN paint. Manual Black selection is labeled honestly; other sourced color choices and manufacturer fallback remain available.
+- Existing R25 Queue capture, pairing and delivery are retained. A compact presentation adapter delegates to original native controls without recreating its iframe or capture session.
+
+## Verification
+
+The approved version 32 passed 172 targeted checks across controller lifecycle, compact layout, retained inputs/handlers, Queue delegation, appearance, hosted composition, customer menu, shared headers, and vehicle image resolution. Its browser review confirmed long customer-name fit, the angled TLX, package selection, Monthly/OTD display, Light/Dark appearance and the retained product editor.
+
+The combined follow-up passed 94 targeted checks across customer-theme, customer-window, opening-cover, presentation-header, hosted-program, store-directory and dealership-workflow. They cover native/custom copy, payment nodes and handlers, separate finance/SPP terms, shared-header geometry, stale-deal protection, lower-corner camera clearance, directory identity, screenshot name enrichment, saved-deal recovery and directional OCR conflicts.
+
+The rounded menu was verified at 1363 by 766. All seven sample Premium products, their benefit summaries and terms fit without product scrolling while collapsed. The three payment panels align at the same top and bottom coordinates (519.22 and 598.81 pixels) and remain there while details expand or Monthly/OTD display and package selection change. Live preview store search selected Lexus Southwest Houston and filled Sterling McCall Lexus, 102 and McCall, including the dealership name in the customer menu.
+
+Review screenshots in `docs/review-controller-menu/` come from the composed native runtime with synthetic sample customer/deal data. The current review is `VINORYX_Rounded_Menu_Review.jpg`, `VINORYX_Rounded_Coverage_Review.jpg` and `VINORYX_Rounded_Opening_Review.jpg`. The isolated QA HTML is excluded from the build and archive. This visual review does not claim a new end-to-end OCR verification of the supplied Darwin screenshot.
+
+Automatic factory-paint lookup is not connected. Missing or unverified paint uses the model fallback; manually selected colors are never labeled VIN-verified. No production deployment, access changes, database migration, phone-pairing reset or alert delivery test was performed for this draft.

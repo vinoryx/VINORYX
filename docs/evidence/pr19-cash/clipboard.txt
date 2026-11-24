@@ -1,0 +1,5 @@
+click {"type":"CASH","amount":28450,"due":28450,"selected":0,"id":"C-TEST-208","offers":[["1Care",149],["ResistAll Combo",899],["Dent & Ding",0],["Tire & Wheel",450],["GAP",null]],"commits":1}
+source note Original Darwin cash due: $28,450.00 · selected protection: $0.00. Product tax treatment needs review; the displayed estimate may not include all applicable product tax. One or more protection names or prices need manager confirmation. Use current Darwin figures before quoting.
+recall true {"type":"CASH","amount":28450,"due":28450,"selected":0,"id":"C-TEST-208","offers":[["1Care",149],["ResistAll Combo",899],["Dent & Ding",0],["Tire & Wheel",475],["GAP",null]],"commits":1}
+keyboard {"type":"CASH","amount":28450,"due":28450,"selected":0,"id":"C-TEST-208","offers":[["1Care",149],["ResistAll Combo",899],["Dent & Ding",0],["Tire & Wheel",450],["GAP",null]],"commits":1}
+file {"type":"CASH","amount":28450,"due":28450,"selected":0,"id":"C-TEST-208","offers":[["1Care",149],["ResistAll Combo",899],["Dent & Ding",0],["Tire & Wheel",450],["GAP",null]],"commits":1}

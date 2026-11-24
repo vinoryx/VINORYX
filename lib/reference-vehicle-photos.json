@@ -1,0 +1,62 @@
+[
+  {
+    "year": "2010",
+    "make": "Toyota",
+    "model": "Prius",
+    "trim": "II",
+    "bodyStyle": "hatchback",
+    "market": "US",
+    "creator": "IFCAR",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2010_Toyota_Prius_II_1_--_07-01-2009.jpg",
+    "url": "/vehicle-images/toyota/2010-prius/reference.webp"
+  },
+  {
+    "year": "2009",
+    "make": "Pontiac",
+    "model": "G8",
+    "trim": "GT",
+    "bodyStyle": "sedan",
+    "market": "US",
+    "creator": "IFCAR",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2009_Pontiac_G8_GT--DC.jpg",
+    "url": "/vehicle-images/pontiac/2009-g8/reference.webp"
+  },
+  {
+    "year": "2011",
+    "make": "Chevrolet",
+    "model": "Volt",
+    "trim": "",
+    "bodyStyle": "hatchback",
+    "market": "US",
+    "creator": "IFCAR",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2011_Chevrolet_Volt_--_12-15-2011.jpg",
+    "url": "/vehicle-images/chevrolet/2011-volt/reference.webp"
+  },
+  {
+    "year": "2013",
+    "make": "Honda",
+    "model": "Accord",
+    "trim": "EX-L",
+    "bodyStyle": "sedan",
+    "market": "CA",
+    "creator": "SsmIntrigue",
+    "license": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2013_Honda_Accord_EX-L,_Front_Left,_09-15-2020.jpg",
+    "url": "/vehicle-images/honda/2013-accord/reference.webp"
+  },
+  {
+    "year": "2017",
+    "make": "Holden",
+    "model": "Commodore",
+    "trim": "SV6",
+    "bodyStyle": "sedan",
+    "market": "AU",
+    "creator": "EurovisionNim",
+    "license": "CC BY-SA 4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017_Holden_Commodore_(VF_II_MY17)_SV6_sedan_(2017-11-18)_01.jpg",
+    "url": "/vehicle-images/holden/2017-commodore/reference.webp"
+  }
+]

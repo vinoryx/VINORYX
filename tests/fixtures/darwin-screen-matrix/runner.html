@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><title>Local Darwin pixel matrix</title>
+<style>body{font:16px system-ui}iframe{width:520px;height:240px}pre{white-space:pre-wrap}</style>
+<h1>Darwin pixel matrix</h1><button id="start">Run selected fixtures</button><output id="status">Ready</output><pre id="network"></pre><pre id="results"></pre><div id="stage"></div>
+<script>
+async function startColdTest(){
+ await navigator.serviceWorker.register('/matrix-worker.js');await navigator.serviceWorker.ready;
+ if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+ // Only remove the model keys that this dedicated synthetic fixture test wrote.
+ const known=(await indexedDB.databases()).some(d=>d.name==='keyval-store');
+ if(known)await new Promise((res,rej)=>{
+  const req=indexedDB.open('keyval-store'); req.onerror=()=>rej(req.error);
+  req.onsuccess=()=>{
+   const db=req.result;
+   if(!db.objectStoreNames.contains('keyval')){db.close();res();return;}
+   const t=db.transaction('keyval','readwrite');for(const k of ['./eng.traineddata','vinoryx-vin-fast-v1/eng.traineddata'])t.objectStore('keyval').delete(k);
+   t.oncomplete=()=>{db.close();res();};t.onerror=()=>rej(t.error);
+  };
+ });
+}
+async function reportNetwork(){
+ const endpoints=await new Promise(resolve=>{
+  const channel=new MessageChannel();channel.port1.onmessage=e=>resolve(e.data);navigator.serviceWorker.controller.postMessage('matrix-network',[channel.port2]);
+ });
+ network.textContent=JSON.stringify(endpoints);
+}
+
+const args=new URLSearchParams(location.search);
+let active=null;
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===active?.frame.contentWindow&&e.data?.type==='result')active.complete(e.data);});
+async function run(c){
+ const frame=document.createElement('iframe'); frame.title=c.id;stage.replaceChildren(frame);
+ await new Promise(resolve=>{frame.onload=resolve;frame.src=args.get('build')==='baseline'?'baseline.html':'candidate.html';stage.append(frame);});
+ const payload=await fetch('/fixtures/'+c.file).then(r=>r.blob());
+ const file=new File([payload],c.file,{type:payload.type});
+ const start=performance.now();
+ const entry=c.id==='hdJpeg'?'file':'clipboard-event';
+ const result=await new Promise(resolve=>{
+   let timer;const complete=res=>{clearTimeout(timer);resolve(res);};active={frame,complete};
+   timer=setTimeout(()=>complete({status:['timeout'],facts:frame.contentWindow.qaOutcome?.()}),110000);
+   try{frame.contentWindow.runMatrixFile(file,entry)}catch(e){complete({error:String(e)})}
+ });
+ const elapsed=Math.round((performance.now()-start)/100)/10;
+ frame.remove(); active=null;
+ return {...c,entry,elapsed,...result};
+}
+const go=async()=>{
+ start.disabled=true;if(args.has("cold"))await startColdTest(); let cases=await fetch('/fixtures/cases.json').then(r=>r.json());
+ if(args.has('cases'))cases=cases.filter(c=>args.get('cases').split(',').includes(c.id));
+ for(const c of cases){statusBox.value='Running '+c.id;try{const data=await run(c);results.textContent+=JSON.stringify(data)+'\n';}catch(e){results.textContent+=JSON.stringify({id:c.id,error:String(e)})+'\n';}}
+ if(args.has('cold'))await reportNetwork();statusBox.value='Complete';
+};
+const statusBox=document.getElementById('status');start.onclick=go;
+</script>
