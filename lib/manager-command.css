@@ -1,0 +1,815 @@
+body.vx-manager-command {
+  --command-bg: #1b232c;
+  --command-card: #232e39;
+  --command-line: #40515f;
+  --command-text: #edf3f9;
+  --command-subtle: #b9c7d3;
+  --command-accent: #a5d9f3;
+}
+body.vx-manager-command[data-vx-theme=light] {
+  --command-bg: #edf3f7;
+  --command-card: #fff;
+  --command-line: #adbecb;
+  --command-text: #162b3b;
+  --command-subtle: #40596c;
+  --command-accent: #13618a;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command > header {
+  background: var(--command-bg) !important;
+  border-color: var(--command-line) !important;
+  box-shadow: none !important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command > header .bar {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap;
+  gap: 5px !important;
+  border: 0 !important;
+  padding-top: 0 !important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command > header .bar #vxManagerCapture {
+  flex: 0 1 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command > header .bar :is(#vxChooseScreenshot, #vxCommandQueue[hidden]),
+.vx-manager-command :is(#vxPolishRail:empty, #vxGoToDeal, #vxManagerSectionNav > span, #vxManagerAccess),
+.vx-manager-command #vxCommandPresentReference[hidden],
+.vx-manager-command #vxCommandPackagePayments[hidden],
+.vx-manager-command.vx-command-package-active #v46CurrentAmount {
+  display: none !important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command #vxManagerMore {
+  order: 1;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command #vxManagerMore > .vx-more-items {
+  width: min(290px, calc(100vw - 36px)) !important;
+}
+.vx-manager-command .vx-command-tool-links {
+  display: grid;
+  gap: 5px;
+  padding-bottom: 6px;
+  margin-bottom: 3px;
+  border-bottom: 1px solid var(--command-line);
+}
+.vx-manager-command .vx-command-tool-links button {
+  text-align: start;
+}
+.vx-manager-command .vx-command-tool-links a {
+  color: var(--command-accent);
+  padding: 5px 8px;
+}
+.vx-manager-command #vxCommandToolActions {
+  display: flex;
+  align-items: center;
+}
+.vx-manager-command #vxManagerHome:has(> #vxManagerWorkspace[hidden]),
+.vx-manager-command #vxManagerHome:has(> #vxManagerWorkspace.vx-minimized:is([data-queue-state=setup], [data-queue-state=stopped])) {
+  display: none !important;
+}
+.vx-manager-command #vxCommandPresentReference {
+  position: relative;
+  align-self: center;
+  color: var(--command-text);
+}
+.vx-manager-command #vxCommandPresentReference > summary {
+  cursor: pointer;
+  padding: 6px 8px;
+  border: 1px solid var(--command-line);
+  border-radius: 5px;
+  font: 600 12px/1.35 system-ui, sans-serif;
+}
+.vx-manager-command .vx-command-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 0 0;
+}
+.vx-manager-command .vx-command-shortcuts > button {
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+html body.vx-private.vx-deal-desk.vx-manager-command #vxManagerSectionNav {
+  border: 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--command-line) !important;
+  background: var(--command-bg) !important;
+  padding: 3px 0 !important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-command #vxManagerSectionNav button[aria-current=location] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 -2px var(--command-accent) !important;
+  color: var(--command-accent) !important;
+  background: transparent !important;
+}
+.vx-manager-command #vxCommandDarwin {
+  color: var(--command-text);
+  border: 1px solid var(--command-line);
+  border-radius: 6px;
+  background: var(--command-card);
+}
+.vx-manager-command #vxCommandDarwin > summary {
+  cursor: pointer;
+  font: 650 13px/1.4 system-ui, sans-serif;
+}
+.vx-manager-command #vxCommandDarwin summary small:not(:empty) {
+  display: block;
+  margin: 3px 0 0;
+  font: 500 11px/1.4 system-ui, sans-serif;
+  color: var(--command-subtle);
+}
+.vx-manager-command #vxCommandDarwin dl {
+  margin: 0;
+  padding: 0 10px 10px;
+  font: 500 12px/1.45 system-ui, sans-serif;
+}
+.vx-manager-command #vxCommandDarwin dt { margin-top: 9px; font-weight: 700; }
+.vx-manager-command #vxCommandDarwin dd { margin-left: 0; overflow-wrap: anywhere; color: var(--command-subtle); }
+.vx-manager-command #vxVinPhoto #vxVehiclePhotoQuick { margin: 7px 0 0; }
+
+.vx-manager-command #v46ManagerPayments #vxCommandPackagePayments {
+  flex: 1 1 345px;
+  min-width: min(100%, 240px);
+  color: var(--command-text);
+}
+.vx-manager-command .vx-command-package-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.vx-manager-command .vx-command-package-grid > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 6px;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid var(--command-line);
+  border-radius: 5px;
+  background: var(--command-card);
+  font: 650 12px/1.3 system-ui, sans-serif;
+}
+.vx-manager-command .vx-command-package-grid > .vx-active-quote {
+  border-color: var(--command-accent);
+}
+.vx-manager-command .vx-command-package-grid strong {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.vx-manager-command .vx-command-package-grid small {
+  flex-basis: 100%;
+  font: 500 11px/1.3 system-ui, sans-serif !important;
+  color: var(--command-subtle) !important;
+}
+
+html body.vx-private.vx-deal-desk.vx-manager-command #vxManagerSectionNav button:is([data-vx-manager-section=vxManagerHome], [data-vx-manager-section=vxCPOControls], [data-vx-manager-section=vxDealerIdentityPanel], [data-vx-manager-section=vxReferenceTools]),
+.vx-manager-command.vx-command-import-summary #vxDealSessionStatus,
+.vx-manager-command #vxOrderToolbar > span,
+.vx-manager-command #v59MondayProducts .panel-head > .pill,
+.vx-manager-command .vx-command-package-grid small:empty,
+.vx-manager-command .vx-command-quote-note:empty {
+  display: none !important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-command #vxManagerDetailsColumn > #v59MondayFinance {
+  order: -1;
+}
+html body.vx-private.vx-deal-desk.vx-manager-command.vx-command-quoted-only #v38ManagerProducts .vx-unquoted-product:not(.vx-product-expanded, :focus-within) {
+  display: none !important;
+}
+.vx-manager-command .vx-command-product-options {
+  display: inline-flex;
+  align-items: center;
+}
+.vx-manager-command .vx-command-product-options button:not([hidden]) {
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.vx-manager-command .vx-command-quote-note {
+  display: block;
+  margin: 2px 0 0;
+  color: var(--command-subtle);
+  font: 500 11px/1.25 system-ui, sans-serif;
+}
+
+body.vx-manager-command {
+  --command-bg:#202830;
+  --command-card:#27323c;
+  --command-line:#495866;
+  --command-subtle:#c0cad3;
+}
+body.vx-manager-command[data-vx-theme=light] {
+  --command-bg:#e9edf1;
+  --command-card:#f8fafc;
+  --command-line:#aebbc6;
+  --command-subtle:#40576b;
+}
+.vx-manager-command #vxCommandToolActions,
+.vx-manager-command .vx-precision-size {
+  gap:5px;
+}
+.vx-manager-command .vx-precision-size {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  padding:7px;
+}
+.vx-manager-command .vx-precision-size label {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  color:var(--command-text);
+  font:600 12px/1.3 system-ui,sans-serif;
+}
+.vx-manager-command .vx-precision-size select {
+  width:auto;
+  height:27px;
+  padding:2px 5px;
+}
+html body.vx-private.vx-manager-command #vxCameraSpace:has(.vx-precision-size) {
+  position:relative;
+}
+.vx-manager-command #vxCameraSpace .vx-precision-size {
+  position:absolute;
+  top:3px;
+  left:4px;
+  z-index:1;
+}
+.vx-manager-command #vxCommandPresentReference {
+  align-self:auto;
+  margin-top:4px;
+}
+.vx-manager-command #vxCommandPresentReference > summary {
+  display:inline-block;
+  margin:0;
+}
+.vx-manager-command #vxCommandPresentReference > summary::before {
+  content:'▸ ';
+}
+.vx-manager-command #vxCommandPresentReference[open] > summary::before {
+  content:'▾ ';
+}
+html body.vx-private.vx-deal-desk.vx-manager-command main.vx-commercial-layout {
+  zoom:var(--vx-precision-zoom,100%);
+}
+@media (min-width:980px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-product-lane main.vx-commercial-layout {
+    grid-template-columns:minmax(0,1fr) var(--vx-precision-rail-share,40%) !important;
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-command #vxManagerDetailsColumn {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
+.vx-manager-command :is(#vxCustomerControls,#v59MondayFinance,#vxUnifiedVehicle) input:not([type=checkbox], [type=radio], [type=file]),
+.vx-manager-command :is(#vxCustomerControls,#v59MondayFinance,#vxUnifiedVehicle) select {
+  min-height:29px !important;
+  height:29px !important;
+  padding-block:3px !important;
+  font-size:12px !important;
+}
+.vx-manager-command #vxVinPhoto [data-vx-manager-photo] {
+  display:block;
+  width:100%;
+  max-width:280px;
+  max-height:102px;
+  object-fit:contain;
+  object-position:center;
+  margin:3px 0;
+  border-radius:5px;
+}
+.vx-manager-command #vxVinPhoto [data-vx-manager-photo][hidden],
+.vx-manager-command .vx-command-monthly[hidden] {
+  display:none !important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command #v38ManagerProducts .p-row .v47-price-tax {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:2px 4px;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command #v38ManagerProducts .p-row:not(.vx-product-expanded) .v47-price-tax label:has([data-v47-tax-id]) {
+  display:inline-flex !important;
+  align-items:center;
+  gap:4px;
+  padding:0;
+  margin:0;
+  font-size:10px !important;
+  grid-column:2;
+}
+.vx-manager-command .vx-command-monthly {
+  display:block;
+  line-height:1.2;
+  font-size:11px !important;
+  color:var(--command-subtle);
+  font-variant-numeric:tabular-nums;
+}
+.vx-manager-command .vx-command-package-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+@media (max-width:600px) {
+  .vx-manager-command .vx-command-package-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command > header .bar :is(button,summary) {
+  padding-inline:6px !important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-command > header #vxHeaderNavigation {
+  display:flex !important;
+  flex-wrap:wrap;
+}
+.vx-manager-command #vxHeaderNavigation[hidden] > .v39-pad,
+.vx-manager-command #v38Struct label:has(> [data-v38-struct=displayFrequency]) {
+  display:none !important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-command #vxManagerDetailsColumn > #vxCustomerControls {
+  order:-2;
+}
+.vx-manager-command #v38ManagerProducts .v47-price-tax > input {
+  grid-column:1/-1;
+}
+
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command #vxManagerDetailsColumn > .vx-context-inactive {
+  display:none!important;
+}
+html body.vx-manager-command #vxManagerDetailsColumn > #v59MondayFinance { order:-5!important }
+html body.vx-manager-command #vxContextSelector {
+  order:-4!important; display:flex; align-items:center; gap:10px; font-weight:650;
+  padding:6px 8px; border-block:1px solid var(--command-line); color:var(--command-text);
+}
+#vxContextSelector select {flex:1;min-width:0}
+.vx-manager-command .vx-precision-size {position:static!important;display:grid}
+.vx-manager-command .vx-precision-size label {justify-content:space-between}
+html body.vx-private.vx-manager-command[data-vx-density=Comfortable] #v38ManagerProducts .p-row {padding-block:10px!important}
+@media(min-width:980px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-product-lane main.vx-commercial-layout,
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-product-lane main.vx-commercial-layout:has(#vxManagerWorkspace.vx-minimized) {
+    grid-template-columns:minmax(0,1fr) var(--vx-precision-rail-share,40%)!important;
+    grid-template-areas:"sections sections" "home details" "products details" "audit details"!important;
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command #vxManagerDetailsColumn {
+    display:flex!important;flex-direction:column;align-items:stretch;
+    max-height:var(--vx-editor-height,55vh);overflow:auto;overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+  }
+  #vxManagerDetailsColumn > * {flex-shrink:0}
+}
+#vxProductEditorSlot { display:none }
+@supports (top:anchor(top)) {
+  @media(min-width:980px) {
+    html body.vx-private.vx-manager-command.vx-product-in-editor #vxProductEditorSlot {
+      display:block;anchor-name:--vx-product-panel;min-height:200px;height:36vh;
+    }
+    html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-product-lane.vx-product-in-editor #v38ManagerProducts .p-row.vx-product-expanded {
+      position:fixed!important;position-anchor:--vx-product-panel;top:anchor(top);left:anchor(left);
+      width:anchor-size(width);max-height:min(36vh,var(--vx-product-space,36vh))!important;
+      overflow:auto!important;overscroll-behavior:contain;box-sizing:border-box;z-index:8;
+      background:var(--command-card)!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    }
+    html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-product-lane.vx-product-in-editor #v38ManagerProducts .p-row.vx-product-expanded > * {
+      grid-column:auto!important;grid-row:auto!important;
+    }
+  }
+}
+/* Keep a compact payment dock even before the first quoted tier. */
+html body.vx-private.vx-manager-command #v46ManagerPayments:has(#vxCommandPackagePayments) #v46CurrentAmount {display:none!important}
+
+.vx-selected-product-marker {display:none!important}
+@supports (top:anchor(top)) {
+  @media(min-width:980px) {
+    html body.vx-private.vx-manager-command.vx-product-in-editor #v38ManagerProducts > .vx-selected-product-marker {
+      display:block!important;min-height:44px;padding:5px 12px!important;text-align:left;
+      color:var(--command-text);background:var(--command-card);border-inline-start:3px solid var(--command-accent);
+    }
+    html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-product-in-editor #vxManagerDetailsColumn {
+      height:var(--vx-editor-height);max-height:var(--vx-editor-height);overflow:hidden;gap:5px!important;
+    }
+    html body.vx-private.vx-manager-command.vx-product-in-editor #vxManagerDetailsColumn > #v59MondayFinance {
+      max-height:42%;overflow:auto;overscroll-behavior:contain;
+    }
+    html body.vx-private.vx-manager-command.vx-product-in-editor #vxManagerDetailsColumn > #vxProductEditorSlot {
+      flex:1 1 0;min-height:0;height:auto;
+    }
+    html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-product-lane.vx-product-in-editor #v38ManagerProducts .p-row.vx-product-expanded {
+      max-height:anchor-size(height)!important;overflow-x:hidden!important;
+    }
+  }
+}
+
+/* Manager-only workstation. Existing controls remain mounted in their native sections. */
+html:has(>body.vx-precision-cockpit) {overflow:hidden!important}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit {
+  --cockpit-ink:#e9f1f7;
+  --cockpit-shell:#111820;
+  --cockpit-surface:#18222d;
+  --cockpit-edge:#344654;
+  --cockpit-accent:#a1ddff;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto minmax(0,1fr) auto!important;
+  grid-template-areas:"command" "workspace" "dock"!important;
+  gap:0!important;padding:0!important;margin:0!important;
+  width:100%!important;height:100dvh!important;overflow:hidden!important;
+  background:var(--cockpit-shell)!important;color:var(--cockpit-ink)!important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit[data-vx-theme=light] {
+  --cockpit-ink:#1a3244;--cockpit-shell:#edf2f6;--cockpit-surface:#f9fbfd;
+  --cockpit-edge:#adc1d0;--cockpit-accent:#12628b;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > header {
+  grid-area:command!important;position:relative!important;inset:auto!important;
+  width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  padding:7px 14px!important;border:0!important;border-bottom:1px solid var(--cockpit-edge)!important;
+  border-radius:0!important;background:var(--cockpit-surface)!important;z-index:12!important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #vxManagerTopline {
+  display:flex!important;flex-wrap:wrap;align-items:center!important;gap:6px 17px!important;margin:0 0 5px!important;
+}
+.vx-precision-cockpit #vxDealDeskIdentity {flex:none}
+.vx-precision-cockpit #vxManagerLocation {flex:1 1 620px}
+.vx-precision-cockpit #vxWorkspaceThemeSwitch {margin-inline-start:auto}
+.vx-precision-cockpit #vxManagerLocation :is(#vxQuickStoreSearch,#v50StoreId,#vxManagerRegion,#v49DealNumber) {height:28px!important;min-height:28px!important}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #vxManagerLocation #vxManagerDealershipName {flex:1 1 180px;min-width:150px}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #vxManagerLocation #vxManagerDealershipName #vxQuickStoreSearch {width:100%!important}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > header .bar {
+  display:flex!important;flex-wrap:wrap!important;gap:5px!important;padding:4px 0 0!important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > header .bar :is(button,summary) {
+  min-height:28px!important;height:28px!important;padding-block:3px!important;
+}
+.vx-precision-cockpit #vxManagerMore {margin-inline-start:auto}
+.vx-precision-cockpit #vxManagerMore > .vx-more-items {right:0;left:auto;max-height:65dvh;overflow:auto}
+.vx-precision-cockpit > header > p:first-of-type {font-size:10px!important;margin:4px 0 0!important}
+html body.vx-precision-cockpit #vxHeaderNavigation:not([hidden]) {margin-top:3px!important;align-items:center}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > main.vx-commercial-layout {
+  grid-area:workspace!important;width:100%!important;height:100%!important;min-height:0!important;
+  margin:0!important;padding:9px 12px!important;box-sizing:border-box;
+  overflow:auto!important;overscroll-behavior:contain;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > #v46ManagerPayments {
+  grid-area:dock!important;position:relative!important;inset:auto!important;margin:0!important;width:100%!important;
+  border:0!important;border-radius:0!important;border-top:2px solid var(--cockpit-edge)!important;
+  background:var(--cockpit-surface)!important;color:var(--cockpit-ink)!important;z-index:10!important;
+}
+html body.vx-precision-cockpit .vx-command-package-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+html body.vx-precision-cockpit .vx-command-package-grid > div {
+  display:grid;gap:1px;align-content:center;min-height:39px;border:none;border-inline-start:1px solid var(--cockpit-edge);
+  border-radius:0;background:transparent;padding:2px 9px;
+}
+.vx-precision-cockpit .vx-command-package-grid strong {font-size:16px;font-weight:710}
+.vx-precision-cockpit .vx-command-package-grid span {font-size:10px;letter-spacing:.055em;text-transform:uppercase}
+.vx-precision-cockpit .vx-command-package-grid .vx-active-quote strong,
+.vx-precision-cockpit .vx-cockpit-spp strong {color:var(--cockpit-accent)}
+.vx-precision-cockpit .vx-cockpit-sheet-head {display:none}
+@media (min-width:980px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit > main.vx-commercial-layout,
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit > main:has(#vxManagerWorkspace.vx-minimized) {
+    grid-template-columns:minmax(0,1fr) var(--vx-precision-rail-share,40%)!important;
+    grid-template-areas:"home details" "products details"!important;
+    grid-template-rows:auto minmax(0,1fr)!important;align-items:stretch!important;gap:4px 9px!important;overflow:hidden!important;
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v59MondayProducts {
+    height:100%!important;overflow:auto!important;min-height:0!important;
+    box-sizing:border-box;border:1px solid var(--cockpit-edge)!important;border-radius:4px!important;
+    background:var(--cockpit-surface)!important;
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #vxManagerDetailsColumn {
+    display:flex!important;flex-direction:column;align-self:stretch!important;
+    height:auto!important;max-height:100%!important;min-height:0!important;overflow:hidden!important;
+    gap:5px!important;border:1px solid var(--cockpit-edge);border-radius:4px;background:var(--cockpit-surface);
+  }
+  html body.vx-precision-cockpit #vxManagerDetailsColumn > #v59MondayFinance {max-height:52%;overflow:auto;overscroll-behavior:contain}
+  html body.vx-precision-cockpit #vxManagerDetailsColumn > :not(#v59MondayFinance,#vxContextSelector) {flex:1 1 0;min-height:0;overflow:auto}
+  .vx-precision-cockpit #vxContextSelector {margin:0;border-radius:0;background:var(--cockpit-shell);padding:6px 9px}
+}
+@container protection-workspace (min-width:640px) {
+  .vx-precision-cockpit .vx-cockpit-sheet-head,
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) {
+    display:grid;grid-template-columns:minmax(140px,1fr) 88px minmax(94px,.56fr) repeat(3,59px) 49px 47px 51px!important;
+    gap:0 4px!important;
+  }
+  .vx-precision-cockpit .vx-cockpit-sheet-head {
+    position:sticky;top:0;z-index:2;padding:6px 7px;background:var(--cockpit-shell);color:var(--cockpit-accent);
+    border-block:1px solid var(--cockpit-edge);font-size:10px;text-transform:uppercase;letter-spacing:.04em;
+  }
+  .vx-precision-cockpit .vx-cockpit-sheet-head span:nth-child(n+4) {text-align:center}
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts {gap:0!important}
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) {
+    border:0!important;border-bottom:1px solid var(--cockpit-edge)!important;border-radius:0!important;
+    background:transparent!important;min-height:37px!important;padding-block:3px!important;
+  }
+  html body.vx-private.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) :is(.vx-check-name,.vx-product-toggle-label > span) {
+    position:absolute!important;clip-path:inset(50%)!important;width:1px!important;height:1px!important;overflow:hidden!important;
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) label.vx-check-hit {border:0!important;background:transparent!important}
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit[data-vx-density=Comfortable] #v38ManagerProducts .p-row:not(.vx-product-expanded) {padding-block:8px!important}
+}
+
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #vxManagerLocation {
+  flex:1 1 600px!important;width:auto!important;min-width:0!important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #vxManagerLocation .v49-dealbar {
+  width:auto!important;flex:0 1 auto!important;flex-wrap:nowrap;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #vxManagerLocation #vxManagerDealershipName {
+  width:auto!important;flex:1 1 170px!important;
+}
+@container protection-workspace (min-width:640px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) label:is(.vx-check-hit,.vx-product-toggle-label) {
+    font-size:0!important;gap:0!important;justify-content:center!important;
+  }
+}
+
+/* Workstation structure: commands, deal identity, independent work panes and dock. */
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit {
+  --cockpit-shell:#0d141d;--cockpit-surface:#17222e;--cockpit-edge:#334655;
+  min-height:0!important;max-height:100dvh!important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > header {
+  display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;
+  grid-template-areas:"brand commands theme" "identity identity identity" "slides slides slides" "status status status";
+  align-items:center;column-gap:12px;row-gap:3px;
+  padding:7px 12px 5px!important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #vxManagerTopline {display:contents!important}
+.vx-precision-cockpit #vxDealDeskIdentity {grid-area:brand;white-space:nowrap}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #vxDealDeskIdentity h1 {font-size:14px!important}
+.vx-precision-cockpit #vxWorkspaceThemeSwitch {grid-area:theme}
+.vx-precision-cockpit > header .bar {grid-area:commands}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #vxManagerLocation {
+  grid-area:identity;min-width:0!important;padding:4px 0;margin:0!important;
+  border-block:1px solid var(--cockpit-edge);
+}
+.vx-precision-cockpit > header #vxHeaderNavigation {grid-area:slides}
+.vx-precision-cockpit > header #vxHeaderStatus {grid-area:status}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > header #vxManagerMore > .vx-more-items {
+  position:fixed!important;inset:49px 12px auto auto!important;
+  width:min(455px,calc(100vw - 24px))!important;max-height:60dvh!important;
+  padding:9px!important;border:1px solid var(--cockpit-edge);background:var(--cockpit-surface)!important;
+  border-radius:8px!important;box-shadow:0 14px 38px #0007!important;
+}
+.vx-launcher-tabs,.vx-launcher-panel:not([hidden]) {display:grid;gap:5px}
+.vx-launcher-tabs {grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:7px;border-bottom:1px solid var(--cockpit-edge)}
+.vx-launcher-tabs button[aria-pressed=true] {color:var(--cockpit-accent)!important;border-color:var(--cockpit-accent)!important}
+.vx-launcher-panel:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:7px}
+.vx-launcher-panel[hidden],.vx-launcher-panel > [hidden] {display:none!important}
+.vx-launcher-panel > * {min-width:0;margin:0!important}
+.vx-launcher-panel > details[open],.vx-launcher-panel > #vxMeetingSetting {grid-column:1/-1}
+.vx-launcher-panel > a {padding:6px}
+.vx-selling-shelf {margin-top:14px;padding:9px 0;border-block:1px solid var(--cockpit-edge)}
+.vx-selling-shelf h2 {font:700 11px/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--cockpit-accent);margin:0 0 7px}
+.vx-selling-shelf > div {display:flex;flex-wrap:wrap;gap:5px}
+.vx-selling-shelf button {padding:5px 9px;min-height:28px;font-size:12px}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #vxManagerSectionNav {
+  display:none!important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #v59MondayProducts > details:not([open]) {
+  background:transparent!important;box-shadow:none!important;border-radius:0!important;margin:0!important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #v59MondayProducts > details > summary {
+  min-height:0!important;padding:6px 8px!important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #vxManagerDetailsColumn {
+  --cockpit-panel-pad:8px;
+}
+.vx-precision-cockpit #vxManagerDetailsColumn > details > summary {border-radius:0!important}
+.vx-precision-cockpit #v59MondayFinance > summary {cursor:default!important;pointer-events:none}
+.vx-precision-cockpit #v59MondayFinance > summary :is(.chevron,.vx-fold-icon) {display:none}
+.vx-precision-cockpit #v38ManagerProducts input[type=number] {font-variant-numeric:tabular-nums}
+@media(min-width:980px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit > main.vx-commercial-layout,
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit > main:has(#vxManagerWorkspace.vx-minimized) {
+    grid-template-columns:minmax(0,1fr) minmax(0,var(--vx-precision-rail-share,40%))!important;
+    grid-template-areas:"home details" "products details"!important;
+    grid-template-rows:auto minmax(0,1fr)!important;
+  }
+}
+@container protection-workspace (min-width:520px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit :is(.vx-cockpit-sheet-head,#v38ManagerProducts .p-row:not(.vx-product-expanded)) {
+    display:grid!important;grid-template-columns:minmax(110px,1fr) 73px minmax(70px,.64fr) repeat(3,49px) 34px 29px 48px!important;
+    gap:0 3px!important;border-radius:0!important;
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) {
+    border:none!important;border-bottom:1px solid var(--cockpit-edge)!important;background:transparent!important;
+  }
+  html body.vx-private.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) :is(.vx-cell-caption,.vx-check-name) {display:none!important}
+  .vx-precision-cockpit .vx-cockpit-sheet-head {padding:6px 7px;background:var(--cockpit-shell);color:var(--cockpit-accent);font-size:9px;letter-spacing:.04em;text-transform:uppercase}
+  .vx-precision-cockpit .vx-cockpit-sheet-head span:nth-child(n+4) {text-align:center}
+}
+@media(max-width:1100px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > header {
+    grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-areas:"brand theme" "commands commands" "identity identity" "slides slides" "status status";
+  }
+}
+
+@container protection-workspace (min-width:520px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) > .p-name {grid-area:1/1!important}
+}
+@container protection-workspace (min-width:520px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) > .v47-price-tax {grid-area:1/2!important}
+}
+@container protection-workspace (min-width:520px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) > .vx-product-term-summary {grid-area:1/3!important}
+}
+@container protection-workspace (min-width:520px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) > label:has([data-v38-edit=premium]) {grid-area:1/4!important}
+}
+@container protection-workspace (min-width:520px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) > label:has([data-v38-edit=preferred]) {grid-area:1/5!important}
+}
+@container protection-workspace (min-width:520px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) > label:has([data-v38-edit=value]) {grid-area:1/6!important}
+}
+@container protection-workspace (min-width:520px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) > .vx-product-slides {grid-area:1/7!important}
+}
+@container protection-workspace (min-width:520px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) > .vx-product-spp {grid-area:1/8!important}
+}
+@container protection-workspace (min-width:520px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) > .vx-product-details-button {grid-area:1/9!important}
+}
+
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit:has(#vxManagerTopline) #vxManagerTopline {display:contents!important}
+html body.vx-private.vx-precision-cockpit:has(#vxManagerTopline) #vxDealDeskIdentity {grid-area:brand!important;width:auto!important}
+html body.vx-private.vx-precision-cockpit:has(#vxManagerTopline) #vxWorkspaceThemeSwitch {grid-area:theme!important}
+html body.vx-private.vx-precision-cockpit:has(#vxManagerTopline) #vxManagerLocation {grid-area:identity!important;width:100%!important}
+html body.vx-precision-cockpit > header > :is(p,#vxCustomerWindowStatus,#vxCustomerScreenNotice) {grid-column:1/-1!important}
+html body.vx-precision-cockpit #vxHeaderStatus:empty {display:none!important}
+@media(min-width:980px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit:has(#vxManagerTopline) > main.vx-commercial-layout {
+    grid-template-columns:minmax(0,1fr) minmax(0,var(--vx-precision-rail-share,40%))!important;
+    grid-template-areas:"home details" "products details"!important;
+    grid-template-rows:auto minmax(0,1fr)!important;
+  }
+}
+
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit.vx-command-quoted-only #v38ManagerProducts .p-row.vx-unquoted-product:not(.vx-product-expanded,:focus-within) {display:none!important}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > header .bar :is(button,summary) {padding-inline:4px!important}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > header .bar {gap:4px!important}
+.vx-precision-cockpit #vxPasteScreenshot kbd {display:none}
+
+/* Precision Cockpit: command and identity strips, a top-aligned workbench and payment dock. */
+html body.vx-private.vx-manager-organized.vx-precision-cockpit:has(#vxManagerTopline) > header {
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:"brand theme" "commands commands" "identity identity" "slides slides" "status status"!important;
+  padding:5px 10px!important;row-gap:4px;background:var(--cockpit-shell)!important;
+}
+html body.vx-private.vx-precision-cockpit:has(#vxManagerTopline) > header .bar {
+  background:var(--cockpit-surface)!important;border-radius:5px;padding:3px 5px!important;
+}
+html body.vx-private.vx-precision-cockpit:has(#vxManagerTopline) #vxManagerLocation {
+  background:var(--cockpit-surface);border:0!important;border-radius:5px;padding:5px 8px!important;
+}
+.vx-precision-cockpit #vxManagerLocation #vxManagerContext {
+  flex:1 0 100%;margin:0!important;font-size:13px!important;font-weight:700;color:var(--cockpit-ink)!important;
+}
+.vx-precision-cockpit #vxManagerLocation #vxManagerContext:empty {display:none!important}
+.vx-precision-cockpit #vxSellingTools {min-width:0}
+.vx-precision-cockpit .vx-selling-shelf {margin-top:8px;padding:8px 0;border-bottom:0}
+.vx-precision-cockpit .vx-selling-shelf > div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.vx-precision-cockpit .vx-selling-shelf button {text-align:left}
+.vx-precision-cockpit #vxContextSelector {display:flex!important;flex-wrap:wrap;gap:3px!important;padding:4px 6px!important}
+.vx-precision-cockpit #vxContextSelector button {padding:4px 7px;min-height:26px;font-size:11px;border-radius:4px}
+.vx-precision-cockpit #vxContextSelector button[aria-pressed=true] {color:var(--cockpit-accent)!important;border-color:var(--cockpit-accent)!important}
+.vx-context-more {display:flex;align-items:center;gap:4px;margin-inline-start:auto;min-width:0}
+.vx-context-more select {max-width:112px;height:27px!important}
+.vx-precision-cockpit #vxVinPhoto {padding:8px!important;border:0!important;margin:0!important}
+.vx-precision-cockpit #vxVehiclePhotoQuick {display:flex!important;flex-wrap:wrap;gap:6px;align-items:center}
+.vx-precision-cockpit #vxVinPhoto [data-vx-manager-photo] {max-height:150px;max-width:100%;object-position:left center}
+.vx-precision-cockpit #vxVinPhoto #vxOemManager {background:var(--cockpit-surface)!important;color:var(--cockpit-ink)!important}
+.vx-precision-cockpit #vxCommandPresentReference {align-self:stretch!important;padding:6px;margin:0}
+html body.vx-precision-cockpit .vx-command-package-grid > div {
+  background:var(--cockpit-shell);border:1px solid var(--cockpit-edge);border-radius:5px;
+}
+@media(min-width:980px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-product-lane.vx-precision-cockpit:has(#vxManagerTopline) > main.vx-commercial-layout {
+    grid-template:"products details" minmax(0,1fr) / minmax(0,1fr) minmax(0,var(--vx-precision-rail-share,40%))!important;
+    align-content:stretch!important;align-items:stretch!important;row-gap:0!important;
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #v59MondayProducts,
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #vxManagerDetailsColumn {
+    align-self:stretch!important;min-height:0!important;margin:0!important;
+  }
+  html body.vx-private.vx-precision-cockpit #vxFinanceContext {anchor-name:--vx-extra-finance}
+  html body.vx-private.vx-precision-cockpit #vxSppContext {anchor-name:--vx-extra-spp}
+  @supports (top:anchor(top)) {
+    html body.vx-private.vx-precision-cockpit :is(#v59MondayFinanceAdvanced,#v59MondaySPP).vx-finance-in-context {
+      position:fixed!important;top:anchor(top);left:anchor(left);width:anchor-size(width);
+      max-height:anchor-size(height)!important;overflow:auto!important;overscroll-behavior:contain;
+      z-index:9;box-sizing:border-box;background:var(--cockpit-surface)!important;margin:0!important;
+    }
+    .vx-precision-cockpit #v59MondayFinanceAdvanced.vx-finance-in-context {position-anchor:--vx-extra-finance}
+    .vx-precision-cockpit #v59MondaySPP.vx-finance-in-context {position-anchor:--vx-extra-spp}
+  }
+}
+.vx-sheet-term {display:none!important}
+@container protection-workspace (min-width:520px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded):has(.vx-sheet-term) > .vx-product-term-summary {display:none!important}
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) > .vx-sheet-term {
+    display:block!important;grid-area:1/3!important;width:min(64px,100%);text-align:right;font-variant-numeric:tabular-nums;
+  }
+}
+.vx-precision-cockpit #v59MondayProducts > .panel-head h2,
+.vx-precision-cockpit #v59MondayFinance > summary {
+  color:var(--cockpit-accent)!important;
+}
+.vx-precision-cockpit #vxManagerDetailsColumn > #v59MondayFinance {max-height:48%}
+.vx-precision-cockpit #vxHeaderStatus {margin-block:1px!important}
+.vx-precision-cockpit .vx-command-package-grid strong {font-variant-numeric:tabular-nums}
+@media(min-width:980px) {
+  html body.vx-private.vx-manager-organized.vx-precision-cockpit:has(#vxManagerTopline) > header {
+    grid-template-areas:"brand theme" "commands commands" "identity identity" "slides window" "status status"!important;
+  }
+  html body.vx-private.vx-precision-cockpit:has(#vxManagerTopline) > header > #vxCustomerWindowStatus {
+    grid-area:window!important;margin:0!important;justify-self:end;max-width:54vw;
+  }
+  html body.vx-private.vx-precision-cockpit:has(#vxManagerTopline) > header > #vxHeaderNavigation {
+    margin:0!important;min-width:0!important;
+  }
+}
+html body.vx-private.vx-precision-cockpit #vxHeaderStatus:empty {display:none!important}
+.vx-precision-cockpit #vxHeaderStatus :is(#v49DealStatus,#vxDealSessionStatus):empty {display:none!important}
+
+/* Final Manager polish. Keep the v70 workbench and dock grid tracks. */
+.vx-precision-cockpit #vxMeetingQuick {display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+html body.vx-precision-cockpit #vxMeetingQuick #vxCameraMode {min-height:27px;height:27px;min-width:0;margin-inline-start:3px}
+html body.vx-precision-cockpit.vx-fresh-deal :is(#v52Audit,[data-vx-selling-target=v52Audit]) {display:none!important}
+.vx-precision-cockpit #vxContextSelector {align-items:center}
+.vx-precision-cockpit .vx-context-more {margin-inline-start:2px}
+.vx-precision-cockpit .vx-context-more select {width:106px;max-width:106px}
+.vx-precision-cockpit .vx-command-package-grid .vx-cockpit-spp button {min-height:21px;padding:1px 4px;font-size:10px;justify-self:start}
+.vx-precision-cockpit #vxVinPhoto [data-vx-manager-photo] {max-height:145px;margin-bottom:7px}
+.vx-precision-cockpit #vxVinPhoto #vxVehiclePhotoQuick select {min-width:180px;max-width:100%}
+.vx-precision-cockpit #vxVinPhoto [data-vx-photo-choices] {max-width:100%}
+.vx-precision-cockpit #v38ManagerProducts .p-row :is(.vx-sheet-term,[data-v38-edit=price]) {font-size:13px!important}
+@media(min-width:980px) {
+  @supports (top:anchor(top)) {
+    html body.vx-private.vx-precision-cockpit #v59MondayFinance :is(#v59MondayFinanceAdvanced,#v59MondaySPP):not(.vx-finance-in-context) {display:none!important}
+  }
+}
+
+.vx-precision-cockpit #vxManagerPreferences:empty {display:none!important}
+
+
+/* Restore the native top-left meeting track. The workbench and dock span both columns. */
+html.vx-meeting-fixed body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit {
+  grid-template-columns:min(var(--vx-meeting-width),42vw) minmax(0,1fr)!important;
+  grid-template-rows:auto minmax(0,1fr) auto!important;
+  grid-template-areas:"meeting command" "workspace workspace" "dock dock"!important;
+}
+html.vx-meeting-fixed body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > #vxCameraSpace:not([hidden]) {
+  grid-area:meeting!important;position:static!important;display:grid!important;
+  align-self:stretch;min-height:0;box-sizing:border-box;padding:8px;
+  border-bottom:1px solid var(--cockpit-edge);border-right:1px solid var(--cockpit-edge);
+}
+html.vx-meeting-fixed .vx-precision-cockpit > #vxCameraSpace .vx-meeting-tile:not([hidden]) {
+  aspect-ratio:16/9;height:auto!important;max-height:26dvh;
+}
+html.vx-meeting-fixed .vx-precision-cockpit > #vxCameraSpace.vx-meeting-stacked .vx-meeting-tile:not([hidden]) {max-height:16dvh}
+html body.vx-precision-cockpit > #vxCameraSpace[hidden] {display:none!important}
+html.vx-meeting-fixed body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > header #vxManagerLocation,
+html.vx-meeting-fixed body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > header #vxManagerLocation .v49-dealbar {
+  display:flex!important;flex-wrap:wrap!important;min-width:0!important;
+}
+
+/* Fit the Manager to a half-ultrawide without scaling text or the payment dock. */
+html.vx-meeting-fixed body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit {
+  grid-template-columns:min(var(--vx-meeting-width),29vw,400px) minmax(0,1fr)!important;
+}
+html.vx-meeting-fixed body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit[data-vx-camera-mode=pair] {
+  grid-template-columns:min(var(--vx-meeting-width),34vw,465px) minmax(0,1fr)!important;
+}
+html.vx-meeting-fixed body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > #vxCameraSpace:not([hidden]) {
+  padding:6px;gap:6px;align-content:center;justify-content:stretch;
+}
+html.vx-meeting-fixed .vx-precision-cockpit > #vxCameraSpace .vx-meeting-tile:not([hidden]) {
+  max-height:min(22dvh,200px);
+}
+html.vx-meeting-fixed .vx-precision-cockpit > #vxCameraSpace.vx-meeting-stacked .vx-meeting-tile:not([hidden]) {
+  max-height:min(13dvh,104px);
+}
+html.vx-meeting-fixed body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > header {
+  margin:0!important;padding:6px 8px!important;gap:2px 8px!important;
+}
+html body.vx-private.vx-precision-cockpit #vxManagerLocation :is(#v50StoreId,#vxManagerRegion,#v49DealNumber) {
+  width:clamp(75px,8vw,112px)!important;
+}
+html body.vx-private.vx-precision-cockpit > header #vxHeaderNavigation :is(button,select) {
+  height:27px!important;min-height:27px!important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > main.vx-commercial-layout {
+  padding:6px 8px!important;column-gap:7px!important;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > #v46ManagerPayments {
+  padding:4px 8px!important;min-height:0!important;row-gap:3px!important;
+}
+.vx-precision-cockpit .vx-command-package-grid {gap:4px}
+html body.vx-precision-cockpit .vx-command-package-grid > div {min-height:34px;padding:3px 7px}
+.vx-precision-cockpit .vx-selling-shelf {margin-top:5px;padding:6px 0}
+.vx-precision-cockpit .vx-selling-shelf > div {grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr))}

@@ -1,0 +1,17 @@
+{
+  "files_scanned": 362,
+  "credential_pattern_findings": [],
+  "embedded_presentations_scanned": 2,
+  "original_contact_roster_addresses_removed": 425,
+  "staff_addresses_replaced_in_tests": 11,
+  "runtime_databases_included": 0,
+  "credential_values_included": 0,
+  "excluded_paths": [
+    ".git",
+    "node_modules",
+    "dist",
+    ".dev.vars",
+    "protected/*.sealed",
+    "historical screenshots and review HTML"
+  ]
+}

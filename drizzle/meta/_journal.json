@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795017618244,
+      "tag": "0000_membership_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795020130645,
+      "tag": "0001_single_use_invitations",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795225963839,
+      "tag": "0002_dear_hairball",
+      "breakpoints": true
+    }
+  ]
+}

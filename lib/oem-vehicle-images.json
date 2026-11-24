@@ -1,0 +1,524 @@
+[
+  {
+    "year": 2027,
+    "make": "Mazda",
+    "model": "CX-5",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2026/cx-5/04_btv/001_trims/34-jellies/2.5-s/2026-cx5-2-5s-jetblack.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2026,
+    "make": "Mazda",
+    "model": "CX-5",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2026/cx-5/04_btv/001_trims/34-jellies/2.5-s/2026-cx5-2-5s-jetblack.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2025,
+    "make": "Mazda",
+    "model": "CX-5",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/cx-5/05_btv/001_trims/34-jellies/2.5-s-select/2025-mazda-cx-5-2.5-s-select",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2024,
+    "make": "Mazda",
+    "model": "CX-5",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2024/cx-5/new-build--price/trims/34-jellies/2.5-s-select/2024-mazda-cx-5-2.5-s-select-package",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2023,
+    "make": "Mazda",
+    "model": "CX-5",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2023/cx-5/build--price/trims/profile/2023-cx5-2-5-turbo-signature-rhodium-white-profile.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2027,
+    "make": "Mazda",
+    "model": "CX-90",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2027/cx-90/01_btv/001_trims/34-jellies/3.3-turbo-s-premium-plus/my27-cx90-turbo-s-premium-plus-artisan-red_v2.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2026,
+    "make": "Mazda",
+    "model": "CX-90",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/cx-90--cx-90-phev/06_btv/cx-90-inline/001_trims/34-jellies/3.3-turbo-select/2025-mazda-cx-90-3.3-turbo-select",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2025,
+    "make": "Mazda",
+    "model": "CX-90",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/cx-90--cx-90-phev/06_btv/cx-90-inline/001_trims/34-jellies/3.3-turbo-select/2025-mazda-cx-90-3.3-turbo-select",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2024,
+    "make": "Mazda",
+    "model": "CX-90",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2024/cx-90--cx-90-phev/cx-90-vlp/34-jellies/turbo-select/2024-mazda-cx-90-inline-6-3.3-turbo-select-package",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2026,
+    "make": "Mazda",
+    "model": "CX-30",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/cx-30/04_btv/001_trims/34-jellies/01_-2.5-s/carryover/2025-mazda-cx-30-2.5-s",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2025,
+    "make": "Mazda",
+    "model": "CX-30",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/cx-30/04_btv/001_trims/34-jellies/01_-2.5-s/carryover/2025-mazda-cx-30-2.5-s",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2024,
+    "make": "Mazda",
+    "model": "CX-30",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2024/cx-30/34-jellies/cx-30-2.5-s/2024-mazda-cx-30-2.5-s-package",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2023,
+    "make": "Mazda",
+    "model": "CX-30",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2023/cx-30/profile-jelly/2023-cx-30-2_5-premium-plus-profile-polymetalgrey.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2026,
+    "make": "Mazda",
+    "model": "CX-50",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/cx-50/08_btv/34-jellies/2.5-s-select/2025-mazda-cx-50-2.5-s-select",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2025,
+    "make": "Mazda",
+    "model": "CX-50",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/cx-50/08_btv/34-jellies/2.5-s-select/2025-mazda-cx-50-2.5-s-select",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2024,
+    "make": "Mazda",
+    "model": "CX-50",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2024/cx-50/build-and-price/34-jellies/2.5-s-premium/2023-mazda-cx-50-2.5-s-premium-package-wind-chill-pearl.png",
+    "sourceUrl": "https://www.mazdausa.com/api/vehicles/model/24c50",
+    "sourceName": "Mazda USA official model catalog",
+    "colors": [
+      {
+        "name": "Ingot Blue Mica",
+        "code": "",
+        "url": "https://www.mazdausa.com/siteassets/vehicles/2024/cx-50/build-and-price/34-jellies/2.5-s-select/2024-mazda-cx-50-2.5-s-select-package-ingot-blue.png"
+      },
+      {
+        "name": "Machine Gray Metallic",
+        "code": "",
+        "url": "https://www.mazdausa.com/siteassets/vehicles/2024/cx-50/build-and-price/34-jellies/2.5-s-preferred/2023-mazda-cx-50-2.5-s-preferred-package-machine-gray.png"
+      },
+      {
+        "name": "Wind Chill Pearl",
+        "code": "",
+        "url": "https://www.mazdausa.com/siteassets/vehicles/2024/cx-50/build-and-price/34-jellies/2.5-s-premium/2023-mazda-cx-50-2.5-s-premium-package-wind-chill-pearl.png"
+      },
+      {
+        "name": "Soul Red Crystal Metallic",
+        "code": "",
+        "url": "https://www.mazdausa.com/siteassets/vehicles/2024/cx-50/build-and-price/34-jellies/2.5-turbo/2023-mazda-cx-50-2.5-turbo-package-soul-red.png"
+      },
+      {
+        "name": "Polymetal Gray Metallic",
+        "code": "",
+        "url": "https://www.mazdausa.com/siteassets/vehicles/2024/cx-50/build-and-price/34-jellies/2.5-turbo-premium-plus/2023-mazda-cx-50-2.5-turbo-premium-plus-package-polymetal-gray.png"
+      }
+    ]
+  },
+  {
+    "year": 2023,
+    "make": "Mazda",
+    "model": "CX-50",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2022/cx-50/vehicle-selector/2023-mazda-cx-50.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2026,
+    "make": "Mazda",
+    "model": "CX-50 Hybrid",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/cx-50-hybrid/04_btv/001_trims/34-jellies/hybrid-preferred/2025-mazda-cx-50-hybrid-preferred",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2025,
+    "make": "Mazda",
+    "model": "CX-50 Hybrid",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/cx-50-hybrid/04_btv/001_trims/34-jellies/hybrid-preferred/2025-mazda-cx-50-hybrid-preferred",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2026,
+    "make": "Mazda",
+    "model": "CX-70",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/cx-70/04_btv/001_trims/34-jellies/turbo-s-premium/turbo-s-premium-updated/mazda-cx-70-3.3-turbo-s-premium",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2025,
+    "make": "Mazda",
+    "model": "CX-70",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/cx-70/04_btv/001_trims/34-jellies/turbo-s-premium/turbo-s-premium-updated/mazda-cx-70-3.3-turbo-s-premium",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2026,
+    "make": "Mazda",
+    "model": "CX-90 PHEV",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2026/cx-90-phev/04_btv/001_trims/34-jellies/2026-phev-preferred/2026-mazda-cx-90-phev-preferred",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2025,
+    "make": "Mazda",
+    "model": "CX-90 PHEV",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/cx-90--cx-90-phev/06_btv/cx-90-phev/001_trims/34-jellies/phev-preferred/2025-mazda-cx-90-phev-preferred",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2024,
+    "make": "Mazda",
+    "model": "CX-90 PHEV",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2024/cx-90--cx-90-phev/cx-90-phev-vlp/34-jellies/phev-preferred/2024-mazda-cx-90-phev-preferred-package",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2026,
+    "make": "Mazda",
+    "model": "Mazda3 Hatchback",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2026/mazda3-hatchback/04_btv/001_trims/34-jellies/01_2.5-s/2026-mazda-3-hatchback-2.5-s",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2025,
+    "make": "Mazda",
+    "model": "Mazda3 Hatchback",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/mazda3-hatchback/07_trims/34-profiles/2.5-s/2025-mazda-3-hatchback-2.5-s",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2024,
+    "make": "Mazda",
+    "model": "Mazda3 Hatchback",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2024/m3h/07_trims/model-select/my24_m3h_turbo_premiumplus_profile.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2023,
+    "make": "Mazda",
+    "model": "Mazda3 Hatchback",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2023/m3h/07_trims/model-select/2022-m3h-fwd-2-5s-carbon-edition-tinted-windows-v2.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2026,
+    "make": "Mazda",
+    "model": "Mazda3 Sedan",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2026/mazda3-sedan/04_btv/001_trims/34-jellies/a_2.5-s/2025-mazda-3-sedan-2.5-s",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2025,
+    "make": "Mazda",
+    "model": "Mazda3 Sedan",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/mazda3-sedan/04_btv/001_trims/34-jellies/2.5-s-fwd/2025-mazda-3-sedan-2.5-s",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2024,
+    "make": "Mazda",
+    "model": "Mazda3 Sedan",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2024/mazda3-sedan/build-and-price/trims/34-jellies/2.5-s-fwd/2024-mazda-3-sedan-2.5-s-package",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2023,
+    "make": "Mazda",
+    "model": "Mazda3 Sedan",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2023/mazda3-sedan/global-nav-profile/2022-mazda3-sedan-fdw-polymetalgray-carbonedition-profile.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2026,
+    "make": "Mazda",
+    "model": "MX-5 Miata",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2026/mx-5-st/04_btv/001_trims/34-jellies/sport/2026-mazda-mx-5-miata-sport.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2025,
+    "make": "Mazda",
+    "model": "MX-5 Miata",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/mx-5-st/06_btv/001_trims/34-jellies/sport/2025-mazda-mx-5-miata-sport",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2024,
+    "make": "Mazda",
+    "model": "MX-5 Miata",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2024/mx-5-st/trims-jellies/sport/2024-Mazda-MX-5-Miata-Sport",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2023,
+    "make": "Mazda",
+    "model": "MX-5 Miata",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2023/mx-5-st/profile-jellies/2022-mx5-st-gt-profile.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2026,
+    "make": "Mazda",
+    "model": "MX-5 Miata RF",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2026/mx-5-rf/04_btv/001_trims/34-jellies/grand-touring/2026-mx5-rf-gt-soulred.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2025,
+    "make": "Mazda",
+    "model": "MX-5 Miata RF",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2025/mx-5-rf/04_btv/001_trims/34-jellies/grand-touring/2025-mazda-mx-5-miata-rf-grand-touring",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2024,
+    "make": "Mazda",
+    "model": "MX-5 Miata RF",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2024/mx-5-rf/build-and-price/trims/34-jellies/gt/2024-mx-5-rf-gt-soul-red-crystal.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2023,
+    "make": "Mazda",
+    "model": "MX-5 Miata RF",
+    "url": "https://www.mazdausa.com/siteassets/vehicles/2023/mx-5-rf/build-and-price/trims/profile/2022-mazda-mx-5-rf-grand-touring-profile.png",
+    "sourceUrl": "https://www.mazdausa.com/api/incentives/v3/76544?blockid=824742",
+    "sourceName": "Mazda USA official model catalog"
+  },
+  {
+    "year": 2022,
+    "make": "Jeep",
+    "model": "Grand Cherokee L",
+    "url": "https://www.jeep.com/mediaserver/iris?COSY-EU-100-1713uLDEMTV1r9s%25WBXaBKFmfKSLC9gIQALMc6UhVk3GBfM9IW2VRkr72kVTd9piswXGXQpMTV1rU76g6OQCckPquBhS1U%25GzbTllxA0zvLV%253QFmwpdkpd2AMBoM&&pov=fronthero&width=900&height=500&resp=png&bkgnd=transparent",
+    "sourceUrl": "https://www.dodgechryslerjeepofkirkland.com/2022-jeep-grand-cherokee-l-specials-deals-lease-offers-specials/",
+    "sourceName": "Jeep model/color illustration \u00b7 trim may vary",
+    "colors": [
+      {
+        "name": "Velvet Red Pearl-Coat",
+        "code": "PRV",
+        "url": "https://www.jeep.com/mediaserver/iris?COSY-EU-100-1713uLDEMTV1r9s%25WBXaBKFmfKSLC9gIQALMc6UhVk3GBfM9IW2VRkr72kVTd9piswXGXQpMTV1rU76g6OQCckPquBhS1U%25GzbTllxA0zvLV%253QFmwpdkpd2AMBoM&&pov=fronthero&width=900&height=500&resp=png&bkgnd=transparent"
+      },
+      {
+        "name": "Bright White Clear-Coat",
+        "code": "",
+        "url": "https://www.jeep.com/mediaserver/iris?COSY-EU-100-1713uLDEMTV1r9s%25WBXaBKFmfKSLC9gIQALMc6UhVk3GBfM9IW2VRkr72kVTd9piswXGXQpMTV1rUp3g6OQCckPquBhS1U%25GzbTllxA0zvCV%253QFmwpdkpd2AMBoM&&pov=fronthero&width=1440&height=600&bkgnd=white&resp=jpg&cut=&x=1450&y=1600&w=7000&h=7000&width=1440"
+      },
+      {
+        "name": "Diamond Black Crystal Pearl-Coat",
+        "code": "PXJ",
+        "url": "/vehicle-images/jeep/2022-grand-cherokee-l/diamond-black-crystal-pearl.jpg"
+      }
+    ],
+    "fallbacks": [
+      {
+        "url": "/vehicle-images/jeep/2022-grand-cherokee-l/diamond-black-crystal-pearl.jpg",
+        "sourceUrl": "https://www.dodgechryslerjeepofkirkland.com/2022-jeep-grand-cherokee-l-specials-deals-lease-offers-specials/",
+        "sourceName": "Jeep model/color illustration \u00b7 trim may vary"
+      },
+      {
+        "url": "/vehicle-images/jeep/2022-grand-cherokee-l/limited-model.jpg",
+        "sourceUrl": "https://www.dodgechryslerjeepofkirkland.com/2022-jeep-grand-cherokee-l-specials-deals-lease-offers-specials/",
+        "sourceName": "Jeep Limited model illustration \u00b7 color and options may vary"
+      }
+    ]
+  },
+  {
+    "year": 2020,
+    "make": "Acura",
+    "model": "TLX",
+    "url": "/vehicle-images/acura/2020-tlx/manufacturer-model.jpg",
+    "sourceUrl": "https://www.acuracertified.com/model-library/vehicle-models/tlx/2020",
+    "sourceName": "Acura Certified official model library",
+    "colors": [
+      {
+        "name": "Lunar Silver Metallic",
+        "code": "NH-830M",
+        "url": "/vehicle-images/acura/2020-tlx/lunar-silver-metallic.png",
+        "sourceUrl": "https://www.acuraofocean.com/acura-models/2020-acura-tlx/",
+        "sourceName": "Acura dealer model catalog",
+        "imageKind": "model"
+      },
+      {
+        "name": "Platinum White Pearl",
+        "code": "NH-883P",
+        "url": "/vehicle-images/acura/2020-tlx/platinum-white-pearl.png",
+        "sourceUrl": "https://www.acuraofocean.com/acura-models/2020-acura-tlx/",
+        "sourceName": "Acura dealer model catalog",
+        "imageKind": "model"
+      },
+      {
+        "name": "Modern Steel Metallic",
+        "code": "NH-797M",
+        "url": "/vehicle-images/acura/2020-tlx/modern-steel-metallic.png",
+        "sourceUrl": "https://www.acuraofocean.com/acura-models/2020-acura-tlx/",
+        "sourceName": "Acura dealer model catalog",
+        "imageKind": "model"
+      },
+      {
+        "name": "Fathom Blue Pearl",
+        "code": "B-588P",
+        "url": "/vehicle-images/acura/2020-tlx/fathom-blue-pearl.png",
+        "sourceUrl": "https://www.acuraofocean.com/acura-models/2020-acura-tlx/",
+        "sourceName": "Acura dealer model catalog",
+        "imageKind": "model"
+      },
+      {
+        "name": "Black",
+        "code": "",
+        "url": "/vehicle-images/acura/2020-tlx/front-three-quarter-black.png",
+        "sourceUrl": "https://vexstockimages.fastly.carvana.io/stockimages/2020_ACURA_TLX_2.4%20W/TECHNOLOGY%20PKG%20SEDAN%204D_BLACK_stock_desktop_1920x1080.png?v=1673354849.442%3Fwidth%3D600",
+        "sourceName": "Carvana stock model photo \u00b7 options may vary",
+        "imageKind": "model",
+        "matchPaint": false
+      },
+      {
+        "name": "Performance Red Pearl",
+        "code": "R-568P",
+        "url": "/vehicle-images/acura/2020-tlx/performance-red-pearl.png",
+        "sourceUrl": "https://www.acuraofocean.com/acura-models/2020-acura-tlx/",
+        "sourceName": "Acura dealer model catalog",
+        "imageKind": "model"
+      },
+      {
+        "name": "Apex Blue Pearl",
+        "code": "B-621P",
+        "url": "/vehicle-images/acura/2020-tlx/apex-blue-pearl.png",
+        "sourceUrl": "https://www.acuraofocean.com/acura-models/2020-acura-tlx/",
+        "sourceName": "Acura dealer model catalog",
+        "imageKind": "model"
+      },
+      {
+        "name": "Canyon Bronze Metallic",
+        "code": "YR-632M",
+        "url": "/vehicle-images/acura/2020-tlx/canyon-bronze-metallic.png",
+        "sourceUrl": "https://www.acuraofocean.com/acura-models/2020-acura-tlx/",
+        "sourceName": "Acura dealer model catalog",
+        "imageKind": "model"
+      }
+    ],
+    "fallbacks": [
+      {
+        "url": "/vehicle-images/acura/2020-tlx/front-three-quarter-black.png",
+        "sourceUrl": "https://vexstockimages.fastly.carvana.io/stockimages/2020_ACURA_TLX_2.4%20W/TECHNOLOGY%20PKG%20SEDAN%204D_BLACK_stock_desktop_1920x1080.png?v=1673354849.442%3Fwidth%3D600",
+        "sourceName": "Carvana stock model photo \u00b7 options may vary",
+        "imageKind": "model"
+      }
+    ],
+    "imageKind": "oem"
+  },
+  {
+    "year": "2026",
+    "make": "Acura",
+    "model": "Integra",
+    "url": "https://www.acura.com/-/media/Acura-Platform/Vehicle-Pages/INTEGRA/2026/overview-page/360/Exterior/Small/Solar-Silver-Metallic/2026_Acura_Integra_360_Solar_Silver_Metallic_00001.jpg",
+    "sourceUrl": "https://www.acura.com/cars/2026/integra#exterior-360",
+    "sourceName": "Acura USA \u00b7 Integra A-Spec Technology model example",
+    "imageKind": "oem",
+    "colors": [
+      {
+        "name": "Majestic Black Pearl",
+        "code": "NH-893P",
+        "url": "https://www.acura.com/-/media/Acura-Platform/Vehicle-Pages/INTEGRA/2026/overview-page/360/Exterior/Small/MajesticBlackPearl/2026_Acura_Integra_360_Majestic_Black_Pearl_00001.jpg",
+        "colorSwatch": "#202126",
+        "matchPaint": false
+      },
+      {
+        "name": "Urban Gray Pearl",
+        "code": "NH-912P",
+        "url": "https://www.acura.com/-/media/Acura-Platform/Vehicle-Pages/INTEGRA/2026/overview-page/360/Exterior/Small/Urban-Gray-Pearl/2026_Acura_Integra_360_Urban_Gray_Pearl_00001.jpg",
+        "colorSwatch": "#646770",
+        "matchPaint": false
+      },
+      {
+        "name": "Double Apex Blue Pearl",
+        "code": "B-649P",
+        "url": "https://www.acura.com/-/media/Acura-Platform/Vehicle-Pages/INTEGRA/2026/overview-page/360/Exterior/Small/Double-Apex-Blue-Pearl/2026_Acura_Integra_360_Double_Apex_Blue_Pearl_00001.jpg",
+        "colorSwatch": "#164375",
+        "matchPaint": false
+      },
+      {
+        "name": "Performance Red Pearl",
+        "code": "R-568P",
+        "url": "https://www.acura.com/-/media/Acura-Platform/Vehicle-Pages/INTEGRA/2026/overview-page/360/Exterior/Small/PerformanceRedPearl/2026_Acura_Integra_360_Performance_Red_Pearl_00001.jpg",
+        "colorSwatch": "#982F3A",
+        "matchPaint": false
+      },
+      {
+        "name": "Solar Silver Metallic",
+        "code": "NH-932M",
+        "url": "https://www.acura.com/-/media/Acura-Platform/Vehicle-Pages/INTEGRA/2026/overview-page/360/Exterior/Small/Solar-Silver-Metallic/2026_Acura_Integra_360_Solar_Silver_Metallic_00001.jpg",
+        "colorSwatch": "#A1A4AB",
+        "matchPaint": false
+      },
+      {
+        "name": "Platinum White Pearl",
+        "code": "NH-883P",
+        "url": "https://www.acura.com/-/media/Acura-Platform/Vehicle-Pages/INTEGRA/2026/overview-page/360/Exterior/Small/PlatinumWhitePearl/2026_Acura_Integra_360_Platinum_White_Pearl_00001.jpg",
+        "colorSwatch": "#E8E7E5",
+        "matchPaint": false
+      }
+    ],
+    "sampleTrim": "A-Spec with Technology Package"
+  }
+]

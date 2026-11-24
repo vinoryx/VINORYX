@@ -1,41 +1,53 @@
-# Local private reference archives, secrets and sensitive data
-private_inbox/
-private_local/
-quarantine/
-local_backups/
-backups/
-local_exports/
-.local/
-.env
-.env.*
-!.env.example
-*.p12
-*.pfx
-*.pem
-*.key
-*.sqlite
-*.sqlite3
-*.db
-*.zip
-*.7z
-*.tar
-*.tar.gz
-*.tgz
-*.bundle
-*.bak
-*.log
-*.tmp
-*.cache
-node_modules/
-__pycache__/
-.pytest_cache/
-.DS_Store
-Thumbs.db
-# Keep original recovery artifacts separate; do not block future reviewed source HTML.
-VINORYX_R5.10.30-rc.7_connected.html
-VINORYX_R5.10.30-rc.7_connected.zip
+# Dependencies
+/node_modules/
+/.pnp
+.pnp.*
+# Keep authored Yarn tooling if the project adopts Yarn.
+/.yarn/*
+!/.yarn/patches/
+!/.yarn/plugins/
+!/.yarn/releases/
+!/.yarn/versions/
 
-# VINORYX private recovery and bridge packages
-.vinoryx-private-recovery/
-*GITHUB_CHATGPT_BRIDGE_20261122.zip
-.vinoryx-import-conflicts/
+# Generated builds and framework state
+/dist/
+/.next/
+/.vinext/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Test output
+/coverage/
+
+# Package-manager logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Local environment and keys
+.env*
+!.env.example
+.dev.vars*
+*.pem
+
+# Checkout-local tool state
+/.wrangler/
+/.sites-runtime/
+
+# Workspace scaffolding and publication archives
+/.agents/
+/.codex/
+/outputs/
+/work/
+
+# OS metadata
+.DS_Store
+
+# Local development regenerated from editable source
+/protected/*.sealed
+/.local/
+*.sqlite
+*.sqlite-*
+*.db

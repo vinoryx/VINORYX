@@ -1,0 +1,88 @@
+/* Only the narrow Manager changes; the desktop presentation keeps its design. */
+.vx-phone-install { display: none; }
+#vxControllerFrame[hidden] { display: none !important; }
+.vx-phone-presentation {
+  position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+  width: 100%; height: 100%; min-width: 0; min-height: 0; box-sizing: border-box;
+  background: #0c1119; color: #f2f6fb; overflow: hidden;
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding-top: env(safe-area-inset-top, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
+}
+.vx-phone-presentation[hidden] { display: none !important; }
+.vx-phone-presentation-bar { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-bottom: 1px solid #46576c; background: #1a2738; }
+.vx-phone-presentation-bar h2 { margin: 0; font: 600 16px/1.3 system-ui, sans-serif; }
+.vx-phone-presentation button { min-width: 44px; min-height: 44px; padding: 10px 12px; border: 1px solid #799bb9; border-radius: 8px; background: #23445f; color: #f4f9ff; font: 600 16px/1.3 system-ui, sans-serif; touch-action: manipulation; }
+.vx-phone-presentation button:focus-visible { outline: 3px solid #8dd9ff; outline-offset: 2px; }
+.vx-phone-presentation-stage { flex: 1 1 auto; min-width: 0; min-height: 0; position: relative; background: #090c10; }
+#vxIPhoneCustomerFrame { display: block; width: 100%; height: 100%; border: 0; }
+.vx-phone-presentation-controls { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; flex: 0 0 auto; padding: 10px 12px 6px; background: #152131; border-top: 1px solid #46576c; }
+.vx-phone-presentation-note { flex: 0 0 auto; margin: 0; padding: 0 12px calc(8px + env(safe-area-inset-bottom, 0px)); background: #152131; color: #bdcddd; text-align: center; font: 14px/1.4 system-ui, sans-serif; }
+@media (max-height: 500px) {
+  .vx-phone-presentation-bar { padding-top: 4px; padding-bottom: 4px; }
+  .vx-phone-presentation-controls { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+  .vx-phone-presentation-note { display: none; }
+}
+@media (max-width: 760px), (max-height: 760px) and (pointer: coarse) {
+  html:has(body.vx-controller-root) { min-height: 100%; }
+  body.vx-controller-root { height: 100dvh !important; }
+  body.vx-controller-root > #vxControllerHost { height: 100dvh !important; }
+  html.vx-phone-manager.vx-phone-active { width: 100%; height: auto !important; min-height: 100%; overflow-x: hidden !important; overflow-y: auto !important; overscroll-behavior-y: contain; -webkit-text-size-adjust: 100%; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized {
+    display: block !important; width: 100% !important; min-width: 0 !important; height: auto !important; min-height: 100dvh !important; max-height: none !important;
+    margin: 0 !important; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) calc(24px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px) !important;
+    overflow: visible !important; box-sizing: border-box !important;
+  }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized > header { position: static !important; width: 100% !important; min-width: 0 !important; height: auto !important; max-height: none !important; padding: 12px !important; }
+  /* The section navigation remains a grid stacking item on phones. Lift only
+     the open More header above it, without fixing the header or locking scroll. */
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized > header:has(#vxManagerMore[open]) { position: relative !important; z-index: 60 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized :is(#vxManagerTopline,#vxManagerLocation,#vxHeaderStatus,#vxHeaderNavigation) { flex-wrap: wrap !important; min-width: 0 !important; width: 100% !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized .vx-phone-install { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 12px; border: 1px solid #658aaa; border-radius: 7px; color: #c4e8ff; background: #1d354b; font: 600 16px/1.3 system-ui,sans-serif; text-decoration: none; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized > header .bar { grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; grid-template-areas: "capture capture" "launch menu" "more more" !important; gap: 9px !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized #vxManagerCapture { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized #vxManagerCapture > button { flex: 1 1 140px !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized :is(#vxFitCustomerWindow,#vxCameraSpace,#vxCameraMode) { display: none !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized > main.vx-commercial-layout { display: grid !important; grid-template-columns: minmax(0,1fr) !important; height: auto !important; max-height: none !important; min-height: 0 !important; width: 100% !important; padding: 10px !important; overflow: visible !important; gap: 12px !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized :is(#vxManagerDetailsColumn,#vxManagerHome) { display: grid !important; grid-template-columns: minmax(0,1fr) !important; min-width: 0 !important; width: 100% !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized #vxManagerSectionNav { position: static !important; flex-wrap: wrap !important; gap: 7px !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized #v46ManagerPayments { position: static !important; height: auto !important; max-height: none !important; flex-wrap: wrap !important; gap: 10px !important; padding: 12px !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized :is(button,summary,a.vx-phone-install),
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized :is(#vxManagerCapture,#vxHeaderNavigation,#vxManagerSectionNav,#vxManagerMore,#vxManagerWorkspaceToolbar,#vxManagerWorkspace,#vxOrderToolbar,#v46ManagerPayments,#v38ManagerProducts,#vxUnifiedVehicle,#v59MondayFinance,#vxCustomerControls,#vxCPOControls,#vxDealerIdentityPanel,#vxReferenceTools) :is(button,summary,label.vx-check-hit,a) { min-width: 44px !important; min-height: 44px !important; height: auto !important; font-size: 16px !important; line-height: 1.35 !important; padding: 10px !important; white-space: normal !important; touch-action: manipulation; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized > header .bar :is(button,summary) { min-height: 44px !important; height: auto !important; padding: 10px !important; font-size: 16px !important; line-height: 1.35 !important; white-space: normal !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized :is(input:not([type=checkbox]):not([type=radio]),select,textarea),
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized :is(#v38ManagerProducts,#vxUnifiedVehicle,#v59MondayFinance,#vxManagerLocation,#vxCustomerControls,#vxCPOControls,#vxDealerIdentityPanel,#vxReferenceTools,#vxManagerWorkspace) :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { min-height: 44px !important; height: auto !important; max-width: 100% !important; font-size: 16px !important; line-height: 1.4 !important; padding: 10px !important; box-sizing: border-box !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized :is(input[type=checkbox],input[type=radio]) { width: 22px !important; height: 22px !important; flex: 0 0 22px !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized :is(label:has(input[type=checkbox]),label:has(input[type=radio])) { min-height: 44px !important; align-items: center !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized :is(.fields,.v59-finance-grid,.vx-vehicle-grid) { grid-template-columns: minmax(0,1fr) !important; min-width: 0 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row { grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important; gap: 8px !important; padding: 10px !important; min-width: 0 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row > .p-name { grid-column: 1 / -1 !important; grid-row: 1 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row > .v47-price-tax { grid-column: 1 !important; grid-row: 2 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row > .vx-product-details-button { grid-column: 2 !important; grid-row: 2 !important; min-height: 44px !important; height: auto !important; font-size: 16px !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row > .vx-product-term-summary { grid-column: 1 / -1 !important; grid-row: 3 !important; min-height: 44px !important; font-size: 16px !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row > label:has([data-v38-edit=premium]) { grid-column: 1 !important; grid-row: 4 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row > label:has([data-v38-edit=preferred]) { grid-column: 2 !important; grid-row: 4 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row > label:has([data-v38-edit=value]) { grid-column: 1 !important; grid-row: 5 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row > .vx-product-slides { grid-column: 2 !important; grid-row: 5 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row > .vx-product-spp { grid-column: 1 !important; grid-row: 6 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row label.vx-check-hit { min-height: 44px !important; height: auto !important; padding: 8px !important; font-size: 16px !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row > :is(.v59-vsc-fields,.v45-term-cell,.v38-product-extra) { grid-column: 1 / -1 !important; grid-row: auto !important; min-width: 0 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row .p-name > input { font-size: 16px !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { min-height: 44px !important; height: auto !important; padding: 10px !important; font-size: 16px !important; line-height: 1.4 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row .vx-product-name { min-height: 44px !important; padding: 8px 0 !important; font: 650 16px/1.35 system-ui,sans-serif !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized.vx-product-lane #v38ManagerProducts .p-row .vx-check-name { font-size: 16px !important; line-height: 1.35 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized > header #vxManagerLocation #vxManagerDealershipName #vxQuickStoreSearch { min-height: 44px !important; height: auto !important; padding: 10px !important; font-size: 16px !important; line-height: 1.4 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized #vxManagerMore > .vx-more-items { max-width: calc(100vw - 48px) !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized #vxCustomerWindowStatus { font-size: 14px !important; line-height: 1.45 !important; }
+  html.vx-phone-manager.vx-phone-active body.vx-private.vx-deal-desk.vx-manager-organized :is(#vxManagerBuild,#vxManagerContext,.field,.fields > label,.sub) { font-size: 14px !important; }
+}
+@media (max-width: 760px) {
+  body.admin-console .hub-nav, body.admin-console .hub-nav-end { flex-wrap: wrap; gap: 8px 14px; }
+  body.admin-console .hub-nav { padding-top: max(10px,env(safe-area-inset-top,0px)); padding-bottom: 10px; }
+  body.admin-console .hub-nav-end a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; }
+  body.admin-console #admin-hub :is(input:not([type=checkbox]):not([type=radio]),select,textarea,button,.hub-button) { min-height: 44px; font-size: 16px; }
+  body.admin-console #admin-hub .people-entry-link .hub-link-row input { font-size: 16px; }
+  body:not(.vx-controller-root):has(main#main) header nav, body:not(.vx-controller-root):has(main#main) header nav .navlinks { flex-wrap: wrap; gap: 8px 14px; }
+  body:not(.vx-controller-root):has(main#main) header nav { padding-top: max(10px,env(safe-area-inset-top,0px)); padding-bottom: 10px; }
+  body:not(.vx-controller-root):has(main#main) header nav .navlinks a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; }
+  body.admin-console a[href="/admin/desktop"], body:not(.vx-controller-root):has(main#main) a[href="/admin/desktop"] { display: none !important; }
+}

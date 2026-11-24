@@ -1,0 +1,108 @@
+{
+  "vehicle": "2020 Acura TLX",
+  "retrieved": "2026-11-20",
+  "sourcePage": "https://www.acuraofocean.com/acura-models/2020-acura-tlx/",
+  "sourceName": "Acura dealer model catalog",
+  "paintSpecification": "https://www.acura.com/news-and-press/press-release-detail?article=11092-en",
+  "officialBrochure": "https://www.acuracertified.com/-/media/Acura-Certified-Images/Brochures/MY20/2020_TLX_Brochure.ashx",
+  "transformation": "None. Downloaded original PNG/JPEG bytes; no recoloring, AI generation, upscaling or background removal.",
+  "rights": "Original copyright and rights remain with Acura, its authorized dealer, and the source image owners. Source pages do not state a separate permissive content license; no new license is asserted here.",
+  "colors": [
+    {
+      "name": "Lunar Silver Metallic",
+      "code": "NH-830M",
+      "url": "/vehicle-images/acura/2020-tlx/lunar-silver-metallic.png",
+      "originalUrl": "https://di-shared-assets.dealerinspire.com/legacy/rackspace/ldm-images/2020-Acura-TLX-Lunar-Silver-Metallic-Color.png",
+      "sha256": "1ef00ec1c0e3bd8c6366e9d3c155f90ea4255f64700504bf96a4579fa795d811",
+      "bytes": 43958
+    },
+    {
+      "name": "Platinum White Pearl",
+      "code": "NH-883P",
+      "url": "/vehicle-images/acura/2020-tlx/platinum-white-pearl.png",
+      "originalUrl": "https://di-shared-assets.dealerinspire.com/legacy/rackspace/ldm-images/2020-Acura-TLX-Platinum-White-Pearl-Color.png",
+      "sha256": "ecee0ff0df7badee3dacf2eea2b763246b11e1946caca589f58868bf1a6097d2",
+      "bytes": 42270
+    },
+    {
+      "name": "Modern Steel Metallic",
+      "code": "NH-797M",
+      "url": "/vehicle-images/acura/2020-tlx/modern-steel-metallic.png",
+      "originalUrl": "https://di-shared-assets.dealerinspire.com/legacy/rackspace/ldm-images/2020-Acura-TLX-Modern-Steel-Metallic-Color.png",
+      "sha256": "57dbf42b12a8f77f48d48d8426f1d110c47f399d4ee6bfc384c29d0659a8d6a1",
+      "bytes": 45177
+    },
+    {
+      "name": "Fathom Blue Pearl",
+      "code": "B-588P",
+      "url": "/vehicle-images/acura/2020-tlx/fathom-blue-pearl.png",
+      "originalUrl": "https://di-shared-assets.dealerinspire.com/legacy/rackspace/ldm-images/2020-Acura-TLX-Fathom-Blue-Pearl-Color.png",
+      "sha256": "9dc895fec14942ed774c2ba343fe4e3c168c974f899a27bdedfd60ec90f257ff",
+      "bytes": 38272
+    },
+    {
+      "name": "Majestic Black Pearl",
+      "code": "NH-893P",
+      "url": "/vehicle-images/acura/2020-tlx/majestic-black-pearl.png",
+      "originalUrl": "https://di-shared-assets.dealerinspire.com/legacy/rackspace/ldm-images/2020-Acura-TLX-Majestic-Black-Pearl-Color.png",
+      "sha256": "a66e7df85efad0238e5de15fc08db17d95a6917757d9120c7b1a36e8fbbe176f",
+      "bytes": 44614
+    },
+    {
+      "name": "Performance Red Pearl",
+      "code": "R-568P",
+      "url": "/vehicle-images/acura/2020-tlx/performance-red-pearl.png",
+      "originalUrl": "https://di-shared-assets.dealerinspire.com/legacy/rackspace/ldm-images/2020-Acura-TLX-Performance-Red-Pearl-Color.png",
+      "sha256": "ac3efb6bf926dbefbbed61a0c3abfb9a95b27550dd78623b8f22ef7918fb5089",
+      "bytes": 38482
+    },
+    {
+      "name": "Apex Blue Pearl",
+      "code": "B-621P",
+      "url": "/vehicle-images/acura/2020-tlx/apex-blue-pearl.png",
+      "originalUrl": "https://di-shared-assets.dealerinspire.com/legacy/rackspace/ldm-images/2020-Acura-TLX-Apex-Blue-Pearl-Color.png",
+      "sha256": "35b628c9debd864332eddddebe6c8c380f9b8e069d0b26b2d6a8e71f60733d39",
+      "bytes": 39841
+    },
+    {
+      "name": "Canyon Bronze Metallic",
+      "code": "YR-632M",
+      "url": "/vehicle-images/acura/2020-tlx/canyon-bronze-metallic.png",
+      "originalUrl": "https://di-shared-assets.dealerinspire.com/legacy/rackspace/ldm-images/2020-Acura-TLX-Canyon-Bronze-Metallic-Color.png",
+      "sha256": "5699479466b89ad1b2f21d994e1c085008bff0f3c3f92df7651db5b5ebb2c124",
+      "bytes": 42206
+    }
+  ],
+  "manufacturerFallback": {
+    "url": "/vehicle-images/acura/2020-tlx/manufacturer-model.jpg",
+    "originalUrl": "https://www.acuracertified.com/-/media/acura-certified-images/panos/tlx/1900/1900x700-TLX-20.jpg",
+    "sourcePage": "https://www.acuracertified.com/model-library/vehicle-models/tlx/2020",
+    "sha256": "0392c8abeb395d7a47da5e763eb6db08ec0e8ffe1b64cace747e6dc7224d142b"
+  },
+  "angledModelPhoto": {
+    "url": "/vehicle-images/acura/2020-tlx/front-three-quarter-black.png",
+    "originalUrl": "https://vexstockimages.fastly.carvana.io/stockimages/2020_ACURA_TLX_2.4%20W/TECHNOLOGY%20PKG%20SEDAN%204D_BLACK_stock_desktop_1920x1080.png?v=1673354849.442%3Fwidth%3D600",
+    "sourceName": "Carvana stock model photo · options may vary",
+    "imageKind": "model",
+    "view": "front-three-quarter",
+    "displayColor": "Black",
+    "factoryPaintCode": "",
+    "matchPaint": false,
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "bytes": 894139,
+    "sha256": "5ddb47ee9c57a63eb1266f0ff63de74a996aa326f164315293b3f3939f61066b",
+    "retrieved": "2026-11-20",
+    "historicListing": "https://www.carvana.com/vehicle/4062506",
+    "notes": "Original retailer stock photo of the 2020 Acura TLX 2.4 Technology Package. The historical listing now returns 404; its public original stock-photo asset returned 200. Source calls the color Black, without a factory paint name or code. Model illustration only, not a customer VIN photo or manufacturer-original image. Original transparent PNG bytes are retained without generation, rotation, skew, recoloring, cropping or background removal."
+  },
+  "currentBlackChoice": "The current Black choice uses angledModelPhoto. The previously bundled Majestic Black Pearl profile remains an archived original source asset, not the currently displayed Black image.",
+  "presentationDefault": {
+    "url": "/vehicle-images/acura/2020-tlx/manufacturer-model.jpg",
+    "verifiedOn": "2026-11-21",
+    "sourceEntry": "manufacturerFallback",
+    "reason": "Original manufacturer model photo; paint unknown until VIN-specific build evidence is available. This full-scene photograph has no transparency."
+  }
+}

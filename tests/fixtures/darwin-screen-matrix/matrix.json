@@ -1,0 +1,26 @@
+{
+  "source": "Entirely fictional Darwin-style reference image. Prices and words are known ground truth; it is not an export from a real deal.",
+  "facts": {
+    "customer": "Morgan Sample", "darwinDealNumber": "820002",
+    "year": "2003", "make": "Honda", "model": "Accord", "vin": "1HGCM82633A004352", "odometer": "51000",
+    "term": 60, "apr": 5, "amountFinanced": 30000, "basePayment": 620.71, "payment": 701.93,
+    "productTotal": 2427.61, "store": "102", "region": "McCall", "dealer": "Sterling McCall Lexus",
+    "0.name": "GAP", "0.price": 927.61, "0.monthly": 31.03,
+    "1.name": "Tire & Wheel", "1.price": 1500, "1.monthly": 50.18
+  },
+  "identity": ["customer", "darwinDealNumber", "year", "make", "model", "vin", "odometer", "store", "region", "dealer"],
+  "scenarios": [
+    {"id":"hd","w":1920,"h":1080,"scale":1,"position":"center"},
+    {"id":"wide","w":3440,"h":1440,"scale":1,"position":"right"},
+    {"id":"wide1140","w":3440,"h":1140,"scale":1,"position":"right"},
+    {"id":"hd80","w":1920,"h":1080,"scale":0.8,"position":"left"},
+    {"id":"hd125","w":1920,"h":1080,"scale":1.25,"position":"center"},
+    {"id":"hdJpeg","w":1920,"h":1080,"scale":0.85,"position":"right","jpegQuality":72},
+    {"id":"tableCrop","w":1230,"h":390,"crop":[15,362],"missingMonthly":true},
+    {"id":"fullTable","w":1420,"h":390,"crop":[15,362]},
+    {"id":"wideSmall","w":3440,"h":1440,"scale":0.625,"position":"right"},
+    {"id":"wideLarge","w":3440,"h":1440,"scale":1,"position":"right","pngCompression":0},
+    {"id":"reduced","w":683,"h":384,"scale":0.42,"position":"center"},
+    {"id":"blurred","w":1920,"h":1080,"scale":1,"position":"center","blur":[192,108,2.5],"unreadable":true}
+  ]
+}
