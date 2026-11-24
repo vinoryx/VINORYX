@@ -813,3 +813,25 @@ html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > #v
 html body.vx-precision-cockpit .vx-command-package-grid > div {min-height:34px;padding:3px 7px}
 .vx-precision-cockpit .vx-selling-shelf {margin-top:5px;padding:6px 0}
 .vx-precision-cockpit .vx-selling-shelf > div {grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr))}
+
+/* Manager Controls design: payment options sit directly under the command bar. */
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit {
+  grid-template-rows:auto auto minmax(0,1fr)!important;
+  grid-template-areas:"command" "dock" "workspace"!important;
+  --cockpit-shell:#12161b;--cockpit-surface:#1b2128;--cockpit-edge:#3a444e;--cockpit-accent:#a9d6ee;
+}
+html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit > #v46ManagerPayments {
+  border-top:0!important;border-bottom:2px solid var(--cockpit-edge)!important;
+  display:flex!important;align-items:center;flex-wrap:nowrap!important;gap:8px!important;padding:5px 10px!important;
+}
+html body.vx-precision-cockpit #v46ManagerPayments > span {flex:none}
+html body.vx-precision-cockpit #vxCommandPackagePayments {flex:1 1 auto;min-width:0}
+html body.vx-precision-cockpit .vx-command-package-grid strong {font-variant-numeric:tabular-nums;font-size:19px}
+html body.vx-precision-cockpit .vx-command-package-grid > .vx-cockpit-spp {
+  border-inline-start:3px solid var(--cockpit-accent);background:rgba(169,214,238,.08);
+}
+html body.vx-precision-cockpit .vx-command-package-grid > .vx-active-quote {box-shadow:inset 0 -3px 0 var(--cockpit-accent)}
+html.vx-meeting-fixed body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit {
+  grid-template-rows:auto auto minmax(0,1fr)!important;
+  grid-template-areas:"meeting command" "dock dock" "workspace workspace"!important;
+}
