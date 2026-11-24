@@ -11,3 +11,19 @@ Use Node 22.13 or newer. Run `npm run install:ci`, `node --test tests/*.test.mjs
 Use draft PR #19 for consolidation. Standalone Queue Alert v8 is already imported under apps/queue-alert and passed 104 tests. The native source contains the original mountain asset at public/presentation/mountain-stage-r51025.webp. Verify that it renders in the customer window on the exact preview commit.
 
 Issue #17 is the priority. The historical Cash fix is in 9e71690 on feature/independent-private-preview. Copilot reported recovery from a simulated queue stall in its Codespaces session on fix/issue-16-green-scene. Check that session or branch for its newest work before reimplementing. The work-PC stall remains unverified. Bring across only applicable changes. Test Paste and Choose file with the same fictional Cash fixture, including offered prices with a captured selected product total of $0. Check the customer menu, timeout recovery, and preservation of edits on retry. Report the exact commit and private preview link. Keep production gated on owner approval.
+
+## Editable Manager and full-program verification
+
+The original owner export is tracked in `recovery/owner-export/VINORYX_R5.10.30-rc.7_connected.html` (SHA-256 `9a2a09c1abb844476f2673585ece8480fa5b54d943b323948c580fcd6d0f83db`; 120 inline scripts compile). It is a connected historical build. Keep it outside public assets. The current native project includes the hosted application, original mountain asset, native OCR, UI adapters, D1 schemas and migrations, embedded Queue, and the standalone Queue project. Its encrypted Manager still needs authorized runtime material.
+
+To run the existing historical harness, use a separate worktree of `fix/issue-16-green-scene`. From that worktree, place the exact export into its git-ignored recovery directory:
+
+```sh
+git fetch origin recovery/native-site-v50
+mkdir -p .vinoryx-private-recovery
+git show FETCH_HEAD:recovery/owner-export/VINORYX_R5.10.30-rc.7_connected.html > .vinoryx-private-recovery/VINORYX_R5.10.30-rc.7_connected.html
+npm ci
+npm run dev:private
+```
+
+Use the historical harness for Manager and browser workflow comparisons while recovering authorized native Manager access. Confirm the actual presentation and menu, Cash/Finance/Lease OCR, save/recall, admin/member access, and Queue separately. Use synthetic records and an isolated database. Track any missing native integration in draft PR #19 and keep the production deployment gated on owner review.
