@@ -16,7 +16,8 @@ const source = path.join(root, '.vinoryx-private-recovery', 'VINORYX_R5.10.30-rc
 const conceptSource = path.join(root, '.vinoryx-private-recovery', 'VINORYX_OWNER_CONCEPT_PREVIEW.html');
 const expectedHash = '9a2a09c1abb844476f2673585ece8480fa5b54d943b323948c580fcd6d0f83db';
 const expectedConceptHash = 'adb3c7975432155707b9f1c056b2ce214ec0f8871bcd5dd9385e73f60fc5e346';
-const port = 4173;
+const port = process.env.VINORYX_PREVIEW_PORT === undefined ? 4173 : Number(process.env.VINORYX_PREVIEW_PORT);
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid VINORYX_PREVIEW_PORT.');
 const localOcr = process.env.VINORYX_LOCAL_OCR === '1' || process.argv.includes('--ocr');
 const requirePrivatePort = process.argv.includes('--require-private-port');
 const csp = [
@@ -95,14 +96,14 @@ function prepareConcept() {
   return bytes;
 }
 
-async function verifyPrivatePort(codespace, run = execFileAsync) {
+async function verifyPrivatePort(codespace, run = execFileAsync, targetPort = port) {
   if (!codespace) throw new Error('Codespace name is unavailable.');
   const { stdout } = await run('gh', [
     'codespace', 'ports', '--codespace', codespace, '--json', 'sourcePort,visibility',
   ], { timeout: 10000, maxBuffer: 1024 * 1024 });
   const ports = JSON.parse(stdout);
-  if (!Array.isArray(ports) || !ports.some(entry => entry.sourcePort === port && entry.visibility === 'private')) {
-    throw new Error('Port 4173 is not verified private.');
+  if (!Array.isArray(ports) || !ports.some(entry => entry.sourcePort === targetPort && entry.visibility === 'private')) {
+    throw new Error(`Port ${targetPort} is not verified private.`);
   }
 }
 
@@ -190,7 +191,7 @@ function start() {
     response.end(request.method === 'HEAD' ? undefined : pathname === '/candidate' ? candidate : html);
   });
   server.listen(port, '127.0.0.1', () => {
-    console.log(`Historical offline preview listening on http://127.0.0.1:${port}/app`);
+    console.log(`Historical offline preview listening on http://127.0.0.1:${port}/candidate`);
   });
   return server;
 }

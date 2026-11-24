@@ -17,3 +17,11 @@ test('fails closed when Codespaces visibility cannot be checked', async () => {
   await assert.rejects(verifyPrivatePort('test-codespace', async () => ({ stdout: 'invalid' })));
   await assert.rejects(verifyPrivatePort('test-codespace', async () => { throw new Error('unavailable'); }));
 });
+
+test('requires the selected alternate port itself to be private', async () => {
+  const check = value => async () => ({ stdout: JSON.stringify(value) });
+  await verifyPrivatePort('test-codespace', check([{ sourcePort: 4175, visibility: 'private' }]), 4175);
+  await assert.rejects(verifyPrivatePort('test-codespace', check([
+    { sourcePort: 4173, visibility: 'private' }, { sourcePort: 4175, visibility: 'public' },
+  ]), 4175));
+});

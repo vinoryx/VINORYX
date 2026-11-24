@@ -18,6 +18,11 @@ visibility can take time to propagate. Confirm the port remains private.
 The preview may disappear when the Codespace stops. Local browser storage in
 this preview is not a backup.
 
+To leave another preview on port 4173 untouched, set
+`VINORYX_PREVIEW_PORT=4175` when starting `npm run dev:private`. The selected
+port is checked for private visibility on every request; an invalid port is
+rejected. The Codespaces gate is not member authentication.
+
 The VS Code task **VINORYX historical offline preview** and
 `node scripts/recovery-preview.cjs` remain available for local offline
 testing; they do not enable the Codespaces visibility check. Do not expose
