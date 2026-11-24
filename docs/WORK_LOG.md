@@ -2,7 +2,7 @@
 
 ## 2026-11-23 | Native v50 private baseline
 
-- Branch `recovery/native-site-v50`, tested code commit `39c93a2dc7dffa250d8b9c9c2be5d41e43a22dab`, draft PR #19. The branch was fast-forwarded to `a3639e9f9b5189f8af1914c893476ab8c339355f`, which changes only the handoff documentation. The earlier checkout and its staged and unstaged work were preserved.
+- Branch `recovery/native-site-v50`, draft PR #19. Initial baseline `39c93a2dc7dffa250d8b9c9c2be5d41e43a22dab` was fast-forwarded to documentation commit `a3639e9f9b5189f8af1914c893476ab8c339355f`; the concurrent loopback-auth change `ea4d5f4a7194dc1c9c93da99436897ccbbd3ee0e` was incorporated without rewriting history. The earlier checkout and its staged and unstaged work were preserved.
 - `npm run install:ci` and `npm run build` passed in the separate worktree. A private Codespaces preview runs on port 4174. An isolated local D1 database was initialized with the existing migrations and the documented loopback mock identity; no production data or accounts were changed.
 - The original mountain WebP returned HTTP 200 and decoded in Chromium at 1672 by 941 pixels. Rendering in the actual customer window is **blocked**, not verified.
 - The native Manager program is encrypted in `protected/program-r5109.sealed` and requires the owner-managed `PROGRAM_R5109_KEY`. The key is not configured in this Codespace. After supported local mock sign-in, `/app` returns HTTP 503, "Program temporarily unavailable". The supplied mock authentication only accepts loopback hosts; the forwarded Codespaces URL also needs an approved private authentication path. No access control was bypassed.
