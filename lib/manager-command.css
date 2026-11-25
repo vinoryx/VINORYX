@@ -1520,3 +1520,62 @@ html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #v59
     border-color:transparent!important;
   }
 }
+
+/* Readable quote controls at the narrower workstation width, without scaling the page. */
+@media (min-width:980px) {
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) {
+    min-height:48px!important;
+    padding-block:5px!important;
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) .vx-product-name {
+    font-size:14px!important;
+    line-height:1.3!important;
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) :is(input:not([type=checkbox],[type=radio]),select,.vx-product-details-button) {
+    min-height:38px!important;
+    height:38px!important;
+    font-size:14px!important;
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-product-lane.vx-precision-cockpit #v38ManagerProducts .p-row:not(.vx-product-expanded) input[type=checkbox] {
+    width:18px!important;
+    height:18px!important;
+    accent-color:var(--cockpit-accent);
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit #v46ModeButtons button {
+    min-height:34px!important;
+    font-size:12px!important;
+  }
+  html body.vx-private.vx-precision-cockpit .vx-command-package-grid > div > span {
+    font-size:11px!important;
+    letter-spacing:.06em;
+  }
+  html body.vx-private.vx-precision-cockpit .vx-command-package-grid > div > strong {
+    font-size:clamp(22px,1.65vw,28px)!important;
+  }
+  html body.vx-private.vx-precision-cockpit .vx-command-package-grid > .vx-cockpit-spp > strong {
+    font-size:clamp(15px,1.15vw,19px)!important;
+  }
+  html body.vx-private.vx-precision-cockpit .vx-selling-shelf > div {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));
+    gap:6px;
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-precision-cockpit .vx-selling-shelf button {
+    min-height:36px!important;
+    font-size:12px!important;
+    padding-inline:10px;
+    white-space:normal;
+    line-height:1.2;
+  }
+  html body.vx-private.vx-deal-desk.vx-manager-organized.vx-manager-command.vx-precision-cockpit #vxContextSelector button[aria-pressed=true] {
+    color:var(--cockpit-accent)!important;
+    background:var(--cockpit-selected)!important;
+    border-color:var(--cockpit-accent)!important;
+    box-shadow:inset 0 -2px var(--cockpit-accent)!important;
+  }
+}
+@container protection-workspace (min-width:780px) {
+  html body.vx-private.vx-precision-cockpit .vx-selling-shelf > div {
+    grid-template-columns:repeat(7,minmax(0,1fr));
+  }
+}
