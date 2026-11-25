@@ -190,16 +190,17 @@ test('organizing Manager retains every native control node, handler, draft and l
   }
 });
 
-test('the main header keeps deal actions, store identity and picture color while secondary commands stay in More', () => {
+test('Manager layout preserves native command ownership, store identity and picture color', () => {
   for (const preferences of [false,true]) {
-    const f = fixture({preferences}), menu = f.doc.getElementById('vxManagerMore'), items = menu.querySelector('.vx-more-items');
+    const f = fixture({preferences}), menu = f.doc.getElementById('vxManagerMore');
     const bar = f.header.querySelector('.bar'), capture = f.doc.getElementById('vxManagerCapture');
     for (const id of ['vxNewDeal','vxPasteScreenshot','vxChooseScreenshot']) assert.equal(f.doc.getElementById(id).parentElement,capture);
     for (const id of ['v38ShowSlides','v38ShowMenu','vxManagerMore']) assert.equal(f.doc.getElementById(id).parentElement,bar);
-    for (const id of ['vxUndoImport','vxFitCustomerWindow']) assert.equal(f.doc.getElementById(id).parentElement,items);
+    assert.equal(f.doc.getElementById('vxUndoImport').parentElement,capture);
+    assert.equal(f.doc.getElementById('vxFitCustomerWindow').parentElement,bar);
     const meeting = f.doc.getElementById('vxMeetingSetting'), mode = f.doc.getElementById('vxCameraMode');
-    assert.equal(meeting.closest('#vxManagerMore'),menu);
-    if (preferences) assert.equal(f.doc.getElementById('vxManagerPreferences').parentElement,items);
+    assert.equal(meeting.parentElement,preferences ? f.doc.getElementById('vxManagerPreferences') : f.doc.getElementById('vxManagerTopline'));
+    if (preferences) assert.equal(f.doc.getElementById('vxManagerPreferences').parentElement.id,'vxManagerTopline');
     const picture = f.doc.getElementById('vxVehiclePhotoQuick'), color = picture.querySelector('select');
     assert.equal(picture.parentElement,f.header); assert.equal(picture.previousElementSibling,bar);
     assert.equal(picture.firstElementChild.textContent,'Photo selection');
@@ -216,12 +217,12 @@ test('the main header keeps deal actions, store identity and picture color while
   }
 });
 
-test('a focused secondary control remains reachable when a native redraw returns it to the main header', () => {
+test('Manager layout leaves focused secondary controls in place for the command bar owner', () => {
   const f=fixture(),menu=f.doc.getElementById('vxManagerMore'),undo=f.doc.getElementById('vxUndoImport');
   f.doc.getElementById('vxManagerCapture').append(undo); menu.open=false; undo.focus();
   f.api.mount();
-  assert.equal(undo.parentElement,menu.querySelector('.vx-more-items'));
-  assert.equal(menu.open,true); assert.equal(f.doc.activeElement,undo);
+  assert.equal(undo.parentElement,f.doc.getElementById('vxManagerCapture'));
+  assert.equal(menu.open,false); assert.equal(f.doc.activeElement,undo);
   const before=f.calls.native.length; undo.click(); assert.equal(f.calls.native[before],undo);
 });
 
@@ -233,14 +234,14 @@ test('secondary controls remain available if the native More menu is absent', ()
   for (const node of controls) assert.equal(node.parentElement,f.header);
 });
 
-test('the hosted theme wrapper does not pull preferences back out of More after the layout runs', () => {
+test('the hosted theme wrapper leaves header command relocation to the command bar owner', () => {
   const f=fixture(),menu=f.doc.getElementById('vxManagerMore');
   runInContext(readFileSync(new URL('../lib/workspace-theme.js',import.meta.url),'utf8'),f.context);
   const preferences=f.doc.getElementById('vxManagerPreferences'),mode=f.doc.getElementById('vxCameraMode');
   mode.value='pair';menu.open=false;
   for(let i=0;i<4;i++)f.context.v38RenderManager();
-  assert.equal(preferences.parentElement,menu.querySelector('.vx-more-items'));
-  assert.equal(mode.parentElement.parentElement,preferences);
+  assert.equal(preferences.parentElement.id,'vxManagerTopline');
+  assert.equal(mode.parentElement.id,'vxMeetingSetting');
   assert.equal(mode.value,'pair');assert.equal(menu.open,false);
   assert.equal(f.doc.querySelectorAll('#vxManagerPreferences').length,1);
   assert.equal(f.doc.getElementById('vxVehiclePhotoQuick').parentElement,f.header);

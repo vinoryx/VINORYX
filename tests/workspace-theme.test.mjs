@@ -33,12 +33,12 @@ test('Light/Dark in the top controller bar persists the deliberate choice withou
 test('saved Light mode is restored and redundant or unsupported theme requests cannot create events or resets',()=>{
   const f=fixture('light');assert.equal(f.api.get(),'light');assert.equal(f.manager.body.dataset.vxTheme,'light');f.api.set('light');assert.equal(f.events.length,0);f.api.set('invalid');assert.equal(f.api.get(),'light');f.api.set('dark');assert.equal(f.events.length,2);assert.equal(f.api.get(),'dark');
 });
-test('More retains meeting settings beside the visible appearance control without replacing controls or losing the selected meeting mode',()=>{
+test('appearance setup preserves meeting controls for the command bar owner',()=>{
   const f=fixture(),preferences=f.manager.getElementById('vxManagerPreferences'),meeting=f.manager.getElementById('vxMeetingSetting'),mode=f.manager.getElementById('vxCameraMode'),group=f.manager.getElementById('vxWorkspaceThemeSwitch');
   const menu=f.manager.getElementById('vxManagerMore');
-  assert.equal(preferences.parentElement,menu.querySelector('.vx-more-items'));
+  assert.equal(preferences.parentElement,f.manager.getElementById('vxManagerTopline'));
   assert.equal(menu.open,false);
-  assert.equal(meeting.parentElement,preferences);
+  assert.equal(meeting.parentElement,f.manager.getElementById('vxManagerTopline'));
   assert.equal(group.parentElement,f.manager.getElementById('vxManagerTopline'));
   assert.equal(group.querySelector('[data-vx-theme-choice=dark]').tabIndex,0);
   mode.value='pair';let changes=0;mode.addEventListener('change',()=>changes++);
@@ -51,15 +51,15 @@ test('More retains meeting settings beside the visible appearance control withou
   assert.equal(menu.open,false,'Routine renders keep the menu closed');
 });
 
-test('preferences move into a late More menu while preserving the focused meeting selector and its handlers',()=>{
+test('late launcher creation does not relocate or steal focus from meeting controls',()=>{
   const f=fixture('light',{more:false}),preferences=f.manager.getElementById('vxManagerPreferences');
   const mode=f.manager.getElementById('vxCameraMode'),group=f.manager.getElementById('vxWorkspaceThemeSwitch');
   assert.equal(preferences.parentElement.id,'vxManagerTopline');
   mode.value='pair';mode.focus();let changes=0;mode.addEventListener('change',()=>changes++);
   const menu=f.manager.createElement('details');menu.id='vxManagerMore';menu.innerHTML='<summary>More</summary><div class="vx-more-items"></div>';f.manager.querySelector('header').append(menu);
   f.api.mount();
-  assert.equal(preferences.parentElement,menu.querySelector('.vx-more-items'));
-  assert.equal(menu.open,true);assert.equal(f.manager.activeElement,mode);assert.equal(mode.value,'pair');
+  assert.equal(preferences.parentElement,f.manager.getElementById('vxManagerTopline'));
+  assert.equal(menu.open,false);assert.equal(f.manager.activeElement,mode);assert.equal(mode.value,'pair');
   mode.dispatchEvent(new Event('change'));assert.equal(changes,1);
   assert.equal(f.manager.getElementById('vxWorkspaceThemeSwitch'),group);
   for(let i=0;i<3;i++)f.context.v38RenderManager();
