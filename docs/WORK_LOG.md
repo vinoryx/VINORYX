@@ -4,7 +4,9 @@
 
 The production Vercel project `vinoryx` served GitHub commit `398a6f75e2d399040a2b54fa7d943bb2d31ad833`. Its root, app, candidate, concept and presentation paths returned 404 during the pre-change check. The working Manager is hosted separately on the owner-managed VINORYX Site.
 
-The release candidate restricts Vercel output to `platform-entry/public` and directs existing app and owner links to the canonical protected Site. Registration points to the company storefront. Requests with bodies and unknown resource paths terminate locally. The redirect destinations are fixed, suppress the HTTP referrer and clear inherited fragments. Local route validation uses `node --test tests/platform-entry.test.cjs`.
+The release candidate restricts Vercel output to `platform-entry/public` and directs existing app and owner links to the canonical protected Site. Registration points to the company storefront. Requests with bodies and unknown resource paths terminate locally. The entry documents navigate to fixed destinations with an accessible fallback link. Both the response and document suppress the HTTP referrer. The destinations discard inbound query strings and fragments. Local route validation uses `node --test tests/platform-entry.test.cjs`.
+
+A live synthetic check found that Vercel appended the original query string to a configured Location header. The follow-up replaces those edge redirects with static navigation documents. They contain no scripts or deal data.
 
 The prior Vercel production deployment is `dpl_Es6p5mrTk4hijxhAp6Z11EB6odTN`. A rollback to that deployment would restore the prior 404 behavior. The separately hosted Manager and its data are outside this deployment.
 
