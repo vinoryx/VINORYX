@@ -1,0 +1,59 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "platform-entry/public",
+  "routes": [
+    {
+      "src": "^/.*$",
+      "headers": {
+        "Cache-Control": "private, no-store",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+        "X-Robots-Tag": "noindex, nofollow"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/(?:app(?:/index\\.html)?|candidate(?:/index\\.html)?|presentation|manager|login|signin|index\\.html)?/?$",
+      "methods": ["GET", "HEAD"],
+      "status": 302,
+      "headers": { "Location": "https://vinoryx.super-ibex-0147.chatgpt.site/app#" }
+    },
+    {
+      "src": "^/(?:admin|owner)/?$",
+      "methods": ["GET", "HEAD"],
+      "status": 302,
+      "headers": { "Location": "https://vinoryx.super-ibex-0147.chatgpt.site/admin#" }
+    },
+    {
+      "src": "^/admin/status/?$",
+      "methods": ["GET", "HEAD"],
+      "status": 302,
+      "headers": { "Location": "https://vinoryx.super-ibex-0147.chatgpt.site/admin/status#" }
+    },
+    {
+      "src": "^/(?:concept(?:/index\\.html)?|showcase)/?$",
+      "methods": ["GET", "HEAD"],
+      "status": 302,
+      "headers": { "Location": "https://vinoryx.com/#" }
+    },
+    {
+      "src": "^/(?:register|request-access)/?$",
+      "methods": ["GET", "HEAD"],
+      "status": 302,
+      "headers": { "Location": "https://vinoryx.com/register#" }
+    },
+    {
+      "src": "^/.*$",
+      "methods": ["GET", "HEAD"],
+      "status": 404
+    },
+    {
+      "src": "^/.*$",
+      "status": 405,
+      "headers": { "Allow": "GET, HEAD" }
+    }
+  ]
+}
