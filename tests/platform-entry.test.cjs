@@ -16,7 +16,7 @@ function route(input, method) {
     if (!new RegExp(rule.src).test(url.pathname)) continue;
     if (rule.methods && !rule.methods.includes(method)) continue;
     Object.assign(headers, rule.headers);
-    if (!rule.continue) return { status: rule.status, headers };
+    if (!rule.continue) return { status: rule.status || 200, dest: rule.dest, headers };
   }
   throw new Error('No terminal rule for ' + url.pathname);
 }
@@ -36,8 +36,12 @@ test('public entry paths resolve to fixed canonical destinations', () => {
   for (const method of ['GET', 'HEAD']) {
     for (const [entry, target] of cases) {
       const response = route(entry + '?example=fictional#test', method);
-      assert.equal(response.status, 302, entry);
-      assert.equal(response.headers.Location, target, entry);
+      assert.equal(response.status, 200, entry);
+      assert.equal(response.headers.Location, undefined, entry);
+      const document = fs.readFileSync(path.join(projectRoot, config.outputDirectory, response.dest), 'utf8');
+      assert.ok(document.includes(`<meta http-equiv="refresh" content="0; url=${target}">`), entry);
+      assert.ok(document.includes(`rel="noreferrer" href="${target}"`), entry);
+      assert.ok(!document.includes('<script'), entry);
       assert.equal(response.headers['Referrer-Policy'], 'no-referrer');
       assert.equal(response.headers['Cache-Control'], 'private, no-store');
     }
@@ -65,7 +69,8 @@ test('writes and request bodies are never forwarded', () => {
 
 test('only non-application static content is eligible for deployment', () => {
   const published = fs.readdirSync(path.join(projectRoot, config.outputDirectory));
-  assert.deepEqual(published, ['robots.txt']);
+  const handoffs = config.routes.filter(rule => rule.dest).map(rule => rule.dest.slice(1));
+  assert.deepEqual(published.sort(), [...handoffs, 'robots.txt'].sort());
   assert.equal(config.framework, null);
   assert.equal(config.buildCommand, '');
   assert.equal(config.installCommand, '');
