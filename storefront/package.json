@@ -1,0 +1,8 @@
+{
+  "name": "vinoryx-storefront",
+  "version": "0.0.0",
+  "private": true,
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
