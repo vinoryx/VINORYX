@@ -98,3 +98,54 @@ footer small { color: var(--muted); }
  header .bar nav .button{display:none;} .hero-grid{padding-block-start:1.6rem;} .hero h1{font-size:2.48rem;}.sample{font-size:.69rem;}.enlarge{font-size:.75rem;}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+
+.founder {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.founder-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .78fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+  padding-block: clamp(2.8rem, 5vw, 5rem);
+}
+.founder-copy h2 { margin-block: .55rem 1rem; }
+.founder-copy > p:not(.eyebrow) { max-width: 39rem; color: var(--muted); }
+.founder-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.4rem;
+  margin-top: 1rem;
+  color: var(--blue);
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+.founder-card {
+  display: block;
+  width: min(100%, 23rem);
+  justify-self: end;
+  text-decoration: none;
+}
+.founder-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #596671;
+  border-radius: .45rem;
+}
+.founder-card span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .1rem .75rem;
+  padding-top: .5rem;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.founder-card small { color: var(--muted); font-size: .82rem; }
+@media (max-width: 46rem) {
+  .founder-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .founder-card { justify-self: start; }
+}
