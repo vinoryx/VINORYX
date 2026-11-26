@@ -1,5 +1,13 @@
 # VINORYX continuous work log
 
+## November 25, 2026 | App-domain entry routing
+
+The production Vercel project `vinoryx` served GitHub commit `398a6f75e2d399040a2b54fa7d943bb2d31ad833`. Its root, app, candidate, concept and presentation paths returned 404 during the pre-change check. The working Manager is hosted separately on the owner-managed VINORYX Site.
+
+The release candidate restricts Vercel output to `platform-entry/public` and directs existing app and owner links to the canonical protected Site. Registration points to the company storefront. Requests with bodies and unknown resource paths terminate locally. The redirect destinations are fixed, suppress the HTTP referrer and clear inherited fragments. Local route validation uses `node --test tests/platform-entry.test.cjs`.
+
+The prior Vercel production deployment is `dpl_Es6p5mrTk4hijxhAp6Z11EB6odTN`. A rollback to that deployment would restore the prior 404 behavior. The separately hosted Manager and its data are outside this deployment.
+
 ## 2026-11-23 | Verification and ownership-footer removal
 - Branch `feature/historical-presentation-review`; commit `965604553e54bb4026dad9b7036597a8e07092a0`.
 - Proposal-only customer presentation mode now removes “Then we’ll review the coverage and options available to you.” from the verification slide and removes the “Group 1 • ownership protection” customer footer. Default historical presentation behavior remains unchanged. Slide order and reveal controls are not modified.
