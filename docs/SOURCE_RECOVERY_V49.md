@@ -25,7 +25,11 @@ Use the existing Sites project identified by `source.project_id` in the manifest
 python3 scripts/restore_native.py --credential-stdin
 ```
 
-The script uses Git, GnuPG and Python 3. The result is under the ignored `private_local/native-recovery/` directory. Once restored, source `env.sh` in that directory before running the private application's native tests. Work on a separate branch or worktree when editing an archived revision.
+The script uses Git, GnuPG and Python 3. The result is under the ignored `private_local/native-recovery/` directory. The original Owner Manager file is `private_local/native-recovery/fixtures/VINORYX_V49_Owner_Manager.html`. The standalone file is `private_local/native-recovery/fixtures/VINORYX_R5.10.9_2026-11-18.html`. The `v49/`, `v150/` and `candidate/` folders under the same recovery directory are complete Git checkouts. Once restored, source `env.sh` in that directory before running the private application's native tests. Work on a separate branch or worktree when editing an archived revision.
+
+## Review files in the restored draft
+
+Open `candidate/docs/review/README.md` in the restored checkout for the draft review, the photo coverage ledger, the first-frame evidence and the Manager measurements. The owner preview launcher in that folder uses the restored application and a disposable local account. Its setup instructions are inside the ZIP.
 
 ## Offline recovery
 

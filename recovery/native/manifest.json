@@ -55,7 +55,7 @@
   "revisions": {
     "v49": "0c60c24d0c31c2ddde57b4d601d0e02639496a2a",
     "v150": "c909efc221a6297e3aeb16fb9e1702eb84060a19",
-    "candidate": "4685d6d27f832a58689eb82698f586be0663d7ef",
+    "candidate": "02f72fb80af4b326af7ffc2b57fd72ad4d0a9606",
     "fixtures": "7304867e3bba01503e945aca2f3dbfb4e55a1038"
   },
   "source": {
@@ -75,5 +75,10 @@
       "variable": "VINORYX_V49_OWNER_FIXTURE",
       "sha256": "0a8fbc333d20bb1aadb265c2c90ff3deadb5e844f1ddd0890e521719122254d6"
     }
-  ]
+  ],
+  "candidate_update": {
+    "file": "VINORYX-candidate-update.gpg",
+    "base": "4685d6d27f832a58689eb82698f586be0663d7ef",
+    "sha256": "d731704e00f6ec9168715e310bc5edac5d820f340d552d9c4a42beddd4c7e81a"
+  }
 }
