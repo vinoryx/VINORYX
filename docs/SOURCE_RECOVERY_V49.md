@@ -13,6 +13,10 @@ The candidate SHA and the digest of each archive part are in the [manifest](../r
 
 The manifest can carry an additional encrypted Git pack in `candidate_update`. Its `file` and `sha256` identify the ciphertext, and `base` identifies the original candidate in the multipart archive. Both restore modes use the same private passphrase for this pack. The restore command checks the base, imports the pack, verifies that the target descends from the base, and checks out `revisions.candidate`. Running `python3 scripts/restore_native.py --verify-archive` checks the encrypted files and their digests without a credential.
 
+## Restore drill on December 3, 2026
+
+Two fresh clones of GitHub main restored the same original files. One used the connected VINORYX Sites credential and one used the offline recovery key. Both verified the two HTML digests and the V49 and V150 Git revisions listed above. The recovered V49 source passed all 655 native tests. V150 passed all 1,054. Both runs used the original fixtures and recorded zero skips.
+
 ## Restore in Codex
 
 Use the existing Sites project identified by `source.project_id` in the manifest. Request an ordinary Sites source credential for that project, leaving automatic publication off. Start the following command in the GitHub checkout. Pass the returned credential object to its hidden prompt or standard input. Keep it in memory. The restore script uses scoped Git authentication to read the recovery passphrase from the manifest's private Git commit.
