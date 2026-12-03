@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "archive_format": "OpenPGP AES-256, tar containing a shallow bare Git repository",
+  "archive_sha256": "5c8f022635475782d0a3fe636c2fc2ece2d9b6bb4f31c75a67d593e6be212ddd",
+  "parts": [
+    {
+      "file": "VINORYX-native.gpg.part01",
+      "sha256": "839021344d020d6607e13680effab9b8433425936411f89c3f1d87a3117adfdb"
+    },
+    {
+      "file": "VINORYX-native.gpg.part02",
+      "sha256": "3d75af1247b65e865045a183dbf5a786d9913cab61951a58c6ebdcdd1df6c415"
+    },
+    {
+      "file": "VINORYX-native.gpg.part03",
+      "sha256": "788a9424264bb1e5c3c85c86e23de482b9da14b92ff635f4f9b836ebfca3d0a6"
+    },
+    {
+      "file": "VINORYX-native.gpg.part04",
+      "sha256": "be974dc46b24be279cdb13eb9764010e604d8cb684008984c38777dddef64752"
+    },
+    {
+      "file": "VINORYX-native.gpg.part05",
+      "sha256": "60225f6bd3cf07ce8c0a5dfb2002e3aa50e8ee301519517a9f3df307e1c16f76"
+    },
+    {
+      "file": "VINORYX-native.gpg.part06",
+      "sha256": "ab3511d96b47e4ed8124d0119ba210d2d447281bcb00125ea5230539b9d2edde"
+    },
+    {
+      "file": "VINORYX-native.gpg.part07",
+      "sha256": "0234030aec5718b8e0dc8eb189bcbf0c45b51ea2d42b481df91b9dfb393a874c"
+    },
+    {
+      "file": "VINORYX-native.gpg.part08",
+      "sha256": "83cef2460c6b2baed019d7c48f26bdcacefbf7cf6fe6c1afa4d14c55f58bc0e0"
+    },
+    {
+      "file": "VINORYX-native.gpg.part09",
+      "sha256": "2ab1cbc534a1b6f409662dd88ec1da4f8b12856da2aecffea102a8f896ca6a72"
+    },
+    {
+      "file": "VINORYX-native.gpg.part10",
+      "sha256": "ace914ad327ded7adad1232cbd5452de7028a745fdc69117898a8a9533ecebf6"
+    },
+    {
+      "file": "VINORYX-native.gpg.part11",
+      "sha256": "d14519872258205573ab3a9df1a456a93f6e71789b33d1ca067db323446a84ce"
+    },
+    {
+      "file": "VINORYX-native.gpg.part12",
+      "sha256": "d7749d75a9192534b5e8418e428028b6aa5745a0805d2cc5fbc71b03b50f2c4e"
+    }
+  ],
+  "revisions": {
+    "v49": "0c60c24d0c31c2ddde57b4d601d0e02639496a2a",
+    "v150": "c909efc221a6297e3aeb16fb9e1702eb84060a19",
+    "candidate": "4685d6d27f832a58689eb82698f586be0663d7ef",
+    "fixtures": "7304867e3bba01503e945aca2f3dbfb4e55a1038"
+  },
+  "source": {
+    "project_id": "appgprj_6afdcaf83c888191ae2e05b1a98657ae",
+    "remote_url": "https://git.chatgpt-team.site/e02d7630-74a8-411b-870a-60060aec354b/appgprj_6afdcaf83c888191ae2e05b1a98657ae.git",
+    "key_commit": "1d40eeb8bc2b732a2ccd2b144aa5bdb2c8b58789",
+    "key_path": "fixtures-recovery.key"
+  },
+  "fixtures": [
+    {
+      "name": "VINORYX_R5.10.9_2026-11-18.html",
+      "variable": "VINORYX_CURRENT_BUILD",
+      "sha256": "dfba243e59ae16cc9a184757f5c54e5be96d18e732627365f1be30741d5c7704"
+    },
+    {
+      "name": "VINORYX_V49_Owner_Manager.html",
+      "variable": "VINORYX_V49_OWNER_FIXTURE",
+      "sha256": "0a8fbc333d20bb1aadb265c2c90ff3deadb5e844f1ddd0890e521719122254d6"
+    }
+  ]
+}

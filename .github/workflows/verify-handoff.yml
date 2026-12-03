@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verify handoff files are present
         run: python3 scripts/check_structure.py
+      - name: Verify encrypted native recovery archive
+        run: python3 scripts/restore_native.py --verify-archive
       - name: Test preflight behavior
         run: python3 -m unittest discover -s tests
       - name: Check source files for known credential patterns (redacted output)

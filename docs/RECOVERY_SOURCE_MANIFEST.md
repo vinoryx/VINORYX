@@ -1,5 +1,7 @@
 # VINORYX | Actual recovered source and provenance
 
+The November inventory below is historical. The current verified V49 source and Owner Manager fixture are in the [native recovery archive](SOURCE_RECOVERY_V49.md).
+
 | Artifact | Evidence | Status |
 | --- | --- | --- |
 | `VINORYX_R5.10.30-rc.7_connected.html` | Original owner-supplied ZIP; SHA-256 in package manifest; ~7.04 MB | **Actual HTML bytes recovered**, but incomplete externally linked assets; not proved v49 |

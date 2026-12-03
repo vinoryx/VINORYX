@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 required=[
+    'recovery/native/manifest.json', 'scripts/restore_native.py',
     'AGENTS.md', '.gitattributes', '.gitignore', '.github/copilot-instructions.md',
     *[f'.github/agents/vinoryx-{name}.agent.md' for name in ('design','engineer','qa','recovery')],
     *[f'.github/instructions/{name}.instructions.md' for name in ('finance','ocr','queue')],
@@ -22,4 +23,4 @@ required=[
 missing=[p for p in required if not (ROOT/p).is_file()]
 for p in required: print(('MISSING' if p in missing else 'OK     '),p)
 if missing: sys.exit(1)
-print('PASS: handoff structure valid. Application source and Site v49 NOT asserted.')
+print('PASS: handoff structure and native recovery entry points are present.')

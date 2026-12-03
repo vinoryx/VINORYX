@@ -8,15 +8,11 @@ The intended workflow is: **receive deal → import Darwin screenshot → verify
 deal → personalize a Zoom presentation → explain products → compare protection
 packages → confirm selections → complete signing handoff**.
 
-## Development status
+## Native source and test fixtures
 
-The tracked main branch contains development instructions and handoff tools,
-**not the verified native application source**. An older HTML export is held
-locally as a private recovery reference, not as v49. The requested source is ChatGPT
-Site v49, recorded commit `0c60c24d0c31c2ddde57b4d601d0e02639496a2a`.
-Its recovery and verification are pending; older exports are not substitutes.
-See [source recovery](docs/SOURCE_RECOVERY_V49.md) and the
-[work log](docs/WORK_LOG.md) for evidence and progress.
+The encrypted recovery archive in this repository contains the committed V150 application, the exact V49 source tree, the review candidate and both private native HTML test fixtures. The manifest records each Git revision and both fixture hashes. Open the restore instructions when starting a new Codex session. [Native recovery](docs/SOURCE_RECOVERY_V49.md) · [Archive manifest](recovery/native/manifest.json)
+
+The public web entry continues to route visitors to the protected VINORYX platform. The restored application and its regression tests run in a private working directory.
 
 ## Engineering priorities
 

@@ -1,28 +1,32 @@
-# Exact Site v49 recovery target
+# Restore the VINORYX application and its QA fixtures
 
-## Confirmed from saved owner-development handoff, NOT a verified extracted source tree
-| Item | Recorded identifier | Proof limitation |
-|---|---|---|
-| Requested private candidate | **ChatGPT Site v49** | Source commit only recorded, not fetched |
-| Candidate commit | `0c60c24d0c31c2ddde57b4d601d0e02639496a2a` | Unverified against Git object database |
-| Shared Site v48 | `63a2dad884d00bd0ca07aea0c12a11f7211864e4` | Historical handoff record |
-| v49 test suite | 655 passed, 0 failed, 0 skipped (reported) | Must reproduce on recovered exact build |
-| v49 known unresolved issue | 14,866,915-byte 3440x1440 PNG 10th sequential import stalled | Must reproduce |
-| R5.10.30-rc.7 | Older/different HTML export, 7,039,556 bytes, preserved locally in ignored recovery directory | **Not verified as v49 source**; references `/iphone-app.js`, `/manager-review.js` not in ZIP |
-| Site v42 | Historical review/export artifact | Not v49 |
+The GitHub repository contains an encrypted snapshot under `recovery/native/`. It includes the native application's source, assets, lockfile, test suite, database migrations and Git objects for the archived commits. It also includes the exact Owner Manager and standalone HTML that the tests open. Saved deals, runtime credentials and production database contents belong to their existing storage systems.
 
-## Recovery procedure
-1. In the existing owner's ChatGPT Work → Sites project, select the **existing VINORYX Site**. Use the supported Site editor/source history or authorized export with owner session. Do **not** try to bypass a 401 or computer-use restriction.
-2. Locate version **49** and exact commit `0c60c24d0c31c2ddde57b4d601d0e02639496a2a`. Export the complete project (not just HTML) and build/dependency information to the Windows local workspace. If Site source export is usage-blocked, preserve this request for owner/support; do not guess or replace it.
-3. Preserve the downloaded archive intact in **local private quarantine**, outside Git. Generate SHA-256 and content inventory. Check for real secrets/PII locally with `scripts/preflight.py --path /path/to/private-source` (do not paste findings values into chat).
-4. Reconcile tree, package/dependencies, generated vs source files, missing `/iphone-app.js` and `/manager-review.js`, server/backend handlers, database schema, authentication/hosting dependencies and assets. A source ZIP alone does not automatically contain production data.
-5. Import only reviewed source into an `import/site-v49-verified` branch. Keep exact-original archive outside Git; add a clean initial source checkpoint after checks. Do not change production.
-6. If export cannot be completed, mark **SOURCE NOT RECOVERED**. Work independently on safe tools/docs; avoid claiming v49 was reconstructed from old copies.
+| Material | Verified identity |
+| --- | --- |
+| V49 application | Git commit `0c60c24d0c31c2ddde57b4d601d0e02639496a2a`, tree `10083c89f627b9f4d5ea39d44361dd8109d56ad3` |
+| V150 application | Git commit `c909efc221a6297e3aeb16fb9e1702eb84060a19`, tree `4d67cd432ef001a7f15dc11f81cc566bfd9d5d74` |
+| V49 Owner Manager HTML | SHA-256 `0a8fbc333d20bb1aadb265c2c90ff3deadb5e844f1ddd0890e521719122254d6` |
+| R5.10.9 standalone HTML | SHA-256 `dfba243e59ae16cc9a184757f5c54e5be96d18e732627365f1be30741d5c7704` |
 
-## Links from the owner's historical development handoff (may require sign-in)
-- Existing site: `https://vinoryx.super-ibex-0147.chatgpt.site/app`
-- Owner preview: `https://vinoryx-owner-preview.super-ibex-0147.chatgpt.site/app`
-- v49 OCR evidence: `https://vinoryx-owner-preview.super-ibex-0147.chatgpt.site/ocr-proof.html`
-- ChatGPT Space Current Build: `https://chatgpt.com/space/page_d3984beeb44081919a30c963c7fd115b`
+The candidate SHA and the digest of each archive part are in the [manifest](../recovery/native/manifest.json). The source snapshot includes complete trees at the named revisions and stops its Git history at the archived baselines. Native Sites is the upstream source for later releases.
 
-401 for unauthenticated requests is an access restriction, not evidence the source was deleted or that another hosting service contains it.
+## Restore in Codex
+
+Use the existing Sites project identified by `source.project_id` in the manifest. Request an ordinary Sites source credential for that project, leaving automatic publication off. Start the following command in the GitHub checkout. Pass the returned credential object to its hidden prompt or standard input. Keep it in memory. The restore script uses scoped Git authentication to read the recovery passphrase from the manifest's private Git commit.
+
+```sh
+python3 scripts/restore_native.py --credential-stdin
+```
+
+The script uses Git, GnuPG and Python 3. The result is under the ignored `private_local/native-recovery/` directory. Once restored, source `env.sh` in that directory before running the private application's native tests. Work on a separate branch or worktree when editing an archived revision.
+
+## Offline recovery
+
+An owner with an independent copy of the private recovery passphrase can restore from a GitHub clone without reaching Sites.
+
+```sh
+python3 scripts/restore_native.py --key-file /private/path/fixtures-recovery.key
+```
+
+The authorized private Git source also retains the two original HTML files on `qa/native-fixtures-v1` at commit `7304867e3bba01503e945aca2f3dbfb4e55a1038`. The frozen V49 HTML came from the Owner Preview repository at commit `f40514c2779148b31a2a310a3833ae496509b873`, under `runtime/private/controller.html`. The active Site and the GitHub web entry have separate deployment lifecycles.

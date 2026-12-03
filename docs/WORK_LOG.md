@@ -1,5 +1,10 @@
 # VINORYX continuous work log
 
+## December 3, 2026 | Private source and native test recovery
+
+The account's Owner Preview repository contains the frozen V49 Manager in commit `f40514c2779148b31a2a310a3833ae496509b873` at `runtime/private/controller.html`. Its 7,038,952 bytes match the release suite's SHA-256. The owner's original R5.10.9 HTML also matches its required SHA-256. The [native restore instructions](SOURCE_RECOVERY_V49.md) and [immutable snapshot manifest](../recovery/native/manifest.json) identify the exact source and both fixtures available to future sessions.
+
+
 ## November 25, 2026 | App-domain entry routing
 
 The production Vercel project `vinoryx` served GitHub commit `398a6f75e2d399040a2b54fa7d943bb2d31ad833`. Its root, app, candidate, concept and presentation paths returned 404 during the pre-change check. The working Manager is hosted separately on the owner-managed VINORYX Site.
