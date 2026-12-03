@@ -1,5 +1,7 @@
 # Engineering roadmap (not statements of completion)
 
+> This November handoff records the source and checks available at the time. Restore the verified V49 and V150 applications and both native QA fixtures using the [current recovery guide](SOURCE_RECOVERY_V49.md).
+
 1. **Now**: secure owner-controlled GitHub history; project instructions; branch/PR; initial safe files and cost protections.
 2. **Source recovery**: exact Site v49 commit/tree plus dependent files, backend and schema references, and private clean import; avoid copying old R5 over new work.
 3. **Queue Alert**: reproduce stop-after-notification; lifetime and independent PC/phone delivery; crop/high sensitivity; actual long session check.

@@ -1,11 +1,9 @@
-# VINORYX production-safe but fast engineering workflow
+# GitHub engineering workflow
 
-- `main` = owner-reviewed current repository state. **Do not equate main with ChatGPT Site v49** until v49 is actually imported and verified.
-- Use `setup/...`, `import/...`, `fix/queue-...`, `fix/ocr-...`, `ux/...` branches. Small PRs and meaningful commits.
-- Run `python3 scripts/verify_import.py` once after importing this starter, then `python3 scripts/preflight.py --staged` before commits. Automated PR checks are lightweight.
-- `verify_import.py` checks the immutable original manifest; it reports expected differences after intentional edits. Run `python3 -m unittest discover -s tests` to test the preflight tool. The staged scan reads Git's index, not unstaged working-tree edits. Pattern checks cannot establish that files are free of secrets or customer data.
-- Keep source/private archives out of Git until checked. A GitHub private repo is private access, not an encrypted secrets vault.
-- Tests should prove behavior against an exact commit. Generated fixtures cannot prove real hardware/phone/TV behavior.
-- Update WORK_LOG and VERSION_LEDGER when source/verified releases change. No fake version numbers; no manual v49 tag until source is actually recovered.
-- Keep production unchanged unless owner explicitly approves exact candidate/deployment. No force push, no reset of database for code rollback.
-- Use Copilot Pro **custom agents** for recovery/engineering/QA/design, **prompt files** for recurring tasks, **Copilot PR review** selectively for high-risk changes, **Codespaces** for browser builds/terminal where needed and **Issues/PRs** for durable tracking.
+The public GitHub repository tracks the web entry, handoff tools and an encrypted archive of the native app. The existing private VINORYX Sites repository is the upstream for native changes. The archive manifest identifies the exact V49 and V150 source commits, the review candidate and the two HTML fixtures. [Native recovery](SOURCE_RECOVERY_V49.md) · [Archive manifest](../recovery/native/manifest.json)
+
+1. Start from a current GitHub checkout, check local edits, and use the recovery guide to restore the native app when working on it. Confirm the active Sites deployment before selecting a baseline.
+2. Work on a development branch. Review public changes for private data and keep decrypted source, HTML fixtures, credentials and deal data in private storage.
+3. For public handoff changes, run `python3 scripts/check_structure.py`, `python3 -m unittest discover -s tests` and `python3 scripts/preflight.py --repo`. Inspect staged changes and run `python3 scripts/preflight.py --staged` before committing.
+4. For native app changes, load the restored fixture environment and run the appropriate tests in the private checkout. Record the commit, scope, results and any device checks still outstanding.
+5. Update the work log and version ledger when source or release status changes. Prepare a focused PR for public changes. Publish a native release only with owner approval for the exact candidate.

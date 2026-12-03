@@ -1,5 +1,7 @@
 # Owner evidence: historical offline candidate
 
+> This November handoff records the source and checks available at the time. Restore the verified V49 and V150 applications and both native QA fixtures using the [current recovery guide](SOURCE_RECOVERY_V49.md).
+
 Evidence recorded 2026-11-22. **This is not a v49 release or a production
 candidate.** The branch generates a private modified historical variant in
 memory; the original export remains unchanged. Check its commit with `git log -1`.

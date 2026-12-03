@@ -1,5 +1,7 @@
 # Evidence captured as of 2026-11-22
 
+> This November handoff records the source and checks available at the time. Restore the verified V49 and V150 applications and both native QA fixtures using the [current recovery guide](SOURCE_RECOVERY_V49.md).
+
 This is a **handoff of user-provided screenshots and prior Copilot results**, not a fresh authenticated GitHub audit.
 
 - Screenshot: `vinoryx/VINORYX` is **Private**; branch `main`, one README and one initial commit `f95a247` at screenshot time. Do not overwrite that initial commit.

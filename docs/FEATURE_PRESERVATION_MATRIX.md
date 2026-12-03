@@ -1,5 +1,7 @@
 # Feature preservation: observed historical baseline
 
+> This November handoff records the source and checks available at the time. Restore the verified V49 and V150 applications and both native QA fixtures using the [current recovery guide](SOURCE_RECOVERY_V49.md).
+
 2026-11-22. Changes apply only to the generated historical candidate, not the
 original export. Narrow checks do not establish end-to-end correctness or v49
 equivalence.

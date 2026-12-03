@@ -1,5 +1,7 @@
 # VINORYX | GitHub/Copilot transfer checklist
 
+> This November handoff records the source and checks available at the time. Restore the verified V49 and V150 applications and both native QA fixtures using the [current recovery guide](SOURCE_RECOVERY_V49.md).
+
 - Existing GitHub private repo: https://github.com/vinoryx/VINORYX
 - Existing owner Codespace root: `/workspaces/VINORYX` (verify current state).
 - Last user-reported main: `c77b911`; research branch `improve/verification-and-research`: `87c654e`. These may have changed; fetch and inspect.

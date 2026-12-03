@@ -1,5 +1,7 @@
 # Historical R5.10.30-rc.7 offline preview
 
+> This November handoff records the source and checks available at the time. Restore the verified V49 and V150 applications and both native QA fixtures using the [current recovery guide](SOURCE_RECOVERY_V49.md).
+
 This preview serves the owner's actual recovered HTML, not native Site v49. The
 server verifies its recorded SHA-256, binds to `127.0.0.1:4173`, and serves
 only `/`, `/app`, `/candidate`, and the optional `/concept`. For the historical HTML, it

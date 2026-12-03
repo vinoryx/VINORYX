@@ -1,5 +1,8 @@
 label,source_commit,reported_state,verified_source_present,notes
-ChatGPT Site v49,0c60c24d0c31c2ddde57b4d601d0e02639496a2a,private_candidate_reported,no,exact requested source still needs owner-authorized export
+ChatGPT Site V150,c909efc221a6297e3aeb16fb9e1702eb84060a19,archived_production_baseline,yes,Exact native source verified in the encrypted archive. Check Sites for the current deployment.
+ChatGPT Site V49,0c60c24d0c31c2ddde57b4d601d0e02639496a2a,archived_native_source,yes,Exact native source verified in the encrypted archive.
+V49 Owner Manager HTML,f40514c2779148b31a2a310a3833ae496509b873,archived_native_qa_fixture,yes,Frozen Owner Preview file. SHA-256 0a8fbc333d20bb1aadb265c2c90ff3deadb5e844f1ddd0890e521719122254d6.
+R5.10.9 standalone HTML,,archived_native_qa_fixture,yes,Original standalone file. SHA-256 dfba243e59ae16cc9a184757f5c54e5be96d18e732627365f1be30741d5c7704.
 ChatGPT Site v48,63a2dad884d00bd0ca07aea0c12a11f7211864e4,shared_reported,no,not a substitute for v49
 R5.10.30-rc.7,,export_preserved_off_repo,no,older/different incomplete HTML export; two referenced JS files absent
 Site v42,,historical_reference_off_repo,no,not v49

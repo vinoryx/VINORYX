@@ -1,5 +1,7 @@
 # VINORYX regression matrix: preserve existing behavior
 
+> This November handoff records the source and checks available at the time. Restore the verified V49 and V150 applications and both native QA fixtures using the [current recovery guide](SOURCE_RECOVERY_V49.md).
+
 Status definitions: **PASS** = test executed against the identified build;
 **FAIL** = reproduced; **BLOCKED** = missing access/dependency; **UNTESTED** =
 not established. The exact v49 source and dependencies are not present, so

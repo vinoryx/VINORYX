@@ -1,5 +1,7 @@
 # Design comparison status
 
+> This November handoff records the source and checks available at the time. Restore the verified V49 and V150 applications and both native QA fixtures using the [current recovery guide](SOURCE_RECOVERY_V49.md).
+
 2026-11-22. The supplied owner concept and five rendered screenshots are
 proposals, not the original application. The separate `/concept` preview
 includes website, Manager, opening and coverage slides, menu, Queue, admin and

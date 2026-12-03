@@ -1,37 +1,20 @@
-# Import into your current GitHub Codespace (NOT a new repository)
+# Start VINORYX in GitHub Codespaces
 
-The owner screenshot shows `vinoryx/VINORYX` with a single initial README commit and an existing Codespace launching. Use the same existing Codespace after it connects.
+Open a Codespace for `vinoryx/VINORYX` on the current `main` branch. In an existing Codespace, check the branch and preserve local edits before updating a clean `main` with `git pull --ff-only`. For a new local checkout, use `git clone https://github.com/vinoryx/VINORYX.git` and `cd VINORYX`.
 
-**Download** `VINORYX_GitHub_Copilot_Pro_Ready_2026-11-22.zip` to your PC. In browser VS Code Codespace Explorer, upload the ZIP into the root of `VINORYX` (right-click Explorer, Upload, or drag-and-drop). **Do not upload the separate private recovery-source ZIP.**
+From the GitHub repository root, verify the encrypted archive. Recovery requires Python 3, Git and GnuPG.
 
-Open VS Code terminal, then run (assuming the ZIP was uploaded into repo root):
-
-```bash
-cd "$(git rev-parse --show-toplevel)"
-ls -la
-# If you have already made changes, commit/stash them before switching branches.
-git switch -c setup/copilot-pro-handoff
-unzip -q VINORYX_GitHub_Copilot_Pro_Ready_2026-11-22.zip -d /tmp/vinoryx-handoff
-cp -an /tmp/vinoryx-handoff/GITHUB_READY/. ./
-python3 scripts/verify_import.py
-# If previous same-named files existed, cp -an deliberately preserved them: inspect diffs and merge manually.
-git status --short
-# Add only the reviewed safe files, not the ZIP or private exports:
-git add AGENTS.md .github .gitignore .gitattributes docs prompts scripts START_HERE.md BUNDLE_MANIFEST.json
-git diff --cached --stat
-python3 scripts/preflight.py --staged
-# If preflight passes and the staged diff is expected:
-git commit -m "chore: establish VINORYX Copilot Pro engineering workspace"
-git push -u origin setup/copilot-pro-handoff
+```sh
+git status --short --branch
+python3 scripts/restore_native.py --verify-archive
 ```
 
-Open the proposed branch as a Pull Request against `main` in GitHub, review and merge only after verifying it contains docs/tools, not private exports. No production site deployment is part of this setup.
+Use the private VINORYX Sites project's source credential at the hidden prompt in the following command. An owner with the offline recovery key can run `python3 scripts/restore_native.py --key-file /private/path/fixtures-recovery.key` instead. The current recovery guide explains both options. [Native recovery](SOURCE_RECOVERY_V49.md)
 
-**If the ZIP was uploaded into a subfolder**, adjust path to it. If branch already exists, use `git switch setup/copilot-pro-handoff` instead of `git switch -c`. If the Codespace doesn't have unzip, Python's built-in zipfile can extract locally.
+```sh
+python3 scripts/restore_native.py --credential-stdin
+. private_local/native-recovery/env.sh
+git -C private_local/native-recovery/candidate rev-parse HEAD
+```
 
-**Afterward**: Copilot Chat → paste `prompts/FIRST_MESSAGE_COPILOT_PRO.md`, or select a named custom agent from the chat's agent picker. Explicitly stop Codespace when done to save compute. Keep a Windows local clone and off-device backup.
-
-Windows local path reported by prior Copilot:
-`C:\\Users\\Christopher Craig\\Documents\\VINORYX`
-
-Do not confuse the Windows folder with the `/workspaces/VINORYX` Codespace filesystem.
+The restore creates private checkouts named `v49`, `v150` and `candidate`, plus the exact standalone and Owner Manager HTML fixtures. Read the restored application's `AGENTS.md`, compare the target revision with the archive manifest and confirm the active Sites deployment before preparing a change. Keep work on a separate development branch and obtain owner approval before publishing. [Archive manifest](../recovery/native/manifest.json) · [Start here](../START_HERE.md)

@@ -34,9 +34,8 @@ and [GitHub workflow](docs/GITHUB_WORKFLOW.md) before making changes.
 Use fictional test data and never commit customer information or credentials.
 Run `python3 scripts/check_structure.py`, `python3 scripts/preflight.py --repo`,
 and `python3 -m unittest discover -s tests` for the handoff tooling; run
-`python3 scripts/preflight.py --staged` before committing. These checks do not
-validate the missing application. No production deployment is authorized by
-this repository setup.
+`python3 scripts/preflight.py --staged` before committing. For application checks, load the restored fixture environment and run the native
+tests from the private checkout. The owner approves the exact production release.
 
 For a local historical HTML export, `python3 scripts/check_recovered_syntax.py
 <path-to-html>` checks inline JavaScript syntax with Node.js without executing
