@@ -11,6 +11,8 @@ The GitHub repository contains an encrypted snapshot under `recovery/native/`. I
 
 The candidate SHA and the digest of each archive part are in the [manifest](../recovery/native/manifest.json). The source snapshot includes complete trees at the named revisions and stops its Git history at the archived baselines. Native Sites is the upstream source for later releases.
 
+The manifest can carry an additional encrypted Git pack in `candidate_update`. Its `file` and `sha256` identify the ciphertext, and `base` identifies the original candidate in the multipart archive. Both restore modes use the same private passphrase for this pack. The restore command checks the base, imports the pack, verifies that the target descends from the base, and checks out `revisions.candidate`. Running `python3 scripts/restore_native.py --verify-archive` checks the encrypted files and their digests without a credential.
+
 ## Restore in Codex
 
 Use the existing Sites project identified by `source.project_id` in the manifest. Request an ordinary Sites source credential for that project, leaving automatic publication off. Start the following command in the GitHub checkout. Pass the returned credential object to its hidden prompt or standard input. Keep it in memory. The restore script uses scoped Git authentication to read the recovery passphrase from the manifest's private Git commit.

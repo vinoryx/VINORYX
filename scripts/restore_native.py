@@ -2,6 +2,7 @@
 """Verify and restore the private native source archive and authenticated QA fixtures."""
 
 import argparse
+from contextlib import ExitStack
 import getpass
 import hashlib
 import json
@@ -52,6 +53,15 @@ def load_manifest(path):
             raise ValueError("Duplicate archive part")
         used.add(name)
         checked(part["sha256"], r"[0-9a-f]{64}", "part SHA-256")
+    if "candidate_update" in m:
+        update = m["candidate_update"]
+        if not isinstance(update, dict):
+            raise ValueError("Expected an encrypted candidate update")
+        name = relative_name(update["file"], basename=True)
+        if name in used or name == path.name:
+            raise ValueError("Candidate update must be a separate file")
+        checked(update["sha256"], r"[0-9a-f]{64}", "candidate update SHA-256")
+        checked(update["base"], r"[0-9a-f]{40}", "candidate update base")
     for label in (*CHECKOUTS, "fixtures"):
         checked(m["revisions"][label], r"[0-9a-f]{40}", "Git revision")
     used_vars, used_names = set(), set()
@@ -66,26 +76,33 @@ def load_manifest(path):
     return m
 
 
-def verify_archive(m, directory, output=None):
+def verify_part(part, directory, output=None, total=None):
+    digest = hashlib.sha256()
+    path = directory / part["file"]
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"Missing or invalid archive part {part['file']}")
+    with path.open("rb") as src:
+        while chunk := src.read(CHUNK):
+            digest.update(chunk)
+            if total is not None:
+                total.update(chunk)
+            if output is not None:
+                output.write(chunk)
+    if digest.hexdigest() != part["sha256"]:
+        raise ValueError(f"SHA-256 mismatch in {part['file']}")
+
+
+def verify_archive(m, directory, output=None, update_output=None):
     total = hashlib.sha256()
     for part in m["parts"]:
-        digest = hashlib.sha256()
-        path = directory / part["file"]
-        if path.is_symlink() or not path.is_file():
-            raise ValueError(f"Missing or invalid archive part {part['file']}")
-        with path.open("rb") as src:
-            while chunk := src.read(CHUNK):
-                digest.update(chunk)
-                total.update(chunk)
-                if output is not None:
-                    output.write(chunk)
-        if digest.hexdigest() != part["sha256"]:
-            raise ValueError(f"SHA-256 mismatch in {part['file']}")
+        verify_part(part, directory, output, total)
     if total.hexdigest() != m["archive_sha256"]:
         raise ValueError("Concatenated archive SHA-256 mismatch")
+    if "candidate_update" in m:
+        verify_part(m["candidate_update"], directory, update_output)
 
 
-def git(repo, *args, extra_env=None, stdout=subprocess.PIPE):
+def git(repo, *args, extra_env=None, stdout=subprocess.PIPE, stdin=subprocess.DEVNULL):
     # Credentials apply only to the one fetch process. Ignore inherited tracing,
     # Git configuration, hooks and URL rewrite rules during recovery.
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GCM_"))}
@@ -97,7 +114,7 @@ def git(repo, *args, extra_env=None, stdout=subprocess.PIPE):
     result = subprocess.run(
         ["git", "-c", "core.hooksPath=" + os.devnull, "-c", "init.templateDir=",
          "-C", str(repo), *args], env=env, stdout=stdout, stderr=subprocess.PIPE,
-        stdin=subprocess.DEVNULL, check=False)
+        stdin=stdin, check=False)
     if result.returncode:
         raise ValueError(f"Git {args[0]} failed in {repo.name}")
     return result.stdout
@@ -171,6 +188,20 @@ def unpack(archive, destination):
                     shutil.copyfileobj(src, dst, CHUNK)
 
 
+def apply_candidate_update(bare, update, target, pack):
+    ref = "refs/heads/candidate"
+    base = update["base"]
+    if git(bare, "rev-parse", "--verify", ref).decode().strip() != base:
+        raise ValueError("Candidate update base differs from the archived candidate")
+    # The producer emits a self-contained pack of objects reachable from target ^base.
+    with pack.open("rb") as src:
+        git(bare, "index-pack", "--stdin", stdin=src)
+    if git(bare, "cat-file", "-t", target).strip() != b"commit":
+        raise ValueError("Candidate update target must be a commit")
+    git(bare, "merge-base", "--is-ancestor", base, target)
+    git(bare, "update-ref", ref, target, base)
+
+
 def materialize(m, stage, destination):
     bare = stage / "native.git"
     if git(bare, "rev-parse", "--is-bare-repository").strip() != b"true":
@@ -211,7 +242,8 @@ def restore(args):
     m = load_manifest(manifest)
     if args.verify_archive:
         verify_archive(m, manifest.parent)
-        print(f"Verified {len(m['parts'])} parts and the complete encrypted archive SHA-256.")
+        extra = " and the encrypted candidate update" if "candidate_update" in m else ""
+        print(f"Verified {len(m['parts'])} parts and the complete encrypted archive SHA-256{extra}.")
         return
     dest = args.dest.absolute()
     if dest.exists() or dest.is_symlink():
@@ -222,8 +254,12 @@ def restore(args):
         stage = scratch / "output"
         stage.mkdir()
         cipher, tar = scratch / "snapshot.gpg", scratch / "snapshot.tar"
-        with cipher.open("xb") as out:
-            verify_archive(m, manifest.parent, out)
+        update = m.get("candidate_update")
+        update_cipher = scratch / "update.gpg"
+        with ExitStack() as streams:
+            out = streams.enter_context(cipher.open("xb"))
+            update_out = streams.enter_context(update_cipher.open("xb")) if update else None
+            verify_archive(m, manifest.parent, out, update_out)
         if args.key_file:
             key = args.key_file.read_bytes()
         else:
@@ -233,6 +269,12 @@ def restore(args):
         cipher.unlink()
         unpack(tar, stage)
         tar.unlink()
+        if update:
+            pack = scratch / "candidate.pack"
+            decrypt(update_cipher, pack, key, scratch)
+            apply_candidate_update(stage / "native.git", update, m["revisions"]["candidate"], pack)
+            pack.unlink()
+            update_cipher.unlink()
         materialize(m, stage, dest)
         if dest.exists() or dest.is_symlink():
             raise ValueError("Destination appeared during restore. Choose an unused --dest.")
