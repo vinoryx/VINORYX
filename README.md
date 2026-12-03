@@ -1,5 +1,23 @@
 # VINORYX
 
+## Automotive F&I software for dealerships
+
+I’m Christopher Craig, founder and president of VINORYX. I built VINORYX from firsthand dealership and virtual F&I experience. It brings deal preparation, payment review, and customer presentations into one workflow for teams working remotely or at the dealership.
+
+| Step | What dealership teams can do |
+| --- | --- |
+| Prepare the deal | Review deal details for cash, dealer-financed, and outside-financed purchases. |
+| Review figures | Check payment or out-the-door figures and review optional products before presenting. |
+| Present options | Walk customers through their choices on a virtual appointment or in person at the dealership. |
+
+## First dealership pilot
+
+I’m preparing a pilot using fictional deals to measure prep time, payment accuracy, and how easily another team can use the workflow. Dealership leaders interested in a five-minute walkthrough can reach me at [chriscraig@vinoryx.com](mailto:chriscraig@vinoryx.com).
+
+[VINORYX website](https://vinoryx.com) · [LinkedIn](https://www.linkedin.com/in/christopher-craig-2630a117a/)
+
+## Repository overview
+
 VINORYX is a personally developed Virtual Finance & Insurance platform designed
 to simplify the automotive F&I transaction from deal preparation through
 customer presentation and signing handoff.
